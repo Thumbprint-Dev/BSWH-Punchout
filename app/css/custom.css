@@ -6929,13 +6929,37 @@ input[datepicker-popup] {
 
 /* Insights page (partials/insightsView.html, site.json "insights") */
 .mt-insights {
-    padding: 24px 0 40px;
+    padding: 28px 0 48px;
+}
+
+/* The dashboard sits in a white card (rounded corners, light border, soft shadow, padding),
+   matching how Thumbprint's other store dashboards are presented. Only the frame can be
+   styled: what is inside it (title, tabs, charts) is the analytics tool's own page. */
+.mt-insights-card {
+    background: var(--mt-color-white);
+    border: 1px solid var(--mt-color-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(33, 31, 25, 0.06);
+    padding: 16px;
+    overflow: hidden;
 }
 
 .mt-insights-frame {
     display: block;
     width: 100%;
     border: 0;
+    border-radius: 8px;
+}
+
+@media (max-width: 767px) {
+    .mt-insights {
+        padding: 16px 0 32px;
+    }
+
+    .mt-insights-card {
+        padding: 8px;
+        border-radius: 12px;
+    }
 }
 
 .mt-insights-empty {

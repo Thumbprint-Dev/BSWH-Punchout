@@ -3,7 +3,9 @@
 <section class="mt-insights">
     <div class="mt-container">
         <h1 class="sr-only">{{site.insights.label | r | xlat}}</h1>
-        <iframe class="mt-insights-frame" ng-if="dashboardUrl" ng-src="{{dashboardUrl}}" ng-style="{height: dashboardHeight}" title="{{site.insights.label}}" allowfullscreen></iframe>
+        <div class="mt-insights-card" ng-if="dashboardUrl">
+            <iframe class="mt-insights-frame" ng-src="{{dashboardUrl}}" ng-style="{height: dashboardHeight}" title="{{site.insights.label}}" allowfullscreen></iframe>
+        </div>
         <p class="mt-insights-empty" ng-if="!dashboardUrl">{{'This dashboard is not available. Its link in site.json must start with https://.' | r | xlat}}</p>
     </div>
 </section>

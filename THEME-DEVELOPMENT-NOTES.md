@@ -1164,6 +1164,10 @@ Analytics "open view" link) in a full-width frame.
   like `navCtrl.js`'s `isInGroup()`. Default `Insights`.
 - `label`: the link text and the page's screen-reader heading. `height`: frame height in
   pixels, 300-3000, default 800.
+- The frame sits in a white card (`.mt-insights-card`: 16px corners, light border, soft
+  shadow, 16px padding; 8px/12px on phones), matching the BMS CAT dashboard's presentation.
+  Only the card is ours: the title, tabs and charts inside are Zoho's page and are changed in
+  Zoho, not the theme.
 - **Two checks, one rule.** `nav.html` hides the link from everyone else, and the route's
   `resolve` (`insightsAccess` in `routing.js`) stops anyone typing `/insights`: it waits on
   `SiteConfig.loaded`, then fetches the user fresh and sends a non-member to the catalog
