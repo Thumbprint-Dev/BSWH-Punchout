@@ -1244,6 +1244,21 @@ page, and owners of several brands get a page of all their brands. Everything is
   `categories` list that matches nothing (products), a corporate user with one brand (main hero),
   sites without the new keys (unchanged), and the category banner precedence. Mockups the team
   approved are in "Neighborly group home mockups" on the Desktop.
+- **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` and `autoRows`
+  true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups, both
+  with a blank `hero.image` for now, so they show the corporate banner. The `Neighborly` group
+  is corporate staff and has no entry. Group names are exactly as in Company > Groups:
+  "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
+  after deploying:
+  - A Rainbow Restoration user (one brand, no subcategories) matched that group's entry and got
+    the products view (3 products, "Shop all 3 products"), with no brand tiles and no rows.
+  - The admin account (groups `MollyMaid` and `Neighborly`, sees all 4 brands) got the corporate
+    banner, the 4 "Shop by Brand" tiles and one row, Rainbow Restoration with 3 products. The
+    other brands have no products yet, so they get no row.
+  - At phone width that row was one swipeable line (flex, no wrap, horizontal scroll, the hint
+    showing) with no sideways page scroll.
+  - Not yet seen live: a brand banner image and subcategory tiles. Neither exists on Neighborly
+    yet, so check them when they're added.
 
 ## Per-site tracking scripts: `app/custom-scripts.html`
 
