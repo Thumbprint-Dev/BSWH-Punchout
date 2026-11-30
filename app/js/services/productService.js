@@ -121,6 +121,21 @@ four51.app.factory('Product', ['$resource', '$451', 'Security', 'User', function
 	    }
     }
 
+	// One category's first page of products, outside search()'s shared cache: each call gets its
+	// own list, so several (the home page's category rows) can load at once without emptying
+	// each other. Resolves { products, count }; rejects if the request fails.
+	var _list = function(categoryInteropID, pagesize) {
+		return $resource($451.api('Products')).get({
+			'CategoryInteropID': categoryInteropID,
+			'SearchTerms': '',
+			'Page': 1,
+			'PageSize': pagesize || 10
+		}).$promise.then(function(products) {
+			angular.forEach(products.List, _extend);
+			return { products: products.List || [], count: products.Count || 0 };
+		});
+	};
+
 	var _clear = function() {
 		variantCache = [];
 		productCache = [];
@@ -129,6 +144,7 @@ four51.app.factory('Product', ['$resource', '$451', 'Security', 'User', function
 	return {
         get: _get,
         search: _search,
+		list: _list,
 		clearCache: _clear
     }
 }]);

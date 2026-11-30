@@ -1,9 +1,17 @@
-four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath',
-function ($routeParams, $sce, $scope, $rootScope, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath) {
+four51.app.controller('CategoryCtrl', ['$routeParams', '$sce', '$scope', '$rootScope', '$window', '$451', 'Category', 'Product', 'AppConst', 'Order', 'User', '$modal', 'ProductDisplayService', 'FeatureFlags', 'CategoryPath', 'SiteConfig',
+function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Product, AppConst, Order, User, $modal, ProductDisplayService, FeatureFlags, CategoryPath, SiteConfig) {
 	$scope.isHome = !$routeParams.categoryInteropID;
 	// Most products the home page shows for a one-category user (site.json home.singleBrandProducts).
 	// Declared up here because computeHomeCategoryLists() can fetch before the code below runs.
 	var SINGLE_BRAND_MAX = 24;
+	// Group home pages (site.json groupHomes, home.subcategoryTiles, home.autoRows). Declared up
+	// here for the same reason: computeHomeCategoryLists() calls refreshForUser().
+	// At most this many product rows for a multi-category user, each one product request.
+	var MAX_ROWS = 6;
+	var siteLoaded = false;
+	var rowsKey = '';
+	$scope.homeRows = [];
+	$scope.subcategoryTiles = [];
 
 	// Breadcrumb trail above the category title: this category's parents, then the category
 	// itself (categoryPathService.js). Empty until the nav tree loads, or for a category that
@@ -91,6 +99,7 @@ function ($routeParams, $sce, $scope, $rootScope, $451, Category, Product, AppCo
 			$scope.homeProductsFetched = true;
 			fetchFeatured(fetchSingleBrand);
 		}
+		refreshForUser();
 	}
 
 	function realProducts(list) {
@@ -126,9 +135,148 @@ function ($routeParams, $sce, $scope, $rootScope, $451, Category, Product, AppCo
 		return Math.min(n, SINGLE_BRAND_MAX);
 	};
 	$scope.showSingleBrand = function() {
-		return !!($scope.singleBrand && $scope.shopByCategories && $scope.shopByCategories.length === 1 &&
+		return !!($scope.homeReady && !$scope.showSubcategoryTiles() &&
+			$scope.singleBrand && $scope.shopByCategories && $scope.shopByCategories.length === 1 &&
 			$scope.singleBrandLimit() > 0 && $scope.singleBrandProducts && $scope.singleBrandProducts.length);
 	};
+
+	// ---- Group home pages and banners -------------------------------------------------------
+	// Which hero, subcategory tiles, product rows and category banner this user gets. Decided once
+	// site.json has landed and - when the site has groupHomes - the user and the category tree
+	// too, so a brand user never sees the corporate banner or the lone brand tile flash first.
+	function groupReady() {
+		if (!siteLoaded) return false;
+		if (!SiteConfig.settings.groupHomes.length) return true;
+		return !!($scope.user && $scope.tree);
+	}
+
+	function refreshForUser() {
+		if (!groupReady()) return;
+		var brands = $scope.shopByCategories || [];
+		// Someone who sees two or more top-level categories (a multi-brand owner, corporate staff)
+		// always gets the main hero, whatever groups they're in.
+		var entry = brands.length === 1 ? SiteConfig.groupHomeFor($scope.user) : null;
+		$scope.groupHome = entry;
+		$scope.hero = SiteConfig.heroFor(entry);
+		if ($scope.isHome) {
+			computeSubcategoryTiles(entry, brands);
+			computeHomeRows(brands);
+		} else {
+			$scope.categoryBanner = SiteConfig.categoryBannerFor($scope.user, $routeParams.categoryInteropID);
+		}
+		$scope.homeReady = true;
+	}
+
+	SiteConfig.loaded.then(function() {
+		siteLoaded = true;
+		refreshForUser();
+	});
+	$scope.$watch('user', function(user) {
+		if (user) refreshForUser();
+	});
+
+	function sameID(a, b) {
+		return !!a && !!b && a.toLowerCase() === b.toLowerCase();
+	}
+
+	// Anywhere under these categories, by InteropID (case-insensitive).
+	function findCategory(list, interopID) {
+		for (var i = 0; i < (list || []).length; i++) {
+			if (sameID(list[i].InteropID, interopID)) return list[i];
+			var found = findCategory(list[i].SubCategories, interopID);
+			if (found) return found;
+		}
+		return null;
+	}
+
+	// home.subcategoryTiles: a one-category user gets a tile per subcategory (images from the
+	// Four51 admin). The group's categories list picks and orders them; a list that matches none
+	// of them, like a category with none, leaves the products view (showSingleBrand) in place.
+	function computeSubcategoryTiles(entry, brands) {
+		var tiles = [];
+		if ($scope.site.home.subcategoryTiles && brands.length === 1) {
+			var brand = brands[0];
+			tiles = entry && entry.categories.length
+				? entry.categories.map(function(id) { return findCategory(brand.SubCategories, id); }).filter(Boolean)
+				: (brand.SubCategories || []).slice();
+		}
+		$scope.subcategoryTiles = tiles;
+		$scope.subcategoryBrand = brands[0];
+		$scope.subcategoryTileClass = tiles.length <= 2 ? 'col-sm-6' : (tiles.length == 3 ? 'col-sm-4' : 'col-sm-3');
+	}
+	$scope.showSubcategoryTiles = function() {
+		return !!($scope.homeReady && $scope.subcategoryTiles.length);
+	};
+
+	// The home page's "Shop by category" tiles: hidden for a one-category user whose products or
+	// subcategory tiles are showing instead.
+	$scope.showCategoryTiles = function() {
+		return !!($scope.homeReady && $scope.shopByCategories && $scope.shopByCategories.length &&
+			!$scope.showSingleBrand() && !$scope.showSubcategoryTiles());
+	};
+
+	$scope.rowProductLimit = function() {
+		var n = Math.round(($scope.site && $scope.site.home && $scope.site.home.rowProducts) || 4);
+		return Math.min(Math.max(n, 1), 12);
+	};
+
+	// home.autoRows: a row of products per top-level category for a user who sees two or more.
+	// Product.list() keeps each row's request apart from search()'s shared cache, so they load
+	// at once. Rebuilt only when the categories or the row size change.
+	function computeHomeRows(brands) {
+		if (!$scope.site.home.autoRows || brands.length < 2) {
+			$scope.homeRows = [];
+			rowsKey = '';
+			return;
+		}
+		var cats = brands.slice(0, MAX_ROWS);
+		var size = $scope.rowProductLimit();
+		var key = cats.map(function(cat) { return cat.InteropID; }).join('|') + '#' + size;
+		if (key === rowsKey) return;
+		rowsKey = key;
+		$scope.homeRows = cats.map(function(cat) {
+			var row = { category: cat, loading: true, products: [], count: 0 };
+			Product.list(cat.InteropID, size).then(function(result) {
+				row.products = realProducts(result.products).slice(0, size);
+				row.count = result.count;
+				row.loading = false;
+			}, function() {
+				row.loading = false;
+			});
+			return row;
+		});
+	}
+	// Placeholder cards while a row loads (the template trims them to the row size).
+	$scope.rowSkeletonCards = [0, 1, 2, 3];
+
+	// Banners: a phone (under 768px, the theme's phone breakpoint) gets mobileImage when set.
+	var phoneQuery = $window.matchMedia ? $window.matchMedia('(max-width: 767px)') : null;
+	$scope.isPhone = !!(phoneQuery && phoneQuery.matches);
+	function onPhoneChange(event) {
+		$scope.$evalAsync(function() { $scope.isPhone = event.matches; });
+	}
+	if (phoneQuery && phoneQuery.addListener) {
+		phoneQuery.addListener(onPhoneChange);
+		$scope.$on('$destroy', function() { phoneQuery.removeListener(onPhoneChange); });
+	}
+
+	$scope.bannerImage = function(banner) {
+		if (!banner) return '';
+		return ($scope.isPhone && banner.mobileImage) || banner.image || '';
+	};
+	// A finished-artwork banner: the image as designed, with no theme text over it.
+	$scope.isArtwork = function(banner) {
+		return !!(banner && banner.image && banner.showText === false);
+	};
+	// Quotes, brackets, spaces and backslashes are escaped so the link can't end the url().
+	function cssUrl(url) {
+		return url.replace(/['"()\\\s]/g, function(c) { return '%' + ('0' + c.charCodeAt(0).toString(16).toUpperCase()).slice(-2); });
+	}
+	$scope.bannerStyle = function(banner) {
+		var url = $scope.bannerImage(banner);
+		return url ? { 'background-image': "url('" + cssUrl(url) + "')" } : {};
+	};
+
 	computeHomeCategoryLists();
 
 	// Quick add-to-cart from a product card (home featured carousel and PLP grid). Product.search()

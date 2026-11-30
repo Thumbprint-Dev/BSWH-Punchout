@@ -6966,3 +6966,181 @@ input[datepicker-popup] {
     padding: 40px 0;
     color: var(--mt-color-text);
 }
+
+/* Home page category rows (site.json home.autoRows, categoryView.html .mt-home-row): the
+   one-category products layout, one row per category. Rows after the first sit a little closer. */
+.mt-home-row + .mt-home-row {
+    padding-top: 8px;
+}
+
+/* Shown while a row's products load: card-shaped blocks the size of a product card's photo. */
+.mt-row-skeleton {
+    aspect-ratio: 3 / 4;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    background: var(--mt-color-border);
+    opacity: 0.55;
+}
+
+/* Swipeable lines on phones (.mt-swipe-wrap > .row.mt-swipe-row): the home page category rows and
+   subcategory tiles. Desktop keeps the normal grid; under 768px the columns become one
+   horizontal line that snaps a card at a time, with the next card peeking in from the right
+   edge so it reads as swipeable. The wrap runs out through .mt-container's right padding. */
+.mt-swipe-hint {
+    display: none;
+    margin: -8px 0 12px;
+    font-size: 13px;
+    color: var(--mt-color-text-soft);
+}
+
+@media (max-width: 767px) {
+    .mt-swipe-wrap {
+        margin-right: -24px;
+    }
+
+    .mt-swipe-wrap > .mt-swipe-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0 24px 10px 0;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .mt-swipe-wrap > .mt-swipe-row::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Bootstrap's clearfix pseudo-elements would otherwise be flex items (an empty gap). */
+    .mt-swipe-wrap > .mt-swipe-row:before,
+    .mt-swipe-wrap > .mt-swipe-row:after {
+        display: none;
+    }
+
+    .mt-swipe-wrap > .mt-swipe-row > [class*="col-"] {
+        flex: 0 0 68%;
+        width: auto;
+        max-width: 68%;
+        float: none;
+        padding: 0;
+        scroll-snap-align: start;
+    }
+
+    .mt-subcat-tiles .mt-swipe-wrap > .mt-swipe-row > [class*="col-"] {
+        flex-basis: 62%;
+        max-width: 62%;
+    }
+
+    .mt-subcat-tiles .mt-dept-tile {
+        margin: 0;
+    }
+
+    .mt-swipe-hint {
+        display: block;
+    }
+}
+
+/* site.json categoryBanners: under a category page's title, above its message bars. Wording sits
+   on an accent tint (the categoryMessages tint, one step stronger), or white over a shaded photo
+   when the banner has an image; a finished-artwork banner is just the image, rounded. */
+.mt-cat-banner {
+    margin: 18px 0 4px;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.mt-cat-banner-link {
+    display: block;
+}
+
+.mt-cat-banner-link:focus-visible {
+    outline: 2px solid var(--mt-color-accent);
+    outline-offset: -4px;
+}
+
+.mt-cat-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mt-cat-banner-text {
+    position: relative;
+    padding: 28px 32px;
+    border-radius: 16px;
+    background: var(--mt-color-white);
+    background: color-mix(in srgb, var(--mt-color-accent) 9%, var(--mt-color-white));
+    border: 1px solid var(--mt-color-border);
+    border: 1px solid color-mix(in srgb, var(--mt-color-accent) 22%, var(--mt-color-white));
+}
+
+.mt-cat-banner-text--image {
+    border: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.mt-cat-banner-text--image:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(20, 18, 15, 0.72), rgba(20, 18, 15, 0.25));
+}
+
+.mt-cat-banner-text > * {
+    position: relative;
+}
+
+.mt-cat-banner-text .mt-eyebrow {
+    margin: 0 0 6px;
+}
+
+.mt-cat-banner-heading {
+    margin: 0 0 6px;
+    max-width: 640px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: var(--mt-color-text-strong);
+}
+
+.mt-cat-banner-sub {
+    margin: 0;
+    max-width: 560px;
+    color: var(--mt-color-text-soft);
+}
+
+.mt-cat-banner-text--image .mt-eyebrow,
+.mt-cat-banner-text--image .mt-cat-banner-heading,
+.mt-cat-banner-text--image .mt-cat-banner-sub {
+    color: #fff;
+}
+
+.mt-cat-banner-text .mt-btn-accent {
+    display: inline-block;
+    margin-top: 14px;
+}
+
+/* Whichever line is last drops its bottom margin, so the padding alone sets the spacing. */
+.mt-cat-banner-text > :last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+    .mt-cat-banner,
+    .mt-cat-banner-text {
+        border-radius: 12px;
+    }
+
+    .mt-cat-banner-text {
+        padding: 20px;
+    }
+
+    .mt-cat-banner-heading {
+        font-size: 20px;
+    }
+}

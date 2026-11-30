@@ -1193,6 +1193,58 @@ Analytics "open view" link) in a full-width frame.
   `index.html` and `js/services/whiteLabelService.js` (the platform generates both) and
   `custom-scripts.html` (the site's own tracking tags).
 
+### Group home pages: a banner, tiles and rows per user group
+
+For stores with sub-brands (Neighborly first): each brand's franchise users get their own home
+page, and owners of several brands get a page of all their brands. Everything is opt-in through
+`site.json`; a site that sets none of it looks as it always has. The logic is in `CategoryCtrl`
+(the "Group home pages and banners" block, `refreshForUser()`), the matching in `SiteConfig`
+(`groupHomeFor`, `heroFor`, `categoryBannerFor`), the markup in `categoryView.html`.
+
+- **Who counts as one brand or several.** The user's visible top-level categories
+  (`shopByCategories`: the tree minus Featured and All Products) - not their group count,
+  since a non-brand group like Insights would otherwise count as a brand. Category
+  assignment in Four51 decides what each user sees, as before.
+- **One brand.** The first `groupHomes` entry naming one of the user's groups (`user.Groups[].Name`,
+  ignoring case and surrounding spaces) gives the hero: its `hero` keys over the main `hero`'s.
+  A group hero that sets its own `image` never borrows the main hero's `mobileImage`. Below the hero:
+  - With `home.subcategoryTiles` true and subcategories under the brand: a "Shop <brand>" tile per
+    subcategory, using the subcategory images from the Four51 admin. The entry's optional
+    `categories` list picks and orders them (searched anywhere under the brand); no list shows
+    every subcategory in the admin's order. `home.showSubcategoryNames` false hides the printed
+    names (screen readers still get them; a tile without an image keeps its name).
+  - Otherwise, or when the `categories` list matches none of them: the existing one-brand
+    products view (`singleBrandProducts`), or the lone tile for a brand with no products.
+  - No "Shop by brand" tile either way.
+- **Several brands** (a multi-brand owner, corporate staff): always the main hero, whatever
+  groups they're in - the admin account used for testing is in `MollyMaid` but sees every
+  brand. "Shop by brand" tiles as before, then with `home.autoRows` true a row of
+  `home.rowProducts` (default 4, 1-12) products per brand for the first 6 brands (`MAX_ROWS`),
+  each with "Shop all N products". A brand with no products gets no row.
+- **No flash of the wrong page.** With any `groupHomes` set, the hero, tiles and products wait
+  for site.json, the user and the category tree, so a brand user never sees the corporate
+  banner or a lone brand tile first. Sites without `groupHomes` wait only for site.json.
+- **Rows load at once.** `Product.list()` (productService.js) fetches one category's first page
+  outside `Product.search()`'s shared cache, so the rows don't empty each other the way two
+  `search()` calls would (see the note on the featured and one-brand searches). Placeholder
+  cards (`.mt-row-skeleton`) show while a row loads.
+- **Phones.** Rows and subcategory tiles become one horizontal line that snaps a card at a time
+  (`.mt-swipe-wrap` / `.mt-swipe-row`, under 768px), with the next card peeking in from the right
+  edge and a "Swipe for more" line. Desktop keeps the grid. `mobileImage` on the hero (main or
+  group) and on category banners swaps in under 768px (`bannerImage()`, a `matchMedia` listener).
+- **Category banners.** `categoryBanners` (site-wide) and a `groupHomes` entry's own
+  `categoryBanners`, keyed by category InteropID, put a banner under a category page's title,
+  above its message bars. The first of the user's matching entries that has one for the
+  category wins over the site-wide one. Only that exact category shows it. `showText` false =
+  the image as finished artwork (linked when `buttonHref` is set); otherwise eyebrow, heading,
+  subheading and button over an accent tint, or in white over a shaded photo.
+- Built and tested 2026-11-30 against a local copy of the page with sample brands, groups and
+  products: multi-brand (corporate hero, rows only for brands with products), one brand with
+  subcategories (group hero, tiles, `categories` order), one brand without them (products), a
+  `categories` list that matches nothing (products), a corporate user with one brand (main hero),
+  sites without the new keys (unchanged), and the category banner precedence. Mockups the team
+  approved are in "Neighborly group home mockups" on the Desktop.
+
 ## Per-site tracking scripts: `app/custom-scripts.html`
 
 The place for a site's Google Analytics, MS Clarity, pixels and other third-party
