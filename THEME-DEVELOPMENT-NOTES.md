@@ -1176,6 +1176,18 @@ Analytics "open view" link) in a full-width frame.
   hard-coded). Overrides shadow the theme's own copies of those files, so they had to be
   removed once the theme version was deployed. The theme's page is deliberately named
   `insightsView.html` so it can never be confused with the old override.
+- Switched over on 2026-11-30, in this order: deploy the theme commit, paste the `insights`
+  block into the site's `site.json`, then delete the three override files. Doing it in that
+  order keeps the tab working throughout: until the overrides go, the old files keep
+  serving it. Verified live afterwards: the overrides were no longer served (the old page
+  returned 404), and the Insights tab and dashboard showed for a group member. Someone
+  outside the group saw no tab and couldn't open `/insights`.
+- **Any site's overrides shadow the theme.** A site that has its own copy of a theme file
+  never gets theme updates to that file. To find one, fetch each theme file from the live site
+  and compare it with master, ignoring line endings. Uploaded overrides often give
+  themselves away with Windows (CRLF) line endings. Three files always differ and are fine:
+  `index.html` and `js/services/whiteLabelService.js` (the platform generates both) and
+  `custom-scripts.html` (the site's own tracking tags).
 
 ## Per-site tracking scripts: `app/custom-scripts.html`
 
