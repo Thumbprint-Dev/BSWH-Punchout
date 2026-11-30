@@ -50,6 +50,13 @@
 		"singleBrandProducts": 8,
 		"singleBrandLabel": "Your brand"
 	},
+	"insights": {
+		"_help": "An analytics dashboard (e.g. a Zoho Analytics embed link) on its own Insights page, linked at the end of the category bar. url: the dashboard's embed link, starting with https://. Blank = no Insights tab. group: the Four51 user group (Company > Groups, matched by name) whose members see the tab; everyone else is sent back to the home page if they type the address. label: the tab's text. height: the dashboard's height in pixels, as a number without quotes (default 800, kept between 300 and 3000). The group only hides the tab: anyone who has the dashboard link itself can open it, so use a link the analytics tool protects if the data is sensitive.",
+		"url": "",
+		"group": "Insights",
+		"label": "Insights",
+		"height": 800
+	},
 	"categoryMessages": {
 		"_help": "Message bars under a category page's title, keyed by the category's InteropID (not its display name; capitals don't matter). A category that isn't listed shows nothing, and each subcategory needs its own entry - nothing is inherited from the parent. Each category takes a list of messages, which stack in order. message: plain text, required (a blank message is skipped). linkText + linkUrl: optional link at the end of the message - a site page (faq, contactus, order), a full https:// URL (opens in a new tab), or mailto:. style: pick one of three options - \"tint\" (light wash of the accent colour; the default, also used when left blank), \"solid\" (full accent colour with white text) or \"neutral\" (white box with a thin border). Any other value falls back to tint. Keys starting with _ are ignored: to add messages, copy _example_category-interopid, rename it to the real InteropID and fill it in. Reload the page to see a change.",
 		"_example_category-interopid": [

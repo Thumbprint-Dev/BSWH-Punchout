@@ -1,0 +1,9 @@
+<!-- The Insights page: site.json "insights". Controller: insightsCtrl.js. Route and group
+     gate: routing.js. -->
+<section class="mt-insights">
+    <div class="mt-container">
+        <h1 class="sr-only">{{site.insights.label | r | xlat}}</h1>
+        <iframe class="mt-insights-frame" ng-if="dashboardUrl" ng-src="{{dashboardUrl}}" ng-style="{height: dashboardHeight}" title="{{site.insights.label}}" allowfullscreen></iframe>
+        <p class="mt-insights-empty" ng-if="!dashboardUrl">{{'This dashboard is not available. Its link in site.json must start with https://.' | r | xlat}}</p>
+    </div>
+</section>

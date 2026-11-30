@@ -9,6 +9,28 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         return 'specform.hcf?id=' + routeParams.productInteropID;
     }
 
+    // Gate for the Insights page (site.json "insights"). ngRoute waits on this before
+    // rendering, and a rejection stops the view loading, so typing /insights directly is as
+    // protected as the nav link: a site with no dashboard url, or a user outside the group,
+    // goes back to the catalog; no session goes to login. Groups are matched by Name, the
+    // same way navCtrl.js's isInGroup() does for the link.
+    var insightsAccess = ['$q', '$location', '$resource', '$451', 'SiteConfig', function($q, $location, $resource, $451, SiteConfig) {
+        function deny(path) {
+            $location.path(path);
+            return $q.reject();
+        }
+        return SiteConfig.loaded.then(function(settings) {
+            var insights = settings.insights;
+            if (!insights.url) return deny('/catalog');
+            return $resource($451.api('user')).get().$promise.then(function(user) {
+                var allowed = (user.Groups || []).some(function(group) { return group.Name === insights.group; });
+                return allowed ? true : deny('/catalog');
+            }, function() {
+                return deny('/login');
+            });
+        });
+    }];
+
     $routeProvider.
         when('/listOrders', { templateUrl: 'partials/listOrders.html', controller: 'ListOrdersCtrl' }).
         when('/orderdetails/:orderid', {templateUrl: 'partials/orderDetails.html', controller: 'OrderDetailsCtrl'}).
@@ -51,5 +73,6 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         when('/report/:id', { templateUrl: 'partials/Reporting/reportView.html', controller: 'ReportCtrl' }).
         when('/contactus', { templateUrl: 'partials/Messages/contactus.html' }).
         when('/faq', { templateUrl: 'partials/faqView.html' }).
+        when('/insights', { templateUrl: 'partials/insightsView.html', controller: 'InsightsCtrl', resolve: { access: insightsAccess } }).
         otherwise({redirectTo: '/catalog'});
 }]);

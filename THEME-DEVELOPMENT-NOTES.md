@@ -1151,6 +1151,32 @@ these switched on must have its own override.
 - Adding a key means adding it in *both* places -- the JSON and the service's
   defaults. A key only in the JSON is ignored.
 
+### Insights tab: an embedded dashboard for one user group
+
+`site.json` `insights` adds an **Insights** link at the end of the category bar that opens
+`/insights`, a page holding an analytics dashboard (first used for Molly Maid's Zoho
+Analytics "open view" link) in a full-width frame.
+
+- `url`: the dashboard's embed link. Blank = no link and no page. Only `https://` links load;
+  anything else shows a "not available" line instead (`insightsCtrl.js` marks the URL as
+  trusted with `$sce`, which a frame `ng-src` requires).
+- `group`: the Four51 user group (Company > Groups) whose members see it, matched by `Name`
+  like `navCtrl.js`'s `isInGroup()`. Default `Insights`.
+- `label`: the link text and the page's screen-reader heading. `height`: frame height in
+  pixels, 300-3000, default 800.
+- **Two checks, one rule.** `nav.html` hides the link from everyone else, and the route's
+  `resolve` (`insightsAccess` in `routing.js`) stops anyone typing `/insights`: it waits on
+  `SiteConfig.loaded`, then fetches the user fresh and sends a non-member to the catalog
+  (no session goes to login). Change one, change the other.
+- **The group hides the tab, not the data.** `site.json` is publicly downloadable, and a Zoho
+  "open view" link opens for anyone who has it. If a dashboard is sensitive, use a link that
+  the analytics tool itself protects (login or password).
+- History: Molly Maid first got this as three per-site override files from another developer
+  (`js/routing.js`, `partials/controls/nav.html`, and `partials/insights.html` with the URL
+  hard-coded). Overrides shadow the theme's own copies of those files, so they had to be
+  removed once the theme version was deployed. The theme's page is deliberately named
+  `insightsView.html` so it can never be confused with the old override.
+
 ## Per-site tracking scripts: `app/custom-scripts.html`
 
 The place for a site's Google Analytics, MS Clarity, pixels and other third-party

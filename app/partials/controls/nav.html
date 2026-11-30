@@ -129,6 +129,12 @@
                     <a ng-repeat="sub in cat.SubCategories" ng-href="catalog/{{sub.InteropID}}" ng-class="{active: isInPath(sub.InteropID)}" ng-bind-html="sub.Name"></a>
                 </div>
             </div>
+            <!-- site.json insights: the dashboard page's link, last in the category nav, for the
+                 Four51 group named there only. The /insights route gate in routing.js enforces
+                 the same rule for anyone typing the address. -->
+            <div class="mt-cat-nav-item" ng-if="site.insights.url && isInGroup(site.insights.group)">
+                <a id="451qa_insights_link" href="insights" ng-class="{active: isActive('insights')}">{{site.insights.label | r | xlat}}</a>
+            </div>
         </div>
     </nav>
 

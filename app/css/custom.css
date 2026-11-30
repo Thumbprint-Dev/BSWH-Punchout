@@ -6926,3 +6926,19 @@ input[datepicker-popup] {
     justify-content: center;
     text-align: center;
 }
+
+/* Insights page (partials/insightsView.html, site.json "insights") */
+.mt-insights {
+    padding: 24px 0 40px;
+}
+
+.mt-insights-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+}
+
+.mt-insights-empty {
+    padding: 40px 0;
+    color: var(--mt-color-text);
+}

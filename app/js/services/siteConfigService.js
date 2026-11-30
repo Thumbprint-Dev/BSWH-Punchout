@@ -61,6 +61,18 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			// allows the site's domain; without one it shows "Oops! Something went wrong."
 			showQuickAddress: true
 		},
+		insights: {
+			// An embedded analytics dashboard (e.g. a Zoho Analytics "open view" link) on its
+			// own Insights page, linked at the end of the category nav. Blank url = no tab and
+			// no page. Must start with https://. Only members of the Four51 user group named
+			// in group see the link or can open /insights (the route gate in routing.js).
+			url: '',
+			group: 'Insights',
+			// The nav link text and the page's heading for screen readers.
+			label: 'Insights',
+			// Height of the dashboard frame in pixels, kept between 300 and 3000.
+			height: 800
+		},
 		login: {
 			// Where "Need an account?" goes. Blank uses the native self-service
 			// signup at /admin (partials/userView.html in its TempCustomer branch),
