@@ -196,16 +196,16 @@ window.GUIDE = {
 "showSubcategoryNames": true,
 "autoRows": true,
 "rowProducts": 4` },
-				{ label: 'Neighborly groupHomes', code: `"groupHomes": [
+				{ label: 'Neighborly groupHomes (Molly Maid still on the main banner)', code: `"groupHomes": [
 	{
 		"groups": ["MollyMaid"],
-		"hero": {"image": "https://thumbprint.com/four51_images/neighborly/images/MollyMaid-Banner.png", "mobileImage": "", "showText": false, "heading": "Molly Maid", "showButton": false},
+		"hero": {"image": "", "mobileImage": "", "showText": false, "heading": "Molly Maid", "showButton": false},
 		"categories": [],
 		"categoryBanners": {}
 	},
 	{
 		"groups": ["Rainbow Restoration"],
-		"hero": {"image": "", "mobileImage": "", "showText": false, "heading": "Rainbow Restoration", "showButton": false},
+		"hero": {"image": "https://thumbprint.com/four51_images/neighborly/images/RainbowRestoration_SocialBanner.jpg", "mobileImage": "", "showText": false, "heading": "Rainbow Restoration", "showButton": false},
 		"categories": [],
 		"categoryBanners": {}
 	}

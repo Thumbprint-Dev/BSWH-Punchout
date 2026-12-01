@@ -1245,8 +1245,10 @@ page, and owners of several brands get a page of all their brands. Everything is
   sites without the new keys (unchanged), and the category banner precedence. Mockups the team
   approved are in "Neighborly group home mockups" on the Desktop.
 - **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` and `autoRows`
-  true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups, both
-  with a blank `hero.image` for now, so they show the corporate banner. The `Neighborly` group
+  true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
+  `MollyMaid` has a blank `hero.image`, so it shows the corporate banner. `Rainbow Restoration`
+  got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
+  2.7:1, its wording is in the artwork, no phone version yet). The `Neighborly` group
   is corporate staff and has no entry. Group names are exactly as in Company > Groups:
   "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
   after deploying:
@@ -1257,8 +1259,9 @@ page, and owners of several brands get a page of all their brands. Everything is
     other brands have no products yet, so they get no row.
   - At phone width that row was one swipeable line (flex, no wrap, horizontal scroll, the hint
     showing) with no sideways page scroll.
-  - Not yet seen live: a brand banner image and subcategory tiles. Neither exists on Neighborly
-    yet, so check them when they're added.
+  - Not yet seen live: a brand banner image (Rainbow Restoration's is set, waiting on the
+    paste) and subcategory tiles (none exist on Neighborly yet). Check both once they're there,
+    and swap the guide's mockup screenshots for live ones.
 
 ### Feature guide: `docs/feature-guide/` (the team's site.json reference)
 
