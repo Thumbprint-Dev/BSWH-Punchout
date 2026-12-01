@@ -187,8 +187,9 @@ window.GUIDE = {
 			],
 			tips: ['Adding a brand: create its group in Four51, add the users, then copy an entry and change `groups` and the image. Subcategory tiles appear by themselves once subcategories exist under the brand.'],
 			shots: [
+				{ src: 'img/11-group-home-rainbow-live.jpg', kind: 'live', caption: 'A Rainbow Restoration user gets their group\'s own banner (a finished banner, `showText: false`), then their brand\'s products, because the brand has no subcategories yet.' },
 				{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'An admin who sees all four Neighborly brands gets a product row per brand. Only Rainbow Restoration has products so far, so it\'s the only row.' },
-				{ src: 'img/05-mockup-one-brand-home.jpg', kind: 'mockup', caption: 'A Molly Maid user gets their group\'s banner, then tiles for the brand\'s subcategories. The grey box stands in for the banner artwork.' },
+				{ src: 'img/05-mockup-one-brand-home.jpg', kind: 'mockup', caption: 'A one-brand user whose brand has subcategories gets tiles for them under the group\'s banner. The grey box stands in for the banner artwork. Not live yet: no Neighborly brand has subcategories.' },
 				{ src: 'img/06-mockup-phone-subcategory-tiles.jpg', kind: 'mockup', caption: 'On phones the tiles become one swipeable line.' }
 			],
 			snippets: [

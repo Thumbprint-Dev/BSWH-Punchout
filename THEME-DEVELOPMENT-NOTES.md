@@ -1259,9 +1259,15 @@ page, and owners of several brands get a page of all their brands. Everything is
     other brands have no products yet, so they get no row.
   - At phone width that row was one swipeable line (flex, no wrap, horizontal scroll, the hint
     showing) with no sideways page scroll.
-  - Not yet seen live: a brand banner image (Rainbow Restoration's is set, waiting on the
-    paste) and subcategory tiles (none exist on Neighborly yet). Check both once they're there,
-    and swap the guide's mockup screenshots for live ones.
+  - Rainbow Restoration's banner, checked live 2026-11-30 after the paste: its user (group
+    `Rainbow Restoration` only) got `RainbowRestoration_SocialBanner.jpg` full width at its own
+    2.7:1 shape (1374 x 508), nothing over it, the heading only for screen readers, then the
+    products view. At the narrowest the Chrome window went (570px) it was 570 x 211 with the
+    artwork's wording still readable and no sideways scroll. The admin (MollyMaid + Neighborly
+    groups, 4 brands) still got the corporate banner. The guide's group home section now has
+    this as a live screenshot.
+  - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
+    once they exist and swap the guide's mockup screenshots for live ones.
 
 ### Feature guide: `docs/feature-guide/` (the team's site.json reference)
 
