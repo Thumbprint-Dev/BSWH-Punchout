@@ -1194,8 +1194,12 @@ It's one dashboard or several:
   and `/insights/nope` all went back to the catalog. In the live page, `SiteConfig` gave a
   `MollyMaid-Insights` member (any capitals) one link, `insights/mollymaid`, and a
   `RainbowRestoration-Insights` member none while its url is blank. The member's page itself
-  is still to be seen with a real member signed in. The Molly Maid store was serving the new
-  code with its one-dashboard `insights` block.
+  is now checked too: a user in `MollyMaid-Insights` (and `MollyMaid`, `Neighborly`,
+  `Rainbow Restoration`) got a "Molly Maid Insights" tab, last in the category bar, opening
+  `insights/mollymaid` with the Zoho frame at 1000px and the tab marked active. Plain
+  `/insights` moved to `insights/mollymaid`, `/insights/rainbow` (blank url) went to the
+  catalog, and nothing scrolled sideways. The Molly Maid store was serving the new code with
+  its one-dashboard `insights` block.
 - **Deploy before pasting a list.** A theme from before 2026-12-01 reads a list as no
   dashboard at all, so the tab would vanish until the deploy.
 - **The group hides the tab, not the data.** `site.json` is publicly downloadable, and a Zoho
@@ -1354,6 +1358,14 @@ file), Check a file (finds JSON mistakes and ignored settings before pasting) an
   `status` for "what this file turns on"), its keys in `schema` (or the checker calls the
   setting unknown), a `changelog` line and `updated`. New screenshots go in `img/`, with no
   customer names or order details in them.
+- **Features set up outside site.json** (area `four51`, "Set up outside site.json", added
+  2026-12-01 from a read of the "New Site Repo Chat" Slack group DM): the `featured-…` and
+  `all-products-…` categories, Coming Soon, stock counts, favorites (`FavoriteSKUs`), the
+  `TPAdmin` group, `sso` usernames and `custom-scripts.html`. Their entries have `form: []`,
+  no `status`, and a `where` label ("Four51 category", "Site file"...) shown in place of the
+  "Set this up" button; the builder and "what this file turns on" skip them. A new
+  admin-side or naming-convention behaviour gets an entry here. Four51 admin steps that
+  aren't theme features (Bill For Zero-Price Orders) go in the `checklist`.
 - The checker mirrors `siteConfigService.js`: a quoted `"false"`, a list written as plain
   text, a number in quotes, a key the theme doesn't know (with a "did you mean"), duplicate
   keys (JSON keeps the last one silently), a missing `groups` or `message`, a shipping name

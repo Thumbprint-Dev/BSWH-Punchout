@@ -436,7 +436,7 @@ function featureCard(f) {
 		(f.keys || []).map(function(k) { return '<span class="keychip">' + esc(k) + '</span>'; }).join('') +
 		(live ? '<span class="pill live">Live</span>' : '') +
 		(f.added ? '<span>Added ' + esc(fmtDate(f.added)) + '</span>' : '') + '</div></div>' +
-		'<div class="feat-actions"><a class="btn primary" href="#build/' + f.id + '">Set this up</a></div></div>';
+		'<div class="feat-actions">' + (f.form && f.form.length ? '<a class="btn primary" href="#build/' + f.id + '">Set this up</a>' : '<span class="pill off">' + esc(f.where || 'Outside site.json') + '</span>') + '</div></div>';
 	h += '<p class="lead">' + inline(f.summary) + '</p>';
 	if (f.table) {
 		h += '<div class="tablewrap"><table><thead><tr>' + f.table.head.map(function(c) { return '<th scope="col">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -689,7 +689,7 @@ function issuesHtml(res) {
 	}).join('') + '</ul>' : '');
 }
 function turnedOnHtml(file) {
-	var rows = G.features.map(function(f) {
+	var rows = G.features.filter(function(f) { return f.form.length; }).map(function(f) {
 		var s = ''; try { s = f.status(file) || ''; } catch (e) {}
 		return { f: f, s: s };
 	});
@@ -777,7 +777,7 @@ function drawBuilder() {
 		'<div class="startrow"><button class="btn primary" type="button" id="pasteload">Start from this file</button><span class="fielderr" id="pasteerr"></span></div></div>' +
 		'<div class="bfeats">';
 	G.areas.forEach(function(a) {
-		G.features.filter(function(f) { return f.area === a.id; }).forEach(function(f) { html += builderFeature(f); });
+		G.features.filter(function(f) { return f.area === a.id && f.form.length; }).forEach(function(f) { html += builderFeature(f); });
 	});
 	html += '</div></div></div>';
 	html += '<aside class="outpanel"><div class="panel"><div class="outhead"><h2>site.json</h2><div class="startrow"><button class="btn primary" type="button" id="copyout">Copy the whole file</button><button class="btn" type="button" id="resetdraft" title="Undo every change since you started">Undo all</button></div></div>' +

@@ -22,7 +22,8 @@ window.GUIDE = {
 		{ id: 'category', label: 'Category pages' },
 		{ id: 'pricing', label: 'Product and pricing' },
 		{ id: 'checkout', label: 'Checkout and sign-in' },
-		{ id: 'extras', label: 'Extras' }
+		{ id: 'extras', label: 'Extras' },
+		{ id: 'four51', label: 'Set up outside site.json' }
 	],
 
 	rules: [
@@ -450,6 +451,130 @@ window.GUIDE = {
 		"height": 1000
 	}
 ],` }]
+		},
+		{
+			id: 'featured',
+			area: 'four51',
+			title: 'Featured products carousel',
+			keys: [],
+			form: [],
+			where: 'Four51 category',
+			summary: 'A top-level category whose InteropID starts with `featured` fills the home page\'s "Featured for your team" carousel with its products. Nothing goes in site.json.',
+			list: [
+				'The **InteropID** decides it, not the name. Capitals don\'t matter. InteropIDs are unique across all of Four51, so add the site\'s suffix: `featured-mm`, `featured-gabe`.',
+				'It has to be a **top-level** category the user can see.',
+				'Up to 20 of its products show, with arrows once there are more than 4.',
+				'**No products, no carousel.** The category can stay active while it\'s empty, and the home page simply leaves the carousel out.',
+				'It never shows as a "Shop by" tile, in the category bar, or in breadcrumbs.'
+			],
+			tips: ['On a store with several brands, every user who can see the category gets the same carousel. Leave it empty, or give it products everyone should see.']
+		},
+		{
+			id: 'all-products',
+			area: 'four51',
+			title: 'Browse full catalog tile',
+			keys: [],
+			form: [],
+			where: 'Four51 category',
+			summary: 'A top-level category whose InteropID starts with `all-products` adds a "Browse full catalog" tile to the home page\'s Quick actions, linking to that category.',
+			list: [
+				'The **InteropID** decides it (capitals don\'t matter), with the site\'s suffix: `all-products-mm`. Call it anything, e.g. "All Products".',
+				'Put every product you want browsable in it: the tile opens that category like any other. Four51 has no whole-catalog page of its own.',
+				'No such category (or it\'s inactive): no tile, and Quick actions spread over the space.',
+				'It never shows as a "Shop by" tile, in the category bar, or in breadcrumbs.'
+			],
+			tips: ['The home banner\'s button is separate: it\'s `hero.showButton` and `hero.buttonHref` in site.json, e.g. `"buttonHref": "catalog/all-products-mm"`. Turning the category off doesn\'t hide that button, so set `showButton` to `false` or point it somewhere else, or it leads to a category that isn\'t there.']
+		},
+		{
+			id: 'coming-soon',
+			area: 'four51',
+			title: 'Coming Soon products',
+			keys: [],
+			form: [],
+			where: 'Four51 category',
+			added: '2026-09-29',
+			commit: '509e08ef',
+			summary: 'Products in a category whose InteropID contains `comingsoon` can be browsed but not ordered: a greyed-out "Coming Soon" button instead of Add to cart, and no stock count, even when they have stock.',
+			list: [
+				'Capitals and punctuation are ignored, so `mm_comingsoon`, `coming-soon` and `Coming_Soon_2026` all count. It can be a subcategory.',
+				'**Launching a product is one step:** move it out of the category.',
+				'It applies everywhere: product cards, the quick-add pop-up and the product page.',
+				'The category has to be visible to the user for the rule to see it.',
+				'A message on the category page is separate: add it with `categoryMessages`.'
+			]
+		},
+		{
+			id: 'stock',
+			area: 'four51',
+			title: 'Stock counts and Out of Stock',
+			keys: [],
+			form: [],
+			where: 'Four51 product',
+			summary: 'Each product\'s own inventory settings in Four51 decide what shoppers see: a stock count, and an "Out of Stock" button that can\'t be clicked once none are left.',
+			list: [
+				'**"Display inventory to buyer users"** on the product shows how many are available. Unticked, no count shows.',
+				'**Out of Stock** shows when the product tracks inventory, has none left, and doesn\'t allow orders beyond inventory. That happens with or without the count showing.',
+				'Products with variants are checked once a variant is chosen; their cards keep an Add to cart button that opens the options.',
+				'Products in a Coming Soon category show "Coming Soon" instead, whatever their stock.'
+			]
+		},
+		{
+			id: 'favorites',
+			area: 'four51',
+			title: 'Favorites',
+			keys: [],
+			form: [],
+			where: 'Four51 user field',
+			added: '2026-09-11',
+			commit: '2094bf94',
+			summary: 'The heart on products, the Favorite Products page and its links only work when the site has a user custom field named `FavoriteSKUs`. Without it, the theme hides them all.',
+			list: [
+				'In the Four51 admin: create a user custom field named exactly `FavoriteSKUs` (text, not required) and assign it to the buyer\'s users.',
+				'Without it the hearts, the home page\'s Favorite Products tile and the account menu link are hidden, rather than buttons that can\'t save.',
+				'Add it on every new site.'
+			]
+		},
+		{
+			id: 'tpadmin',
+			area: 'four51',
+			title: 'Clear Cache for Thumbprint admins',
+			keys: [],
+			form: [],
+			where: 'Four51 group',
+			summary: 'The account menu\'s "Clear Cache" link only shows for users in a Four51 group named `TPAdmin`.',
+			list: [
+				'Create the group `TPAdmin` on the buyer and add Thumbprint\'s own admin users. The name must match exactly, capitals included.',
+				'Shoppers never see the link.'
+			]
+		},
+		{
+			id: 'sso-users',
+			area: 'four51',
+			title: 'SSO accounts',
+			keys: [],
+			form: [],
+			where: 'Four51 username',
+			summary: 'Users whose username starts with `sso` sign in through their company\'s identity provider, so My Account hides the password fields and the username can\'t be edited.',
+			list: [
+				'Nothing to switch on: the `sso` prefix on the username is the whole rule (capitals don\'t matter).',
+				'The username still shows; it just can\'t be changed.'
+			]
+		},
+		{
+			id: 'tracking-scripts',
+			area: 'four51',
+			title: 'Tracking scripts (Google Analytics, Clarity)',
+			keys: [],
+			form: [],
+			where: 'Site file',
+			added: '2026-09-30',
+			commit: 'a10e2366',
+			summary: 'Each site\'s Google Analytics, Microsoft Clarity, pixels and other tags go in its own `custom-scripts.html`, not in site.json, because HTML doesn\'t belong in a JSON file.',
+			list: [
+				'Paste each vendor\'s snippet into the site\'s `custom-scripts.html` exactly as given, `<script>` tags included.',
+				'The theme adds it to every page, the sign-in page included.',
+				'It\'s one of three files that are meant to differ between sites (with `index.html` and `whiteLabelService.js`). Any other file uploaded to one site replaces the theme\'s copy and stops it getting updates.'
+			]
 		}
 	],
 
@@ -463,6 +588,11 @@ window.GUIDE = {
 		'`shipping`: the allowed methods, then place a test order to check the dropdown',
 		'Sub-brands: the groups in Four51, `groupHomes` entries, `subcategoryTiles` and `autoRows`',
 		'Optional: `categoryMessages`, `priceNotes`, `comparePricing`, `insights`',
+		'Four51: untick **Bill For Zero-Price Orders** (Company > Edit Company Information), so a $0 order (e.g. a full coupon) doesn\'t ask for payment',
+		'Four51: the `FavoriteSKUs` user field, or favorites stay hidden',
+		'Four51: the `TPAdmin` group with Thumbprint\'s admin users',
+		'Four51 categories if wanted: `featured-…` (home carousel), `all-products-…` (Browse full catalog), a `comingsoon` category',
+		'Tracking tags in the site\'s `custom-scripts.html`',
 		'Check the home page signed in as each kind of user, on desktop and a phone'
 	],
 
@@ -478,6 +608,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: '', commit: '', text: 'The guide now covers what\'s set up outside site.json: the featured and all-products categories, Coming Soon, stock, favorites, the TPAdmin group, SSO accounts and tracking scripts, plus Four51 steps in the new-site checklist.' },
 		{ date: '2026-12-01', feature: 'insights', commit: '36c3a017', text: 'Several Insights dashboards: `insights` can be a list, each dashboard with its own `id` (address), `label`, `url` and `groups`. A blank url waits for its link. Group names no longer need matching capitals.' },
 		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Molly Maid\'s Insights dashboard moved onto Neighborly, for its `MollyMaid-Insights` group only.' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Molly Maid moving onto Neighborly: its banner with wording over the photo, its retail prices, and its price note limited to Molly Maid\'s categories.' },
