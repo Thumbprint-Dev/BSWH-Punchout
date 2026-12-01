@@ -1414,6 +1414,36 @@ once at boot and adds it to every page, the login page included.
 - Everything in the file runs on checkout too, so only paste code from vendors you
   trust. For Clarity, consider setting masking to Strict in the project settings.
 
+## Product search matches whole words
+
+`js/controllers/productSearchCtrl.js`. The Products API matches a search term
+anywhere inside a word, so "hat" also returned "that", "whatever" and "chatter".
+Jimwell's 387a5886 filters a **plain single word** (letters only) down to whole-word
+matches; 37001f1e then added plurals and product IDs.
+
+- **What counts as a match:** the word in the product's Name, Description or
+  InteropID, with an optional plural ending: "s" (hat → Hats), or "es" after
+  s, x, z, ch or sh (box → Boxes, glass → Glasses). "hat" still doesn't match
+  "hates", "that" or "chatter".
+- **InteropID is checked because the API searches it too.** Without it, "mmd" (letters
+  only, so filtered) dropped every `MMD-…` product whose name says "Molly Maid".
+- **Left to the API, unchanged:** anything with a digit, hyphen, space or other
+  character: product IDs like `HAT-001` or `10045`, phrases like "recycled material",
+  "men's".
+- **All pages are loaded, then filtered.** A plain-word search fetches every result
+  page (40 at a time, up to 50 pages = 2000 raw results), keeps the matches, and
+  `searchView.html` pages through that list itself (its `paginate` filter slices
+  `products`). So the count and the pages reflect true matches only, and changing
+  page makes no new request. Jimwell's first version (his Google Doc) filtered one
+  page at a time, which lost matches on later pages and miscounted.
+- **Cost:** a common word on a big catalog means several requests in a row before
+  anything shows (e.g. 800 raw hits = 20 requests). Fine on our catalogs; if it gets
+  slow, try a larger fetch page size.
+- `Product.search` empties its shared cache on every call (`criteriaCache != criteria`
+  compares a new object, so it's always true). Each response therefore holds only the
+  requested page as objects, padded with numbers; the controller counts only objects.
+- Tests: `test/node/productSearchCtrl.test.js`.
+
 ## The address form saves on submit only
 
 `partials/controls/addressInput.html` used to call `autoSaveIfValid()` from `ng-blur`

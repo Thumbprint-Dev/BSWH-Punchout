@@ -603,11 +603,13 @@ window.GUIDE = {
 		{ see: 'Group banner not showing', cause: 'The group name doesn\'t match Company > Groups, the user sees two or more brands, or `hero.image` is blank', fix: 'Check the name, the user\'s categories and the image link' },
 		{ see: 'Category message or banner missing', cause: 'Display name used instead of the InteropID, or it was set on the parent category', fix: 'Use the exact InteropID of that category' },
 		{ see: 'Shipping dropdown empty', cause: 'A method name that doesn\'t match Four51\'s', fix: 'Copy the name exactly as checkout shows it' },
+		{ see: 'A search misses a product', cause: 'A single word only matches whole words in the name, description or product ID, so "hat" finds "Hats" but not "Hatband"', fix: 'Search the full word as it appears on the product, or its product ID' },
 		{ see: 'A feature never updates on one site', cause: 'That site has its own copy of a theme file (an override)', fix: 'Ask a developer to compare the site\'s files with the theme' }
 	],
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: '', commit: '37001f1e', text: 'Product search matches whole words: "hat" no longer finds "that" or "chatter", but still finds "Hats" and any product whose ID contains HAT. Product IDs and phrases search as before, and the count and pages show only true matches. Built in, nothing to set.' },
 		{ date: '2026-12-01', feature: '', commit: '', text: 'The guide now covers what\'s set up outside site.json: the featured and all-products categories, Coming Soon, stock, favorites, the TPAdmin group, SSO accounts and tracking scripts, plus Four51 steps in the new-site checklist.' },
 		{ date: '2026-12-01', feature: 'insights', commit: '36c3a017', text: 'Several Insights dashboards: `insights` can be a list, each dashboard with its own `id` (address), `label`, `url` and `groups`. A blank url waits for its link. Group names no longer need matching capitals.' },
 		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Molly Maid\'s Insights dashboard moved onto Neighborly, for its `MollyMaid-Insights` group only.' },
