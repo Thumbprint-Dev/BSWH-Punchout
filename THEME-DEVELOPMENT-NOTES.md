@@ -1266,6 +1266,10 @@ page, and owners of several brands get a page of all their brands. Everything is
     artwork's wording still readable and no sideways scroll. The admin (MollyMaid + Neighborly
     groups, 4 brands) still got the corporate banner. The guide's group home section now has
     this as a live screenshot.
+  - A two-brand franchise owner (groups `MollyMaid` and `Rainbow Restoration`, sees both brands),
+    checked 2026-11-30: the corporate banner, not either group's, even though Rainbow
+    Restoration's entry has its own image. Then 2 "Shop by Brand" tiles and one row, Rainbow
+    Restoration with 3 products. Molly Maid has no products yet, so no row.
   - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
     once they exist and swap the guide's mockup screenshots for live ones.
 
