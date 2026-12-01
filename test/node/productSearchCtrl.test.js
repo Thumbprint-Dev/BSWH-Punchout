@@ -113,3 +113,25 @@ test('changing page after a plain-word search needs no new request', () => {
 	assert.equal(Product.calls.length, requests);
 	assert.equal($scope.productCount, 50);
 });
+
+test('a plural ending still counts as the word: hats, boxes, glasses', () => {
+	const catalog = [
+		product('P1', 'Trucker Hats'),
+		product('P2', 'Gift Boxes'),
+		product('P3', 'Pint Glasses'),
+		product('P4', 'He hates it'),
+		product('P5', 'Chatters')
+	];
+	assert.deepEqual(run('hat', catalog).$scope.products.map(p => p.InteropID), ['P1']);
+	assert.deepEqual(run('box', catalog).$scope.products.map(p => p.InteropID), ['P2']);
+	assert.deepEqual(run('glass', catalog).$scope.products.map(p => p.InteropID), ['P3']);
+});
+
+test('a plain word that is part of a product ID still finds it', () => {
+	const catalog = [
+		product('MMD-PRT-002', 'Molly Maid Notepad'),
+		product('XMMD-1', 'Other Notepad')
+	];
+	const { $scope } = run('mmd', catalog);
+	assert.deepEqual($scope.products.map(p => p.InteropID), ['MMD-PRT-002']);
+});

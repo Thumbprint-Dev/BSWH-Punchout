@@ -15,8 +15,11 @@ function($scope, Product, $routeParams) {
 
 	// Whole-word search. The API matches search terms anywhere inside a word, so "hat" also
 	// returned "that" and "whatever". For a plain single word (letters only), keep just the
-	// products whose Name or Description has it as a whole word. Anything with a digit, hyphen
-	// or space (a product ID like HAT-001 or 10045, or a phrase) is left to the API as before.
+	// products whose Name, Description or product ID has it as a whole word. A plain plural ending
+	// still counts, so "hat" finds "Hats" and "box" finds "Boxes". The product ID is
+	// checked because the API searches it too: "mmd" must still find MMD-PRT-002. Anything with
+	// a digit, hyphen or space (a product ID like HAT-001 or 10045, or a phrase) is left to the
+	// API as before.
 	//
 	// The filter needs every match, not just the page the API sent back, or whole-word matches
 	// on later pages would be lost and the count would be wrong. So a plain-word search loads
@@ -33,7 +36,8 @@ function($scope, Product, $routeParams) {
 	}
 
 	function matchesWholeWord(regex, product) {
-		return regex.test(product.Name || '') || regex.test(product.Description || '');
+		return regex.test(product.Name || '') || regex.test(product.Description || '') ||
+			regex.test(product.InteropID || '');
 	}
 
 	function Search() {
@@ -54,7 +58,10 @@ function($scope, Product, $routeParams) {
 		if (word === filteredTerm) return;
 
 		var id = ++searchID;
-		var regex = new RegExp('\\b' + word + '\\b', 'i');
+		// Plurals: "es" only after s, x, z, ch or sh (glasses, boxes, brushes), so "hat" can't
+		// match "hates"; a plain "s" after anything else (hats, mugs).
+		var plural = /(s|x|z|ch|sh)$/.test(word) ? 'es' : 's';
+		var regex = new RegExp('\\b' + word + '(?:' + plural + ')?\\b', 'i');
 		var matches = [];
 		var received = 0;
 		$scope.searchLoading = true;
