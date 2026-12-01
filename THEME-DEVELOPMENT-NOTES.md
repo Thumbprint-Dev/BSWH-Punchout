@@ -1244,8 +1244,7 @@ page, and owners of several brands get a page of all their brands. Everything is
   `categories` list that matches nothing (products), a corporate user with one brand (main hero),
   sites without the new keys (unchanged), and the category banner precedence. Mockups the team
   approved are in "Neighborly group home mockups" on the Desktop.
-- **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` and `autoRows`
-  true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
+- **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
   `MollyMaid` has a blank `hero.image`, so it shows the corporate banner. `Rainbow Restoration`
   got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
   2.7:1, its wording is in the artwork, no phone version yet). The `Neighborly` group
@@ -1270,6 +1269,10 @@ page, and owners of several brands get a page of all their brands. Everything is
     checked 2026-11-30: the corporate banner, not either group's, even though Rainbow
     Restoration's entry has its own image. Then 2 "Shop by Brand" tiles and one row, Rainbow
     Restoration with 3 products. Molly Maid has no products yet, so no row.
+  - **`autoRows` turned off on Neighborly the same day** (the user's call, after seeing that
+    owner's page): anyone who sees two or more brands gets the corporate banner and the brand
+    tiles only, no product rows. The rows checked above were with `autoRows` true. It's
+    site.json only, so turning it back on needs no deploy.
   - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
     once they exist and swap the guide's mockup screenshots for live ones.
 

@@ -185,10 +185,10 @@ window.GUIDE = {
 				'`categories`: optional. Subcategory InteropIDs to show as tiles, in this order. Blank shows them all, in the Four51 admin\'s order.',
 				'`categoryBanners`: banners for this group only, on category pages (see Category page banners).'
 			],
-			tips: ['Adding a brand: create its group in Four51, add the users, then copy an entry and change `groups` and the image. Subcategory tiles appear by themselves once subcategories exist under the brand.'],
+			tips: ['`autoRows` is optional. Neighborly keeps it `false`, so owners of several brands see only the brand tiles and click into a brand to shop.', 'Adding a brand: create its group in Four51, add the users, then copy an entry and change `groups` and the image. Subcategory tiles appear by themselves once subcategories exist under the brand.'],
 			shots: [
 				{ src: 'img/11-group-home-rainbow-live.jpg', kind: 'live', caption: 'A Rainbow Restoration user gets their group\'s own banner (a finished banner, `showText: false`), then their brand\'s products, because the brand has no subcategories yet.' },
-				{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'An admin who sees all four Neighborly brands gets a product row per brand. Only Rainbow Restoration has products so far, so it\'s the only row.' },
+				{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'With `autoRows: true`, a user who sees several brands gets a product row per brand under the brand tiles (Neighborly before it turned rows off). Brands with no products get no row.' },
 				{ src: 'img/05-mockup-one-brand-home.jpg', kind: 'mockup', caption: 'A one-brand user whose brand has subcategories gets tiles for them under the group\'s banner. The grey box stands in for the banner artwork. Not live yet: no Neighborly brand has subcategories.' },
 				{ src: 'img/06-mockup-phone-subcategory-tiles.jpg', kind: 'mockup', caption: 'On phones the tiles become one swipeable line.' }
 			],
