@@ -185,7 +185,7 @@ window.GUIDE = {
 				'`categories`: optional. Subcategory InteropIDs to show as tiles, in this order. Blank shows them all, in the Four51 admin\'s order.',
 				'`categoryBanners`: banners for this group only, on category pages (see Category page banners).'
 			],
-			tips: ['`autoRows` is optional. Neighborly keeps it `false`, so owners of several brands see only the brand tiles and click into a brand to shop.', 'Adding a brand: create its group in Four51, add the users, then copy an entry and change `groups` and the image. Subcategory tiles appear by themselves once subcategories exist under the brand.'],
+			tips: ['`autoRows` is optional. Neighborly keeps it `false`, so owners of several brands see only the brand tiles and click into a brand to shop.', 'Adding a brand: create its group in Four51, add the users, then copy an entry and change `groups` and the image. Subcategory tiles appear by themselves once subcategories exist under the brand.', 'A group banner can be a finished image (`showText: false`) or a photo with the wording written over it (`showText: true` plus its own `eyebrow`, `heading` and `subheading`). Set all three: a group\'s banner borrows any wording it leaves out from the main `hero`.'],
 			shots: [
 				{ src: 'img/11-group-home-rainbow-live.jpg', kind: 'live', caption: 'A Rainbow Restoration user gets their group\'s own banner (a finished banner, `showText: false`), then their brand\'s products, because the brand has no subcategories yet.' },
 				{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'With `autoRows: true`, a user who sees several brands gets a product row per brand under the brand tiles (Neighborly before it turned rows off). Brands with no products get no row.' },
@@ -197,10 +197,10 @@ window.GUIDE = {
 "showSubcategoryNames": true,
 "autoRows": true,
 "rowProducts": 4` },
-				{ label: 'Neighborly groupHomes (Molly Maid still on the main banner)', code: `"groupHomes": [
+				{ label: 'Neighborly groupHomes: Molly Maid writes its wording over a photo, Rainbow uses a finished image', code: `"groupHomes": [
 	{
 		"groups": ["MollyMaid"],
-		"hero": {"image": "", "mobileImage": "", "showText": false, "heading": "Molly Maid", "showButton": false},
+		"hero": {"image": "https://thumbprint.com/four51_images/mollymaid/molly_maid-hero-4.png", "mobileImage": "", "showText": true, "eyebrow": "2026 Gift Collection", "heading": "Keep our brand in their home long after the clean.", "subheading": "Beautifully branded gifts your customers will love!", "showButton": false},
 		"categories": [],
 		"categoryBanners": {}
 	},
@@ -296,9 +296,14 @@ window.GUIDE = {
 				'`showInOrderSummary: true` also shows the note in the cart and checkout totals whenever it applies to an item in the cart.'
 			],
 			shots: [{ src: 'img/09-price-note-retail.png', kind: 'live', caption: 'Molly Maid\'s program note with `placement: "price"`, under "Your price" $5.95 and the struck-through retail $9.13.' }],
-			snippets: [{ label: 'Molly Maid program note', code: `"priceNotes": {
+			tips: ['Moving a brand into a store it shares with other brands: add `categories` so the note stays on that brand\'s products. List every category its products are in: a parent category doesn\'t cover its subcategories\' products.'],
+			snippets: [{ label: 'Molly Maid program note (its own store: every product)', code: `"priceNotes": {
 	"notes": [
 		{"message": "Pricing reflects your discount through the Neighborly special pricing program.", "placement": "price", "showInOrderSummary": true}
+	]
+},` }, { label: 'The same note on Neighborly: Molly Maid\'s categories only', code: `"priceNotes": {
+	"notes": [
+		{"message": "Pricing reflects your discount through the Neighborly special pricing program.", "placement": "price", "categories": ["mm-inventory", "mm-ondemand"], "showInOrderSummary": true}
 	]
 },` }]
 		},
@@ -321,7 +326,7 @@ window.GUIDE = {
 				{ key: 'showOrderSavings', does: '`savingsText` under the totals in cart, checkout and the order confirmation. `{amount}` becomes the amount', def: '`true`' },
 				{ key: 'retailLabel, saleLabel, savingsText', does: 'The wording', def: 'Retail, Your price, You saved {amount}!' }
 			],
-			tips: ['Which rule wins: a `productSavings` amount, then a `products` override, then a `categories` override, then `discountPercent`. Past orders in Order History don\'t show savings.'],
+			tips: ['Which rule wins: a `productSavings` amount, then a `products` override, then a `categories` override, then `discountPercent`. Past orders in Order History don\'t show savings.', 'In a store shared by several brands, `productSavings` with `discountPercent: 0` gives retail prices to those SKUs only, and no other brand\'s products. That\'s how Molly Maid\'s retail prices moved onto Neighborly.'],
 			shots: [{ src: 'img/09-price-note-retail.png', kind: 'live', caption: '"Your price" $5.95 with retail $9.13 struck through: that product has a `productSavings` amount of 3.18.' }],
 			snippets: [
 				{ label: 'Molly Maid: dollar savings per product', code: `"comparePricing": {
@@ -445,6 +450,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Molly Maid moving onto Neighborly: its banner with wording over the photo, its retail prices, and its price note limited to Molly Maid\'s categories.' },
 		{ date: '2026-11-30', feature: 'group-homes', commit: 'd196b8cf', text: 'Group home pages: a banner, subcategory tiles and product rows per Four51 user group. Live on Neighborly.' },
 		{ date: '2026-11-30', feature: 'category-banners', commit: 'd196b8cf', text: 'Category page banners, site-wide or per group.' },
 		{ date: '2026-11-30', feature: 'hero', commit: 'd196b8cf', text: '`hero.mobileImage`: a separate banner image for phones.' },

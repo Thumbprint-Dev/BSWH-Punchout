@@ -1245,7 +1245,7 @@ page, and owners of several brands get a page of all their brands. Everything is
   sites without the new keys (unchanged), and the category banner precedence. Mockups the team
   approved are in "Neighborly group home mockups" on the Desktop.
 - **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
-  `MollyMaid` has a blank `hero.image`, so it shows the corporate banner. `Rainbow Restoration`
+  `MollyMaid` got its banner on 2026-12-01 (see the Molly Maid move below). `Rainbow Restoration`
   got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
   2.7:1, its wording is in the artwork, no phone version yet). The `Neighborly` group
   is corporate staff and has no entry. Group names are exactly as in Company > Groups:
@@ -1277,6 +1277,31 @@ page, and owners of several brands get a page of all their brands. Everything is
     product rows and no sideways scroll. The first paste hadn't saved (the server still served
     `autoRows: true` with caching off), so if a site.json change doesn't show, fetch the live
     file and compare it before suspecting the code.
+  - **Molly Maid moving onto Neighborly (2026-12-01).** What came over from the Molly Maid
+    store's site.json:
+    - `comparePricing`: `enabled` true and the same 19 `productSavings` SKUs, `discountPercent`
+      0, so only those SKUs get a retail price and Rainbow Restoration's products get none. All
+      19 SKUs were found on Neighborly before the change.
+    - `priceNotes`: the program note, now limited with `categories: ["mm-inventory",
+      "mm-ondemand"]` (on its own store it was on every product). Neighborly's InteropIDs use
+      hyphens: `mm-inventory` (19 products) and `mm-ondemand` (5); the old store's were
+      `mm_inventory` and `mm_ondemand`. Both categories hold products but weren't in the menu
+      yet. A category note matches only products directly in that category, so a new Molly
+      Maid category needs adding to the list.
+    - `categoryMessages` for `mm-inventory` (ships in 1-2 business days) and `mm-ondemand`
+      (made to order, 10-12 business days), as `tint`.
+    - The `MollyMaid` group's banner: `molly_maid-hero-4.png` (3380 x 1000), a photo with no
+      wording, so `showText: true` with the old store's eyebrow, heading and subheading, and
+      `showButton` false (its button pointed at the old store's `all-products-mm`). All three
+      text keys are set because a group hero borrows anything it leaves out from the main hero.
+      Previewed on Neighborly by setting it in the page: white text in Kumbh Sans over the
+      shaded photo.
+    - Left behind on purpose: theme colour, font, logo and favicon (Neighborly's own); the
+      `insights` tab (group `Insights`); `Fedex International` for international orders.
+    - Still to do once Molly Maid goes live: drop the `MollyMaid` "coming soon" category message
+      (the tile image also says COMING SOON). Once the two categories sit under Molly Maid in
+      the menu, a Molly Maid-only user gets subcategory tiles (`subcategoryTiles` is true), so
+      the categories need images in Four51.
   - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
     once they exist and swap the guide's mockup screenshots for live ones.
 
