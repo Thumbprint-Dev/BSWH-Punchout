@@ -1272,7 +1272,11 @@ page, and owners of several brands get a page of all their brands. Everything is
   - **`autoRows` turned off on Neighborly the same day** (the user's call, after seeing that
     owner's page): anyone who sees two or more brands gets the corporate banner and the brand
     tiles only, no product rows. The rows checked above were with `autoRows` true. It's
-    site.json only, so turning it back on needs no deploy.
+    site.json only, so turning it back on needs no deploy. Checked live 2026-12-01 with the
+    two-brand owner: the corporate banner, the 2 brand tiles, then Quick actions, with no
+    product rows and no sideways scroll. The first paste hadn't saved (the server still served
+    `autoRows: true` with caching off), so if a site.json change doesn't show, fetch the live
+    file and compare it before suspecting the code.
   - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
     once they exist and swap the guide's mockup screenshots for live ones.
 

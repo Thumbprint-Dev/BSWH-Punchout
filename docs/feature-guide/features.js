@@ -11,7 +11,7 @@
 // In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
 
 window.GUIDE = {
-	updated: '2026-11-30',
+	updated: '2026-12-01',
 
 	// Category/product IDs in a map, leaving out _notes.
 	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
@@ -435,6 +435,7 @@ window.GUIDE = {
 
 	troubleshooting: [
 		{ see: 'No change at all after pasting', cause: 'A JSON mistake stops the whole file loading', fix: 'Paste it into **Check a file** on this page and fix the line it names' },
+		{ see: 'Still the old behaviour after a paste that checks clean', cause: 'The paste didn\'t save in Four51, so the site still has the previous file', fix: 'Open `<site>/site.json` in the browser and look for your change; if it isn\'t there, paste and save again' },
 		{ see: 'One setting ignored', cause: 'Wrong type, e.g. `"false"` in quotes or a list written as plain text', fix: 'Check the file here, or read the `SiteConfig:` line in the browser console' },
 		{ see: 'Group banner not showing', cause: 'The group name doesn\'t match Company > Groups, the user sees two or more brands, or `hero.image` is blank', fix: 'Check the name, the user\'s categories and the image link' },
 		{ see: 'Category message or banner missing', cause: 'Display name used instead of the InteropID, or it was set on the parent category', fix: 'Use the exact InteropID of that category' },
