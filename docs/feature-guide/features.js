@@ -402,31 +402,54 @@ window.GUIDE = {
 		{
 			id: 'insights',
 			area: 'extras',
-			title: 'Insights dashboard tab',
+			title: 'Insights dashboard tabs',
 			keys: ['insights'],
 			form: ['insights'],
-			status: function(f) { return f.insights && f.insights.url ? 'Tab for the ' + (f.insights.group || 'Insights') + ' group' : ''; },
+			status: function(f) {
+				var list = Array.isArray(f.insights) ? f.insights : (f.insights && typeof f.insights === 'object' ? [f.insights] : []);
+				var live = list.filter(function(d) { return d && d.url; }).length, waiting = list.length - live;
+				if (!list.length) return '';
+				return (live ? live + (live === 1 ? ' dashboard' : ' dashboards') : 'No dashboards yet') + (waiting ? ' · ' + waiting + ' waiting for a link' : '');
+			},
 			added: '2026-11-30',
-			summary: '`insights` adds an "Insights" link at the end of the category bar that opens an analytics dashboard (e.g. a Zoho Analytics embed link) in a rounded card. Only members of one Four51 group see the link or can open the page.',
+			summary: '`insights` adds a link at the end of the category bar that opens an analytics dashboard (e.g. a Zoho Analytics embed link) in a rounded card. One dashboard is a { } block; several are a list, each with its own address, tab and groups. Only members of a dashboard\'s groups see its tab or can open its page.',
 			settings: [
-				{ key: 'url', does: 'The dashboard\'s embed link, starting with `https://`. Blank = no tab', def: 'blank' },
-				{ key: 'group', does: 'The one Four51 group whose members see it. The name must match Company > Groups exactly, capitals and spaces included', def: 'Insights' },
+				{ key: 'url', does: 'The dashboard\'s embed link, starting with `https://`. Blank = no tab, so an entry can wait for its link', def: 'blank' },
+				{ key: 'groups', does: 'In a list: the Four51 groups whose members see this dashboard, e.g. `["MollyMaid-Insights", "Neighborly"]`. Capitals don\'t matter', def: 'required in a list' },
+				{ key: 'group', does: 'The one-dashboard form\'s single group. Also accepted in a list, added to `groups`', def: 'Insights' },
+				{ key: 'id', does: 'In a list: the page\'s address, `insights/<id>`. Letters, digits and hyphens', def: 'made from the label' },
 				{ key: 'label', does: 'The tab\'s text', def: 'Insights' },
 				{ key: 'height', does: 'Dashboard height in pixels, 300 to 3000', def: '800' }
 			],
-			tips: ['The group hides the tab, not the data. Anyone who has a Zoho "open view" link can open it, so use a link the analytics tool protects with a sign-in if the data is sensitive.', 'Unlike `groupHomes`, the group name here is matched exactly: `"insights"` won\'t match a group called `Insights`.', 'In a store shared by several brands, use a group only that brand\'s dashboard viewers are in. Brand groups like `MollyMaid` hold every franchise user, so they\'re usually too wide. Neighborly shows Molly Maid\'s dashboard to its `MollyMaid-Insights` group.'],
+			tips: [
+				'The group hides the tab, not the data. Anyone who has a Zoho "open view" link can open it, so use a link the analytics tool protects with a sign-in if the data is sensitive.',
+				'Someone in the groups of several dashboards gets one tab per dashboard. Adding corporate\'s group (e.g. `Neighborly`) to every entry lets them see them all without joining each brand\'s group.',
+				'Give each dashboard its own `label` when one person can see several, or they get several tabs all called "Insights".',
+				'In a store shared by several brands, use groups only that brand\'s dashboard viewers are in. Brand groups like `MollyMaid` hold every franchise user, so they\'re usually too wide.',
+				'Before 2026-12-01 the group name had to match exactly. Capitals and surrounding spaces no longer matter.'
+			],
 			shots: [{ src: 'img/10-insights.jpg', kind: 'live', caption: 'Molly Maid\'s Insights tab, seen by the Insights group: the link at the end of the category bar, and the Zoho dashboard in its card. Cropped to keep customer names out.' }],
-			snippets: [{ label: 'Molly Maid\'s own store', code: `"insights": {
+			snippets: [{ label: 'One dashboard (Molly Maid\'s own store)', code: `"insights": {
 	"url": "https://analytics.zoho.com/open-view/<view id>/<key>",
 	"group": "Insights",
 	"label": "Insights",
 	"height": 1000
-},` }, { label: 'Neighborly: the same dashboard for one brand\'s group', code: `"insights": {
-	"url": "https://analytics.zoho.com/open-view/<view id>/<key>",
-	"group": "MollyMaid-Insights",
-	"label": "Insights",
-	"height": 1000
-},` }]
+},` }, { label: 'Several dashboards (Neighborly: Rainbow waiting for its link)', code: `"insights": [
+	{
+		"id": "mollymaid",
+		"label": "Molly Maid Insights",
+		"url": "https://analytics.zoho.com/open-view/<view id>/<key>",
+		"groups": ["MollyMaid-Insights"],
+		"height": 1000
+	},
+	{
+		"id": "rainbow",
+		"label": "Rainbow Insights",
+		"url": "",
+		"groups": ["RainbowRestoration-Insights"],
+		"height": 1000
+	}
+],` }]
 		}
 	],
 
@@ -455,6 +478,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Several Insights dashboards: `insights` can be a list, each dashboard with its own `id` (address), `label`, `url` and `groups`. A blank url waits for its link. Group names no longer need matching capitals.' },
 		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Molly Maid\'s Insights dashboard moved onto Neighborly, for its `MollyMaid-Insights` group only.' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Molly Maid moving onto Neighborly: its banner with wording over the photo, its retail prices, and its price note limited to Molly Maid\'s categories.' },
 		{ date: '2026-11-30', feature: 'group-homes', commit: 'd196b8cf', text: 'Group home pages: a banner, subcategory tiles and product rows per Four51 user group. Live on Neighborly.' },
@@ -509,7 +533,7 @@ window.GUIDE = {
 				singleBrandLabel: 'string', subcategoryTiles: 'bool', showSubcategoryNames: 'bool', autoRows: 'bool',
 				rowProducts: { type: 'number', min: 1, max: 12 }
 			} },
-			insights: { obj: { url: { type: 'url', https: true }, group: 'string', label: 'string', height: { type: 'number', min: 300, max: 3000 } } },
+			insights: { array: { obj: { id: 'string', label: 'string', url: { type: 'url', https: true }, groups: 'list', group: 'string', height: { type: 'number', min: 300, max: 3000 } } }, single: true },
 			groupHomes: { array: { obj: { groups: 'list', hero: hero, categories: 'list', categoryBanners: { map: banner } }, need: ['groups'] } },
 			categoryBanners: { map: banner },
 			categoryMessages: { map: { array: { obj: { message: 'string', linkText: 'string', linkUrl: 'url', style: { oneOf: ['tint', 'solid', 'neutral', ''] } }, need: ['message'] }, single: true } },
@@ -529,6 +553,7 @@ window.GUIDE = {
 	// {} = a category or product ID), then by the field's own name, then the settings tables.
 	help: {
 		groupHomes: 'One entry per brand group. The first entry naming one of the user\'s groups wins.',
+		insights: 'One entry per dashboard, each with its own tab and address. An entry with a blank url stays hidden until its link is filled in.',
 		'categoryBanners{}': 'The category\'s InteropID, then its banner. Only that exact category shows it.',
 		'priceNotes.notes': 'Each note: its message, where it shows, and who sees it. Leave products and categories empty for every product.',
 		'comparePricing.overrides': 'A different percentage for some products or categories. Each needs products or categories.',
@@ -590,6 +615,7 @@ window.GUIDE = {
 		'categoryBanners{}': { eyebrow: '', heading: '', subheading: '' },
 		'groupHomes[].categoryBanners{}': { image: '', showText: false },
 		'priceNotes.notes[]': { message: '', placement: 'price' },
+		'insights[]': { id: '', label: '', url: '', groups: [], height: 800 },
 		'comparePricing.overrides[]': { discountPercent: 0, categories: [] },
 		'comparePricing.productSavings{}': 0
 	},

@@ -1151,27 +1151,45 @@ these switched on must have its own override.
 - Adding a key means adding it in *both* places -- the JSON and the service's
   defaults. A key only in the JSON is ignored.
 
-### Insights tab: an embedded dashboard for one user group
+### Insights tabs: embedded dashboards for chosen user groups
 
-`site.json` `insights` adds an **Insights** link at the end of the category bar that opens
-`/insights`, a page holding an analytics dashboard (first used for Molly Maid's Zoho
-Analytics "open view" link) in a full-width frame.
+`site.json` `insights` adds a link at the end of the category bar that opens an analytics
+dashboard (first used for Molly Maid's Zoho Analytics "open view" link) in a full-width frame.
+It's one dashboard or several:
 
-- `url`: the dashboard's embed link. Blank = no link and no page. Only `https://` links load;
-  anything else shows a "not available" line instead (`insightsCtrl.js` marks the URL as
-  trusted with `$sce`, which a frame `ng-src` requires).
-- `group`: the Four51 user group (Company > Groups) whose members see it, matched by `Name`
-  like `navCtrl.js`'s `isInGroup()`. Default `Insights`.
+- **One dashboard: a { } block**, as on the Molly Maid store: `url`, `group` (default
+  `Insights`), `label`, `height`. Its page is plain `/insights`.
+- **Several: a list [ ] of blocks** (since 2026-12-01, for Neighborly). Each entry has `id` (its
+  page's address, `insights/<id>`; made address-safe, from the label if missing, and made unique
+  with `-2`, `-3`), `label`, `url`, `groups` (a list) and `height`. A list entry needs `groups`
+  (a `group` string is also accepted and added to them) or it's skipped with a console warning.
+  Each user gets a tab for every dashboard their groups allow. Plain `/insights` moves to the
+  user's first dashboard, so old links and bookmarks keep working.
+- `url`: the dashboard's embed link. **Blank = no tab and no page**, which is how an entry waits
+  for its link (Neighborly's Rainbow Restoration entry). Only `https://` links load; anything
+  else shows a "not available" line instead (`insightsCtrl.js` marks the URL as trusted with
+  `$sce`, which a frame `ng-src` requires). A `javascript:` link drops the entry.
+- Groups (Company > Groups) are matched by `Name`, **ignoring capitals and surrounding spaces**,
+  the same as `groupHomes`. Before 2026-12-01 the single `group` had to match exactly.
 - `label`: the link text and the page's screen-reader heading. `height`: frame height in
   pixels, 300-3000, default 800.
+- Code: `SiteConfig.insights()` parses both forms into `settings.insights`, a list of
+  `{ id, url, groups (lowercased), label, height }` (the single form gets id `''`).
+  `dashboardsFor(user)`, `dashboardFor(user, id)` and `dashboardPath(item)` are what the nav
+  and the route gate use. Tests: `test/node/siteConfigInsights.test.js` (`make test`).
 - The frame sits in a white card (`.mt-insights-card`: 16px corners, light border, soft
   shadow, 16px padding; 8px/12px on phones), matching the BMS CAT dashboard's presentation.
   Only the card is ours: the title, tabs and charts inside are Zoho's page and are changed in
   Zoho, not the theme.
-- **Two checks, one rule.** `nav.html` hides the link from everyone else, and the route's
-  `resolve` (`insightsAccess` in `routing.js`) stops anyone typing `/insights`: it waits on
-  `SiteConfig.loaded`, then fetches the user fresh and sends a non-member to the catalog
-  (no session goes to login). Change one, change the other.
+- **Two checks, one rule.** `nav.html` shows a link per dashboard from
+  `NavCtrl.insightsLinks()`, and the route `/insights/:dashboardID?` has a `resolve`
+  (`insightsAccess` in `routing.js`) that stops anyone typing an address: it waits on
+  `SiteConfig.loaded`, fetches the user fresh, and asks `SiteConfig.dashboardFor()` for that
+  address. A non-member goes to the catalog (no session goes to login). Both use the same
+  SiteConfig functions, so they can't disagree. The resolved dashboard is injected into
+  `InsightsCtrl` as `dashboard`.
+- **Deploy before pasting a list.** A theme from before 2026-12-01 reads a list as no
+  dashboard at all, so the tab would vanish until the deploy.
 - **The group hides the tab, not the data.** `site.json` is publicly downloadable, and a Zoho
   "open view" link opens for anyone who has it. If a dashboard is sensitive, use a link that
   the analytics tool itself protects (login or password).
@@ -1297,12 +1315,13 @@ page, and owners of several brands get a page of all their brands. Everything is
       Previewed on Neighborly by setting it in the page: white text in Kumbh Sans over the
       shaded photo.
     - `insights`, added the same day at the user's request: Molly Maid's Zoho dashboard,
-      `group` `MollyMaid-Insights` (the user's choice; it was `Insights` on the Molly Maid
-      store), height 1000. The route gate (routing.js) and the nav (navCtrl.js
+      group `MollyMaid-Insights` (the user's choice; it was `Insights` on the Molly Maid
+      store), height 1000. Later the same day it became a list (the several-dashboards
+      change): `mollymaid` ("Molly Maid Insights", `MollyMaid-Insights`) and `rainbow`
+      ("Rainbow Insights", group `RainbowRestoration-Insights`, a placeholder name) with a blank
+      url, waiting for Rainbow Restoration's link. The route gate (routing.js) and the nav (navCtrl.js
       `isInGroup`) match the group name exactly, case and spaces included, unlike `groupHomes`.
-      The `MollyMaid-Insights` group must exist in Neighborly's Company > Groups with exactly
-      that name. The store has one dashboard; a list of dashboards, each with its own `id`,
-      `label`, `url` and `groups`, was proposed on 2026-12-01 but not built yet.
+      Both groups must exist in Neighborly's Company > Groups (capitals don't matter).
     - The `MollyMaid` "coming soon" category message was removed the same day. The Molly Maid
       tile image still says COMING SOON; that's the category image in Four51.
     - Left behind on purpose: theme colour, font, logo and favicon (Neighborly's own) and

@@ -915,6 +915,9 @@ function fieldFor(path, at) {
 				var inputs = document.querySelectorAll('.mapkey input'); for (var i = 0; i < inputs.length; i++) if (inputs[i].value === nk) { inputs[i].focus(); inputs[i].select(); }
 			});
 		} else {
+			// A setting that takes one { } block or a list (spec.single): show the block as the
+			// list's first entry, so adding a second keeps it.
+			if (spec.single && isObj(cur)) { cur = [cur]; setAt(B.file, path, cur); }
 			if (!Array.isArray(cur)) cur = [];
 			cur.forEach(function(v, i) {
 				var item = el('div', 'item');

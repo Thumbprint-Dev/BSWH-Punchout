@@ -77,18 +77,14 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			// allows the site's domain; without one it shows "Oops! Something went wrong."
 			showQuickAddress: true
 		},
-		insights: {
-			// An embedded analytics dashboard (e.g. a Zoho Analytics "open view" link) on its
-			// own Insights page, linked at the end of the category nav. Blank url = no tab and
-			// no page. Must start with https://. Only members of the Four51 user group named
-			// in group see the link or can open /insights (the route gate in routing.js).
-			url: '',
-			group: 'Insights',
-			// The nav link text and the page's heading for screen readers.
-			label: 'Insights',
-			// Height of the dashboard frame in pixels, kept between 300 and 3000.
-			height: 800
-		},
+		// Embedded analytics dashboards (e.g. Zoho Analytics "open view" links), each on its own
+		// page linked at the end of the category nav. site.json "insights" is one dashboard
+		// ({ url, group, label, height }) or a list of them, each with an id (its address,
+		// insights/<id>) and groups. Built by insights() below; a blank url drops the entry
+		// (a placeholder). Only members of an entry's groups see its link or can open its page
+		// (the route gate in routing.js). Each entry: { id, url, groups[] (lowercased), label,
+		// height }. The single-object form keeps id '' and the plain /insights address.
+		insights: [],
 		login: {
 			// Where "Need an account?" goes. Blank uses the native self-service
 			// signup at /admin (partials/userView.html in its TempCustomer branch),
@@ -170,7 +166,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -355,6 +351,112 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			if (list.length) output[interopID.trim().toLowerCase()] = list;
 		});
 		return output;
+	}
+
+	// ---- Insights dashboards --------------------------------------------------------------
+	var DASHBOARD_HEIGHT = { min: 300, max: 3000, def: 800 };
+
+	// An address-safe id: lowercase letters, digits and hyphens.
+	function slug(value) {
+		return angular.isString(value) ? value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : '';
+	}
+
+	function dashboardHeight(value, where) {
+		var n = typeof value === 'number' ? value
+			: (angular.isString(value) && /^\s*\d+(\.\d+)?\s*(px)?\s*$/i.test(value) ? parseFloat(value) : NaN);
+		if (!isFinite(n)) {
+			if (value !== undefined && value !== '') $log.warn('SiteConfig: ' + where + '.height must be a number, using ' + DASHBOARD_HEIGHT.def + ' -- ' + angular.toJson(value));
+			return DASHBOARD_HEIGHT.def;
+		}
+		return Math.min(Math.max(n, DASHBOARD_HEIGHT.min), DASHBOARD_HEIGHT.max);
+	}
+
+	// One dashboard. single: the old one-object form, whose group defaults to Insights and
+	// whose page stays at plain /insights (id ''). Returns null for a placeholder (blank url)
+	// or an entry that can't be shown.
+	function dashboard(value, where, single) {
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: ' + where + ' must be a { } block, ignoring');
+			return null;
+		}
+		var url = angular.isString(value.url) ? value.url.trim() : '';
+		if (!url) return null;
+		if (!isSafeUrl(url)) {
+			$log.warn('SiteConfig: ' + where + '.url is not a usable link, ignoring this dashboard -- ' + url);
+			return null;
+		}
+		var groups = angular.isArray(value.groups) ? stringList(value.groups) : [];
+		if (value.groups !== undefined && !angular.isArray(value.groups))
+			$log.warn('SiteConfig: ' + where + '.groups must be a list like ["MollyMaid-Insights"], ignoring it');
+		if (angular.isString(value.group) && value.group.trim()) groups.push(value.group.trim());
+		if (!groups.length) {
+			if (!single) {
+				$log.warn('SiteConfig: ' + where + ' needs groups, the Four51 groups that see it - skipping it');
+				return null;
+			}
+			groups = ['Insights'];
+		}
+		var label = angular.isString(value.label) && value.label.trim() ? value.label.trim() : 'Insights';
+		return {
+			id: single ? '' : (slug(value.id) || slug(label)),
+			url: url,
+			groups: groups.map(function(name) { return name.toLowerCase(); }),
+			label: label,
+			height: dashboardHeight(value.height, where)
+		};
+	}
+
+	// site.json "insights": one dashboard object, or a list. Ids are made unique (-2, -3...)
+	// so every dashboard has its own address.
+	function insights(value) {
+		var output = [];
+		if (value === undefined || value === null) return output;
+		if (angular.isArray(value)) {
+			var used = {};
+			angular.forEach(value, function(entry, i) {
+				var item = dashboard(entry, 'insights[' + i + ']', false);
+				if (!item) return;
+				var base = item.id || 'dashboard', id = base, n = 2;
+				while (used[id]) id = base + '-' + n++;
+				used[id] = true;
+				item.id = id;
+				output.push(item);
+			});
+		} else if (angular.isObject(value)) {
+			var single = dashboard(value, 'insights', true);
+			if (single) output.push(single);
+		} else {
+			$log.warn('SiteConfig: insights must be a { } block or a list of them, ignoring');
+		}
+		return output;
+	}
+
+	function userGroupNames(user) {
+		return ((user && user.Groups) || []).map(function(group) { return (group.Name || '').trim().toLowerCase(); });
+	}
+
+	// The dashboards this user's groups can see, in file order (group names ignore case and
+	// surrounding spaces). Returns the stored objects, so the nav's ng-repeat sees the same ones.
+	function dashboardsFor(user) {
+		var names = userGroupNames(user);
+		return settings.insights.filter(function(item) {
+			return item.groups.some(function(name) { return names.indexOf(name) !== -1; });
+		});
+	}
+
+	// The dashboard at insights/<id> for this user, or null when there's none or they can't see
+	// it. No id (plain /insights): their first dashboard.
+	function dashboardFor(user, id) {
+		var list = dashboardsFor(user);
+		if (!id) return list[0] || null;
+		var key = id.toLowerCase();
+		for (var i = 0; i < list.length; i++) if (list[i].id === key) return list[i];
+		return null;
+	}
+
+	// The address of a dashboard's page, relative to <base href>.
+	function dashboardPath(item) {
+		return item.id ? 'insights/' + item.id : 'insights';
 	}
 
 	var BANNER_TEXT = ['eyebrow', 'heading', 'subheading', 'buttonText'];
@@ -642,6 +744,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.comparePricing = comparePricing(data && data.comparePricing);
 		settings.groupHomes = groupHomes(data && data.groupHomes);
 		settings.categoryBanners = categoryBanners(data && data.categoryBanners, 'categoryBanners');
+		settings.insights = insights(data && data.insights);
 
 		settings.heroStyle = settings.hero.image
 			? { 'background-image': "url('" + settings.hero.image + "')" }
@@ -669,6 +772,9 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		loaded: loaded,
 		groupHomeFor: groupHomeFor,
 		heroFor: heroFor,
-		categoryBannerFor: categoryBannerFor
+		categoryBannerFor: categoryBannerFor,
+		dashboardsFor: dashboardsFor,
+		dashboardFor: dashboardFor,
+		dashboardPath: dashboardPath
 	};
 }]);
