@@ -478,7 +478,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Several Insights dashboards: `insights` can be a list, each dashboard with its own `id` (address), `label`, `url` and `groups`. A blank url waits for its link. Group names no longer need matching capitals.' },
+		{ date: '2026-12-01', feature: 'insights', commit: '36c3a017', text: 'Several Insights dashboards: `insights` can be a list, each dashboard with its own `id` (address), `label`, `url` and `groups`. A blank url waits for its link. Group names no longer need matching capitals.' },
 		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Molly Maid\'s Insights dashboard moved onto Neighborly, for its `MollyMaid-Insights` group only.' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Molly Maid moving onto Neighborly: its banner with wording over the photo, its retail prices, and its price note limited to Molly Maid\'s categories.' },
 		{ date: '2026-11-30', feature: 'group-homes', commit: 'd196b8cf', text: 'Group home pages: a banner, subcategory tiles and product rows per Four51 user group. Live on Neighborly.' },
