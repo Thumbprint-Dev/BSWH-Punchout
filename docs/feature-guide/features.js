@@ -410,13 +410,13 @@ window.GUIDE = {
 			summary: '`insights` adds an "Insights" link at the end of the category bar that opens an analytics dashboard (e.g. a Zoho Analytics embed link) in a rounded card. Only members of one Four51 group see the link or can open the page.',
 			settings: [
 				{ key: 'url', does: 'The dashboard\'s embed link, starting with `https://`. Blank = no tab', def: 'blank' },
-				{ key: 'group', does: 'The Four51 group whose members see it, matched by name', def: 'Insights' },
+				{ key: 'group', does: 'The one Four51 group whose members see it. The name must match Company > Groups exactly, capitals and spaces included', def: 'Insights' },
 				{ key: 'label', does: 'The tab\'s text', def: 'Insights' },
 				{ key: 'height', does: 'Dashboard height in pixels, 300 to 3000', def: '800' }
 			],
-			tips: ['The group hides the tab, not the data. Anyone who has a Zoho "open view" link can open it, so use a link the analytics tool protects with a sign-in if the data is sensitive.'],
+			tips: ['The group hides the tab, not the data. Anyone who has a Zoho "open view" link can open it, so use a link the analytics tool protects with a sign-in if the data is sensitive.', 'Unlike `groupHomes`, the group name here is matched exactly: `"insights"` won\'t match a group called `Insights`.', 'In a store shared by several brands, use a group only that brand\'s dashboard viewers are in. Brand groups like `MollyMaid` hold every franchise user, so they\'re usually too wide. Neighborly carries Molly Maid\'s dashboard for its `Insights` group.'],
 			shots: [{ src: 'img/10-insights.jpg', kind: 'live', caption: 'Molly Maid\'s Insights tab, seen by the Insights group: the link at the end of the category bar, and the Zoho dashboard in its card. Cropped to keep customer names out.' }],
-			snippets: [{ label: 'Molly Maid', code: `"insights": {
+			snippets: [{ label: 'Molly Maid, and Neighborly since it moved there', code: `"insights": {
 	"url": "https://analytics.zoho.com/open-view/<view id>/<key>",
 	"group": "Insights",
 	"label": "Insights",
@@ -450,6 +450,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: 'insights', commit: '', text: 'Molly Maid\'s Insights dashboard moved onto Neighborly, still for the `Insights` group only.' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Molly Maid moving onto Neighborly: its banner with wording over the photo, its retail prices, and its price note limited to Molly Maid\'s categories.' },
 		{ date: '2026-11-30', feature: 'group-homes', commit: 'd196b8cf', text: 'Group home pages: a banner, subcategory tiles and product rows per Four51 user group. Live on Neighborly.' },
 		{ date: '2026-11-30', feature: 'category-banners', commit: 'd196b8cf', text: 'Category page banners, site-wide or per group.' },

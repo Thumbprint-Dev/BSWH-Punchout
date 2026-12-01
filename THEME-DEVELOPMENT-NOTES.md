@@ -1296,10 +1296,16 @@ page, and owners of several brands get a page of all their brands. Everything is
       text keys are set because a group hero borrows anything it leaves out from the main hero.
       Previewed on Neighborly by setting it in the page: white text in Kumbh Sans over the
       shaded photo.
-    - Left behind on purpose: theme colour, font, logo and favicon (Neighborly's own); the
-      `insights` tab (group `Insights`); `Fedex International` for international orders.
-    - Still to do once Molly Maid goes live: drop the `MollyMaid` "coming soon" category message
-      (the tile image also says COMING SOON). Once the two categories sit under Molly Maid in
+    - `insights`, added the same day at the user's request: Molly Maid's Zoho dashboard,
+      `group` `Insights`, height 1000. The route gate (routing.js) and the nav (navCtrl.js
+      `isInGroup`) match the group name exactly, case and spaces included, unlike `groupHomes`.
+      Neighborly needs its own `Insights` group in Company > Groups with the right people in it;
+      the store has one dashboard, so a second brand's would need code.
+    - The `MollyMaid` "coming soon" category message was removed the same day. The Molly Maid
+      tile image still says COMING SOON; that's the category image in Four51.
+    - Left behind on purpose: theme colour, font, logo and favicon (Neighborly's own) and
+      `Fedex International` for international orders.
+    - Still to do: once the two categories sit under Molly Maid in
       the menu, a Molly Maid-only user gets subcategory tiles (`subcategoryTiles` is true), so
       the categories need images in Four51.
   - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
