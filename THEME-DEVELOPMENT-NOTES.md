@@ -1188,6 +1188,14 @@ It's one dashboard or several:
   address. A non-member goes to the catalog (no session goes to login). Both use the same
   SiteConfig functions, so they can't disagree. The resolved dashboard is injected into
   `InsightsCtrl` as `dashboard`.
+- **Checked live 2026-12-01 on Neighborly** after the deploy and the paste (list form,
+  `mollymaid` live and `rainbow` blank). A user in `MollyMaid` + `Neighborly`, not
+  `MollyMaid-Insights`, got no tab, and `/insights`, `/insights/mollymaid`, `/insights/rainbow`
+  and `/insights/nope` all went back to the catalog. In the live page, `SiteConfig` gave a
+  `MollyMaid-Insights` member (any capitals) one link, `insights/mollymaid`, and a
+  `RainbowRestoration-Insights` member none while its url is blank. The member's page itself
+  is still to be seen with a real member signed in. The Molly Maid store was serving the new
+  code with its one-dashboard `insights` block.
 - **Deploy before pasting a list.** A theme from before 2026-12-01 reads a list as no
   dashboard at all, so the tab would vanish until the deploy.
 - **The group hides the tab, not the data.** `site.json` is publicly downloadable, and a Zoho
