@@ -1297,10 +1297,12 @@ page, and owners of several brands get a page of all their brands. Everything is
       Previewed on Neighborly by setting it in the page: white text in Kumbh Sans over the
       shaded photo.
     - `insights`, added the same day at the user's request: Molly Maid's Zoho dashboard,
-      `group` `Insights`, height 1000. The route gate (routing.js) and the nav (navCtrl.js
+      `group` `MollyMaid-Insights` (the user's choice; it was `Insights` on the Molly Maid
+      store), height 1000. The route gate (routing.js) and the nav (navCtrl.js
       `isInGroup`) match the group name exactly, case and spaces included, unlike `groupHomes`.
-      Neighborly needs its own `Insights` group in Company > Groups with the right people in it;
-      the store has one dashboard, so a second brand's would need code.
+      The `MollyMaid-Insights` group must exist in Neighborly's Company > Groups with exactly
+      that name. The store has one dashboard; a list of dashboards, each with its own `id`,
+      `label`, `url` and `groups`, was proposed on 2026-12-01 but not built yet.
     - The `MollyMaid` "coming soon" category message was removed the same day. The Molly Maid
       tile image still says COMING SOON; that's the category image in Four51.
     - Left behind on purpose: theme colour, font, logo and favicon (Neighborly's own) and
