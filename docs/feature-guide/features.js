@@ -43,7 +43,7 @@ window.GUIDE = {
 			keys: ['name', 'favicon', 'logo'],
 			form: ['name', 'favicon', 'logo'],
 			status: function(f) { return f.name || (f.logo && f.logo.url) ? (f.name || 'Logo set') : ''; },
-			added: '2026-11',
+			added: '2026-09-18',
 			summary: 'Puts the client\'s name and logo on every page, including the sign-in page before anyone is signed in.',
 			settings: [
 				{ key: 'name', does: 'The browser tab title on every page, and the logo\'s alt text on the sign-in page', def: 'Four51 company name plus the site address' },
@@ -69,7 +69,7 @@ window.GUIDE = {
 			keys: ['theme'],
 			form: ['theme'],
 			status: function(f) { var t = f.theme || {}; return [t.accent, t.fontFamily].filter(Boolean).join(', '); },
-			added: '2026-11',
+			added: '2026-09-18',
 			summary: 'One colour and one font rebrand the whole store: buttons, links, highlights, the category bar and the message bars all follow `theme.accent`.',
 			settings: [
 				{ key: 'accent', does: 'The main brand colour, as a hex code like `"#002554"`', def: 'The theme\'s green' },
@@ -93,7 +93,7 @@ window.GUIDE = {
 			keys: ['hero'],
 			form: ['hero'],
 			status: function(f) { var h = f.hero || {}; return h.image ? (h.showText === false ? 'Finished banner' : 'Text banner') : ''; },
-			added: '2026-11',
+			added: '2026-09-18',
 			summary: 'The banner (`hero`) across the top of the home page comes in two styles: a **finished banner**, where the image carries its own logo and wording, or a **text banner**, where the theme writes the wording over a photo.',
 			settings: [
 				{ key: 'image', does: 'Full link to the banner image', def: 'A beige striped placeholder' },
@@ -134,7 +134,7 @@ window.GUIDE = {
 			keys: ['home'],
 			form: ['home.categoriesHeading', 'home.showCategoryNames', 'home.tileRadius', 'home.singleBrandProducts', 'home.singleBrandLabel'],
 			status: function(f) { var h = f.home || {}; return h.categoriesHeading ? '"' + h.categoriesHeading + '"' : (h.showCategoryNames === false ? 'Names hidden' : ''); },
-			added: '2026-11',
+			added: '2026-11-24',
 			summary: 'Under the banner, the home page shows a tile for each top-level category the user can see. A user who can see only one category gets that category\'s products instead of a single oversized tile. The tile images are the category images set in the Four51 admin.',
 			settings: [
 				{ key: 'categoriesHeading', does: 'The heading over the tiles, e.g. `"Shop by Brand"`', def: 'Shop by category' },
@@ -252,7 +252,7 @@ window.GUIDE = {
 			keys: ['categoryMessages'],
 			form: ['categoryMessages'],
 			status: function(f) { var n = window.GUIDE.idKeys(f.categoryMessages); return n.length ? n.join(', ') : ''; },
-			added: '2026-11',
+			added: '2026-09-29',
 			summary: 'A short message bar under a category page\'s title, for things like shipping times or a "coming soon" notice.',
 			list: [
 				'Keyed by the category\'s InteropID. Only that exact category shows it; subcategories need their own entry.',
@@ -285,7 +285,7 @@ window.GUIDE = {
 			keys: ['priceNotes'],
 			form: ['priceNotes.notes'],
 			status: function(f) { var n = f.priceNotes && Array.isArray(f.priceNotes.notes) ? f.priceNotes.notes.length : 0; return n ? n + (n === 1 ? ' note' : ' notes') : ''; },
-			added: '2026-11',
+			added: '2026-09-30',
 			summary: 'A short note on the product page next to the price, e.g. to explain program pricing. The note is hidden from users who can\'t see pricing.',
 			list: [
 				'`message`: plain text, required.',
@@ -308,7 +308,7 @@ window.GUIDE = {
 			keys: ['comparePricing'],
 			form: ['comparePricing'],
 			status: function(f) { var c = f.comparePricing || {}; if (c.enabled !== true) return ''; var n = window.GUIDE.idKeys(c.productSavings).length; return (c.discountPercent ? c.discountPercent + '% off retail' : 'On') + (n ? ' · ' + n + ' product savings' : ''); },
-			added: '2026-11',
+			added: '2026-10-27',
 			summary: '`comparePricing` shows a struck-through "retail" price next to the real price, and a "You saved" line in the cart and checkout. It\'s display only: the Four51 price is always what\'s charged.',
 			settings: [
 				{ key: 'enabled', does: 'The master switch. `false` hides everything below', def: '`false`' },
@@ -355,7 +355,7 @@ window.GUIDE = {
 			keys: ['shipping'],
 			form: ['shipping'],
 			status: function(f) { var s = f.shipping || {}; var d = s.allowedDomesticMethods || [], i = s.allowedInternationalMethods || []; return d.concat(i).join(', '); },
-			added: '2026-11',
+			added: '2026-09-23',
 			summary: '`shipping` narrows which shipping methods the checkout dropdown offers. It can only hide methods Four51 offers; it can\'t add one.',
 			settings: [
 				{ key: 'allowedDomesticMethods', does: 'What a domestic order may use, e.g. `["UPS Ground"]`', def: 'No restriction' },
@@ -379,7 +379,7 @@ window.GUIDE = {
 			keys: ['address', 'login'],
 			form: ['address', 'login'],
 			status: function(f) { var bits = []; if (f.address && f.address.showQuickAddress === true) bits.push('Quick Address'); if (f.login && f.login.createAccountUrl) bits.push('Sign-up link'); return bits.join(' · '); },
-			added: '2026-11',
+			added: '2026-09-18',
 			summary: '**Quick Address** (`address.showQuickAddress`) is the Google address lookup on checkout\'s New Address form and the Addresses page. **Sign-up link** (`login.createAccountUrl`) is where "Need an account?" on the sign-in page goes.',
 			list: [
 				'Quick Address needs a Google Maps key that allows the site\'s domain. Without one the field only shows "Oops! Something went wrong.", so leave it `false` until that\'s set up.',
@@ -400,7 +400,7 @@ window.GUIDE = {
 			keys: ['insights'],
 			form: ['insights'],
 			status: function(f) { return f.insights && f.insights.url ? 'Tab for the ' + (f.insights.group || 'Insights') + ' group' : ''; },
-			added: '2026-11',
+			added: '2026-11-30',
 			summary: '`insights` adds an "Insights" link at the end of the category bar that opens an analytics dashboard (e.g. a Zoho Analytics embed link) in a rounded card. Only members of one Four51 group see the link or can open the page.',
 			settings: [
 				{ key: 'url', does: 'The dashboard\'s embed link, starting with `https://`. Blank = no tab', def: 'blank' },
@@ -446,8 +446,26 @@ window.GUIDE = {
 		{ date: '2026-11-30', feature: 'group-homes', commit: 'd196b8cf', text: 'Group home pages: a banner, subcategory tiles and product rows per Four51 user group. Live on Neighborly.' },
 		{ date: '2026-11-30', feature: 'category-banners', commit: 'd196b8cf', text: 'Category page banners, site-wide or per group.' },
 		{ date: '2026-11-30', feature: 'hero', commit: 'd196b8cf', text: '`hero.mobileImage`: a separate banner image for phones.' },
-		{ date: '2026-11', feature: 'insights', commit: '0e915f10', text: 'Insights dashboard sits in a rounded card.' },
-		{ date: '2026-11', feature: 'insights', commit: '38ff3dae', text: 'Insights dashboard tab, shown to one Four51 group. Live on Molly Maid.' }
+		{ date: '2026-11-30', feature: 'insights', commit: '38ff3dae', text: 'Insights dashboard tab, shown to one Four51 group, in a rounded card. Live on Molly Maid.' },
+		{ date: '2026-11-24', feature: 'home-tiles', commit: '27125437', text: 'A user who sees only one category gets its products on the home page (`singleBrandProducts`, `singleBrandLabel`).' },
+		{ date: '2026-11-24', feature: 'name-logo', commit: 'c624ef0c', text: '`name` sets the tab title after sign-in too.' },
+		{ date: '2026-11-24', feature: 'name-logo', commit: '66cc6749', text: '`logo.height` and `logo.mobileHeight`.' },
+		{ date: '2026-11-24', feature: 'hero', commit: '118b5b08', text: 'Finished banners: `showText: false` shows the image as designed, scaled and never cropped.' },
+		{ date: '2026-11-24', feature: 'home-tiles', commit: 'f64bb23e', text: '`categoriesHeading`, `showCategoryNames` and `tileRadius` for the home page tiles.' },
+		{ date: '2026-11-19', feature: '', commit: 'd6fe2ab2', text: 'The repo\'s `app/site.json` became the complete new-site template, every feature off.' },
+		{ date: '2026-11-16', feature: 'retail-pricing', commit: '6edde83e', text: '`productSavings`: a fixed dollar saving per product.' },
+		{ date: '2026-10-27', feature: 'retail-pricing', commit: '3860e9a9', text: 'Retail pricing: struck-through retail price, sale label and order savings.' },
+		{ date: '2026-09-30', feature: 'price-notes', commit: '04b42596', text: 'Price notes can also show in the cart and checkout totals (`showInOrderSummary`).' },
+		{ date: '2026-09-30', feature: 'price-notes', commit: '7d78cc17', text: 'Price notes on the product page.' },
+		{ date: '2026-09-29', feature: 'category-messages', commit: '0587f455', text: 'Category messages under the category title.' },
+		{ date: '2026-09-25', feature: 'address-signup', commit: '5daeaf72', text: '`address.showQuickAddress` to hide the Google address lookup.' },
+		{ date: '2026-09-24', feature: 'hero', commit: '6077774c', text: '`hero.showButton` to switch the banner button off.' },
+		{ date: '2026-09-23', feature: 'shipping', commit: '5a314027', text: 'Shipping methods restricted by destination.' },
+		{ date: '2026-09-22', feature: 'colour-font', commit: 'aff6b544', text: '`favicon`, `theme.fontFamily` and `theme.fontUrl`.' },
+		{ date: '2026-09-21', feature: 'name-logo', commit: '97daa6c1', text: '`name` sets the tab title before sign-in.' },
+		{ date: '2026-09-18', feature: 'address-signup', commit: '675d37d1', text: '`login.createAccountUrl` for each site\'s own sign-up link.' },
+		{ date: '2026-09-18', feature: 'colour-font', commit: 'b1d6b5e4', text: '`theme.accent` overrides the brand colour.' },
+		{ date: '2026-09-18', feature: 'hero', commit: 'bca261c9', text: 'site.json itself: a per-site logo and home page banner.' }
 	],
 
 	// What the checker knows. Types: string, bool, number, url, color, list (of strings),
