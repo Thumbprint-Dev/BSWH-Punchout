@@ -1260,6 +1260,35 @@ page, and owners of several brands get a page of all their brands. Everything is
   - Not yet seen live: a brand banner image and subcategory tiles. Neither exists on Neighborly
     yet, so check them when they're added.
 
+### Feature guide: `docs/feature-guide/` (the team's site.json reference)
+
+The internal guide to every site.json feature is an artifact built from `docs/feature-guide/`:
+https://claude.ai/artifact/395Jrbdt5Gz2anVCpLWJck. It has four tabs: Features (searchable,
+with screenshots and copyable snippets), Build a site.json (forms that write a site's whole
+file), Check a file (finds JSON mistakes and ignored settings before pasting) and What's new.
+`docs/` sits outside `app/`, so none of it is deployed with the theme.
+
+- `features.js` is all the content. `index.html` is the page and has no content of its own.
+- **Adding or changing a site.json setting means updating the guide in the same change:** the
+  feature's entry in `features` (text, settings, snippet, `form` paths for the builder,
+  `status` for "what this file turns on"), its keys in `schema` (or the checker calls the
+  setting unknown), a `changelog` line and `updated`. New screenshots go in `img/`, with no
+  customer names or order details in them.
+- The checker mirrors `siteConfigService.js`: a quoted `"false"`, a list written as plain
+  text, a number in quotes, a key the theme doesn't know (with a "did you mean"), duplicate
+  keys (JSON keeps the last one silently), a missing `groups` or `message`, a shipping name
+  not seen before. If the service's parsing rules change, change `checkValue` in `index.html`
+  to match.
+- The builder starts from the theme template, which the page fetches as
+  `site-template.json`. That file is `app/site.json`, published alongside the page.
+- Republish with all of its files, so the template and screenshots stay current: the page
+  `docs/feature-guide/index.html`, plus `features.js`, `site-template.json` (from
+  `app/site.json`) and each `img/` file at the same path.
+- Screenshots of features nobody uses live yet are marked Mockup. Swap them for live ones once
+  a site uses the feature (group banners and subcategory tiles on Neighborly are next).
+- The Claude Doc "ModernTheme site.json training guide" was the first draft of this. The
+  artifact replaces it.
+
 ## Per-site tracking scripts: `app/custom-scripts.html`
 
 The place for a site's Google Analytics, MS Clarity, pixels and other third-party

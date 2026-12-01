@@ -1,0 +1,589 @@
+// ModernTheme feature guide: the content behind index.html.
+//
+// To add or change a feature, edit this file only:
+//   1. Add or update its entry in `features`: text, settings table, snippets, screenshots,
+//      form (the paths the builder edits) and status (a one-line summary when a file uses it).
+//   2. Add its keys to `schema` so the site.json checker knows them.
+//   3. Add a line to `changelog`, newest first, and bump `updated`.
+//   4. Put any new screenshot in img/ (no customer names or order details in it).
+// Then republish the artifact (see THEME-DEVELOPMENT-NOTES.md, "Feature guide").
+//
+// In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
+
+window.GUIDE = {
+	updated: '2026-11-30',
+
+	// Category/product IDs in a map, leaving out _notes.
+	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
+
+	areas: [
+		{ id: 'brand', label: 'Brand and header' },
+		{ id: 'home', label: 'Home page' },
+		{ id: 'category', label: 'Category pages' },
+		{ id: 'pricing', label: 'Product and pricing' },
+		{ id: 'checkout', label: 'Checkout and sign-in' },
+		{ id: 'extras', label: 'Extras' }
+	],
+
+	rules: [
+		'Paste the **whole file** every time. Start from the site\'s current copy, or from the theme\'s template (`app/site.json` in the ModernTheme repo), which lists every option.',
+		'`true` and `false` go without quotes. A quoted `"false"` is ignored, with a warning in the browser console.',
+		'Numbers go without quotes too, e.g. `"rowProducts": 4`.',
+		'Keys starting with `_` (like `_help` or `_example_...`) are notes. The site ignores them, so they\'re the place to explain a setting to the next person.',
+		'A blank value (`""`) means "use the theme\'s default". A key that\'s left out works the same way.',
+		'Category keys use the category\'s **InteropID** from Four51, not its display name. Capitals don\'t matter.',
+		'Group names must match Company > Groups in Four51 (capitals and extra spaces don\'t matter).'
+	],
+
+	features: [
+		{
+			id: 'name-logo',
+			area: 'brand',
+			title: 'Site name, tab icon and logo',
+			keys: ['name', 'favicon', 'logo'],
+			form: ['name', 'favicon', 'logo'],
+			status: function(f) { return f.name || (f.logo && f.logo.url) ? (f.name || 'Logo set') : ''; },
+			added: '2026-11',
+			summary: 'Puts the client\'s name and logo on every page, including the sign-in page before anyone is signed in.',
+			settings: [
+				{ key: 'name', does: 'The browser tab title on every page, and the logo\'s alt text on the sign-in page', def: 'Four51 company name plus the site address' },
+				{ key: 'favicon', does: 'Full link to the tab icon (.png or .ico)', def: 'The platform\'s own icon' },
+				{ key: 'logo.url, logo.alt', does: 'The header logo and its alt text, for sites whose logo isn\'t set in Four51', def: 'The company logo from Four51' },
+				{ key: 'logo.height, logo.mobileHeight', does: 'Logo height in pixels on desktop, and under 992px wide. Kept between 16 and 140', def: '70 and 40' }
+			],
+			tips: ['Use `name` when the Four51 company name carries something the client shouldn\'t see in the tab, like Neighborly\'s "Neighborly+".'],
+			shots: [{ src: 'img/01-header-logo.png', kind: 'live', caption: 'Neighborly\'s header: the logo comes from `logo.url`, at `height` 55.' }],
+			snippets: [{ label: 'Neighborly', code: `"name": "Neighborly",
+"favicon": "",
+"logo": {
+	"url": "https://thumbprint.com/four51_images/neighborly/images/Neighborly-Primary-Logo.png",
+	"alt": "Neighborly",
+	"height": 55,
+	"mobileHeight": 34
+},` }]
+		},
+		{
+			id: 'colour-font',
+			area: 'brand',
+			title: 'Brand colour and font',
+			keys: ['theme'],
+			form: ['theme'],
+			status: function(f) { var t = f.theme || {}; return [t.accent, t.fontFamily].filter(Boolean).join(', '); },
+			added: '2026-11',
+			summary: 'One colour and one font rebrand the whole store: buttons, links, highlights, the category bar and the message bars all follow `theme.accent`.',
+			settings: [
+				{ key: 'accent', does: 'The main brand colour, as a hex code like `"#002554"`', def: 'The theme\'s green' },
+				{ key: 'accentDark', does: 'The hover and pressed shade', def: 'Worked out from `accent` (18% darker)' },
+				{ key: 'fontFamily', does: 'The body font, e.g. `"Kumbh Sans, sans-serif"`', def: 'The theme\'s Inter' },
+				{ key: 'fontUrl', does: 'The stylesheet that loads that font, usually a Google Fonts link', def: 'Font only shows for people who have it installed' }
+			],
+			tips: ['Always set `fontUrl` along with `fontFamily`. Without it, most visitors see the fallback font.'],
+			shots: [{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'Neighborly\'s navy (`#002554`) on the buttons, prices and links, in Kumbh Sans.' }],
+			snippets: [{ label: 'Neighborly', code: `"theme": {
+	"accent": "#002554",
+	"accentDark": "",
+	"fontFamily": "Kumbh Sans, sans-serif",
+	"fontUrl": "https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300..900&display=swap"
+},` }]
+		},
+		{
+			id: 'hero',
+			area: 'home',
+			title: 'Home page banner',
+			keys: ['hero'],
+			form: ['hero'],
+			status: function(f) { var h = f.hero || {}; return h.image ? (h.showText === false ? 'Finished banner' : 'Text banner') : ''; },
+			added: '2026-11',
+			summary: 'The banner (`hero`) across the top of the home page comes in two styles: a **finished banner**, where the image carries its own logo and wording, or a **text banner**, where the theme writes the wording over a photo.',
+			settings: [
+				{ key: 'image', does: 'Full link to the banner image', def: 'A beige striped placeholder' },
+				{ key: 'mobileImage', does: 'A taller version for phones (under 768px wide)', def: '`image`, shrunk to fit' },
+				{ key: 'showText', does: '`false` = finished banner: the whole image, full width, never cropped, nothing over it. `true` = text banner: the photo fills the space with a dark shade and the text on top', def: '`true`' },
+				{ key: 'eyebrow, heading, subheading', does: 'The banner\'s wording (text banner only). With a finished banner, `heading` is still read by screen readers', def: 'The theme\'s sample wording' },
+				{ key: 'showButton', does: '`true` shows the button. With a finished banner, the whole image becomes the link', def: '`false` in the template' },
+				{ key: 'buttonText, buttonHref', does: 'The button\'s label and where it goes, e.g. `"catalog/RainbowRestoration"`', def: 'Shop the collection, catalog' }
+			],
+			tips: ['Size finished banners at **2172 × 724** pixels (3:1), like Neighborly\'s. A phone version around **1080 × 1350** keeps the wording readable.'],
+			shots: [{ src: 'img/03-hero-finished-banner.jpg', kind: 'live', caption: 'Neighborly\'s finished banner (`showText: false`): the image carries its own logo and wording.' }],
+			snippets: [
+				{ label: 'Finished banner (Neighborly)', code: `"hero": {
+	"image": "https://thumbprint.com/four51_images/neighborly/images/Neighborly_Service_Team_Portrait.png",
+	"mobileImage": "",
+	"showText": false,
+	"heading": "Branded Apparel & Promotional Products for Neighborly Brands and Franchise Teams",
+	"showButton": false,
+	"buttonText": "",
+	"buttonHref": ""
+},` },
+				{ label: 'Text banner', code: `"hero": {
+	"image": "https://thumbprint.com/four51_images/client/hero-photo.jpg",
+	"showText": true,
+	"eyebrow": "Spring 2027",
+	"heading": "Gear your team for the season ahead.",
+	"subheading": "New apparel, drinkware and print kits, priced for your group.",
+	"showButton": true,
+	"buttonText": "Shop the collection",
+	"buttonHref": "catalog"
+},` }
+			]
+		},
+		{
+			id: 'home-tiles',
+			area: 'home',
+			title: 'Home page tiles and the one-brand view',
+			keys: ['home'],
+			form: ['home.categoriesHeading', 'home.showCategoryNames', 'home.tileRadius', 'home.singleBrandProducts', 'home.singleBrandLabel'],
+			status: function(f) { var h = f.home || {}; return h.categoriesHeading ? '"' + h.categoriesHeading + '"' : (h.showCategoryNames === false ? 'Names hidden' : ''); },
+			added: '2026-11',
+			summary: 'Under the banner, the home page shows a tile for each top-level category the user can see. A user who can see only one category gets that category\'s products instead of a single oversized tile. The tile images are the category images set in the Four51 admin.',
+			settings: [
+				{ key: 'categoriesHeading', does: 'The heading over the tiles, e.g. `"Shop by Brand"`', def: 'Shop by category' },
+				{ key: 'showCategoryNames', does: '`false` hides the name printed on each tile, for tile images that already show it', def: '`true`' },
+				{ key: 'tileRadius', does: 'Tile corner rounding in pixels. 0 = square corners, max 120', def: '40' },
+				{ key: 'singleBrandProducts', does: 'One-category users: how many of its products to show (max 24). 0 keeps the single tile', def: '8' },
+				{ key: 'singleBrandLabel', does: 'The small label above the category name in that view', def: 'Your brand' }
+			],
+			tips: ['The `home` block also holds the group home page settings (`subcategoryTiles`, `autoRows`...). They all go in this **one** `home` block.'],
+			shots: [{ src: 'img/04-brand-tiles.jpg', kind: 'live', caption: '"Shop by Brand" tiles with `showCategoryNames: false`, because the images already show each brand\'s name.' }],
+			snippets: [{ label: 'Neighborly', code: `"home": {
+	"categoriesHeading": "Shop by Brand",
+	"showCategoryNames": false,
+	"tileRadius": 40,
+	"singleBrandProducts": 8,
+	"singleBrandLabel": "Your brand"
+},` }]
+		},
+		{
+			id: 'group-homes',
+			area: 'home',
+			title: 'Group home pages (sub-brands)',
+			keys: ['groupHomes', 'home.subcategoryTiles', 'home.autoRows'],
+			form: ['home.subcategoryTiles', 'home.showSubcategoryNames', 'home.autoRows', 'home.rowProducts', 'groupHomes'],
+			status: function(f) { var g = Array.isArray(f.groupHomes) ? f.groupHomes : []; var names = []; g.forEach(function(e) { if (e && Array.isArray(e.groups)) names = names.concat(e.groups); }); var h = f.home || {}; var bits = []; if (names.length) bits.push(names.join(', ')); if (h.subcategoryTiles === true) bits.push('subcategory tiles'); if (h.autoRows === true) bits.push('product rows'); return bits.join(' · '); },
+			added: '2026-11-30',
+			commit: 'd196b8cf',
+			summary: 'On stores with sub-brands, each brand\'s franchise users can get their own home page, and owners of several brands get a page of all their brands. Which page someone gets depends on how many top-level categories (brands) they can see in Four51. A user in no listed group gets the main banner. On phones, the product rows and subcategory tiles become one line people swipe through.',
+			table: {
+				head: ['The user can see', 'Banner', 'Below the banner'],
+				rows: [
+					['One brand, with subcategories', 'Their group\'s banner', '"Shop [brand]" tiles for the subcategories, using the subcategory images from Four51'],
+					['One brand, no subcategories', 'Their group\'s banner', 'That brand\'s products, as in the one-brand view'],
+					['Two or more brands (owners, corporate staff)', 'Always the main banner, whatever their groups', 'The brand tiles, then a row of products per brand']
+				]
+			},
+			settingsTitle: 'Turning it on (in the `home` block)',
+			settings: [
+				{ key: 'subcategoryTiles', does: '`true` shows subcategory tiles to one-brand users', def: '`false`' },
+				{ key: 'showSubcategoryNames', does: '`false` hides the name printed on each subcategory tile', def: '`true`' },
+				{ key: 'autoRows', does: '`true` shows a product row per brand to users who see two or more (first 6 brands; brands with no products are skipped)', def: '`false`' },
+				{ key: 'rowProducts', does: 'Products per row, 1 to 12', def: '4' }
+			],
+			listTitle: 'One `groupHomes` entry per brand group (top level of the file)',
+			list: [
+				'`groups`: the Four51 group name, exactly as in Company > Groups. Neighborly\'s are `"MollyMaid"` and `"Rainbow Restoration"` (with a space).',
+				'`hero`: the group\'s banner, with the same settings as the main banner. A blank `image` means the group gets the main banner.',
+				'`categories`: optional. Subcategory InteropIDs to show as tiles, in this order. Blank shows them all, in the Four51 admin\'s order.',
+				'`categoryBanners`: banners for this group only, on category pages (see Category page banners).'
+			],
+			tips: ['Adding a brand: create its group in Four51, add the users, then copy an entry and change `groups` and the image. Subcategory tiles appear by themselves once subcategories exist under the brand.'],
+			shots: [
+				{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'An admin who sees all four Neighborly brands gets a product row per brand. Only Rainbow Restoration has products so far, so it\'s the only row.' },
+				{ src: 'img/05-mockup-one-brand-home.jpg', kind: 'mockup', caption: 'A Molly Maid user gets their group\'s banner, then tiles for the brand\'s subcategories. The grey box stands in for the banner artwork.' },
+				{ src: 'img/06-mockup-phone-subcategory-tiles.jpg', kind: 'mockup', caption: 'On phones the tiles become one swipeable line.' }
+			],
+			snippets: [
+				{ label: 'In the home block', under: 'home', code: `"subcategoryTiles": true,
+"showSubcategoryNames": true,
+"autoRows": true,
+"rowProducts": 4` },
+				{ label: 'Neighborly groupHomes', code: `"groupHomes": [
+	{
+		"groups": ["MollyMaid"],
+		"hero": {"image": "https://thumbprint.com/four51_images/neighborly/images/MollyMaid-Banner.png", "mobileImage": "", "showText": false, "heading": "Molly Maid", "showButton": false},
+		"categories": [],
+		"categoryBanners": {}
+	},
+	{
+		"groups": ["Rainbow Restoration"],
+		"hero": {"image": "", "mobileImage": "", "showText": false, "heading": "Rainbow Restoration", "showButton": false},
+		"categories": [],
+		"categoryBanners": {}
+	}
+],` }
+			]
+		},
+		{
+			id: 'category-banners',
+			area: 'category',
+			title: 'Category page banners',
+			keys: ['categoryBanners'],
+			form: ['categoryBanners'],
+			status: function(f) { var n = window.GUIDE.idKeys(f.categoryBanners); return n.length ? n.join(', ') : ''; },
+			added: '2026-11-30',
+			commit: 'd196b8cf',
+			summary: 'A category page can show a banner under its title, above any category messages. `categoryBanners` sets one for everyone. A group\'s own `categoryBanners` (inside its `groupHomes` entry) replaces it for that group\'s users.',
+			list: [
+				'Keyed by the category\'s InteropID. Only that exact category shows it; subcategories need their own.',
+				'`image` and `mobileImage`: optional pictures, as for the home banner.',
+				'`showText: false` shows the image as a finished banner, linked to `buttonHref` if one is set.',
+				'Otherwise `eyebrow`, `heading` and `subheading` show over a light tint of the brand colour, or in white over the image. `buttonText` + `buttonHref` add a button.',
+				'A banner with no image and no wording is skipped.'
+			],
+			shots: [{ src: 'img/07-mockup-category-banner.jpg', kind: 'mockup', caption: 'A banner only the MollyMaid group sees, under the category title and above the message bar. The live banner has no "Mockup" label.' }],
+			snippets: [
+				{ label: 'Wording over a tint, for everyone', code: `"categoryBanners": {
+	"MollyMaid": {
+		"eyebrow": "Molly Maid franchise owners",
+		"heading": "New spring uniforms are here",
+		"subheading": "Order by March 15 to have them before the busy season.",
+		"buttonText": "See sizing",
+		"buttonHref": "faq"
+	}
+},` },
+				{ label: 'Finished banner for one group (inside its groupHomes entry)', builder: false, code: `"categoryBanners": {
+	"MM_OnDemand": {"image": "https://thumbprint.com/four51_images/neighborly/images/mm-ondemand-banner.png", "showText": false}
+}` }
+			]
+		},
+		{
+			id: 'category-messages',
+			area: 'category',
+			title: 'Category messages',
+			keys: ['categoryMessages'],
+			form: ['categoryMessages'],
+			status: function(f) { var n = window.GUIDE.idKeys(f.categoryMessages); return n.length ? n.join(', ') : ''; },
+			added: '2026-11',
+			summary: 'A short message bar under a category page\'s title, for things like shipping times or a "coming soon" notice.',
+			list: [
+				'Keyed by the category\'s InteropID. Only that exact category shows it; subcategories need their own entry.',
+				'`message`: plain text, required. A blank message is skipped.',
+				'`linkText` + `linkUrl`: an optional link at the end. A site page (`faq`, `contactus`, `order`), a full `https://` link (opens in a new tab) or `mailto:`.',
+				'`style`: `"tint"` (light wash of the brand colour, the default), `"solid"` (brand colour with white text) or `"neutral"` (white with a thin border).',
+				'Several messages for one category stack in order.'
+			],
+			shots: [{ src: 'img/08-category-message-and-retail.jpg', kind: 'live', caption: 'Molly Maid\'s `mm_inventory` message in the default `tint` style, in the site\'s pink. The cards also show retail pricing.' }],
+			snippets: [
+				{ label: 'Molly Maid shipping times', code: `"categoryMessages": {
+	"mm_inventory": [
+		{"message": "Product is in stock and ready to ship. Typically ships within 1-2 business days."}
+	],
+	"mm_ondemand": [
+		{"message": "Product is custom made to order. Typically ships within 10-12 business days."}
+	]
+},` },
+				{ label: '"Coming soon" with a link', code: `"categoryMessages": {
+	"LawnPride": [
+		{"message": "The LawnPride collection is coming soon.", "linkText": "Contact us", "linkUrl": "contactus", "style": "neutral"}
+	]
+},` }
+			]
+		},
+		{
+			id: 'price-notes',
+			area: 'pricing',
+			title: 'Price notes',
+			keys: ['priceNotes'],
+			form: ['priceNotes.notes'],
+			status: function(f) { var n = f.priceNotes && Array.isArray(f.priceNotes.notes) ? f.priceNotes.notes.length : 0; return n ? n + (n === 1 ? ' note' : ' notes') : ''; },
+			added: '2026-11',
+			summary: 'A short note on the product page next to the price, e.g. to explain program pricing. The note is hidden from users who can\'t see pricing.',
+			list: [
+				'`message`: plain text, required.',
+				'`placement`: `"price"` (directly under the price, the default) or `"button"` (just above Add to Cart).',
+				'Who sees it: leave out `products` and `categories` for every product. `categories: ["category-interopid"]` limits it to those categories. `products: ["PRODUCT-SKU"]` limits it to those products, by InteropID or SKU.',
+				'One note per product: a `products` note beats a `categories` note, which beats an every-product note.',
+				'`showInOrderSummary: true` also shows the note in the cart and checkout totals whenever it applies to an item in the cart.'
+			],
+			shots: [{ src: 'img/09-price-note-retail.png', kind: 'live', caption: 'Molly Maid\'s program note with `placement: "price"`, under "Your price" $5.95 and the struck-through retail $9.13.' }],
+			snippets: [{ label: 'Molly Maid program note', code: `"priceNotes": {
+	"notes": [
+		{"message": "Pricing reflects your discount through the Neighborly special pricing program.", "placement": "price", "showInOrderSummary": true}
+	]
+},` }]
+		},
+		{
+			id: 'retail-pricing',
+			area: 'pricing',
+			title: 'Retail pricing and savings',
+			keys: ['comparePricing'],
+			form: ['comparePricing'],
+			status: function(f) { var c = f.comparePricing || {}; if (c.enabled !== true) return ''; var n = window.GUIDE.idKeys(c.productSavings).length; return (c.discountPercent ? c.discountPercent + '% off retail' : 'On') + (n ? ' · ' + n + ' product savings' : ''); },
+			added: '2026-11',
+			summary: '`comparePricing` shows a struck-through "retail" price next to the real price, and a "You saved" line in the cart and checkout. It\'s display only: the Four51 price is always what\'s charged.',
+			settings: [
+				{ key: 'enabled', does: 'The master switch. `false` hides everything below', def: '`false`' },
+				{ key: 'discountPercent', does: 'How far the real price is below retail, 0 to 90. Retail = price ÷ (1 − percent ÷ 100), so 15 shows $10.00 against $11.76', def: '0' },
+				{ key: 'productSavings', does: 'A fixed dollar saving per unit for specific products, by SKU or InteropID, e.g. `{"MMD-85017-CLR": 3.18}`. These products ignore every percentage', def: 'none' },
+				{ key: 'overrides', does: 'A different percentage for some `products` or `categories`. 0 turns retail pricing off for them', def: 'none' },
+				{ key: 'showRetailPrice', does: 'The struck-through retail price on cards, product page, cart lines and mini-cart', def: '`true`' },
+				{ key: 'showSaleLabel', does: '`saleLabel` ("Your price") above the real price on the product page', def: '`true`' },
+				{ key: 'showOrderSavings', does: '`savingsText` under the totals in cart, checkout and the order confirmation. `{amount}` becomes the amount', def: '`true`' },
+				{ key: 'retailLabel, saleLabel, savingsText', does: 'The wording', def: 'Retail, Your price, You saved {amount}!' }
+			],
+			tips: ['Which rule wins: a `productSavings` amount, then a `products` override, then a `categories` override, then `discountPercent`. Past orders in Order History don\'t show savings.'],
+			shots: [{ src: 'img/09-price-note-retail.png', kind: 'live', caption: '"Your price" $5.95 with retail $9.13 struck through: that product has a `productSavings` amount of 3.18.' }],
+			snippets: [
+				{ label: 'Molly Maid: dollar savings per product', code: `"comparePricing": {
+	"enabled": true,
+	"discountPercent": 0,
+	"showRetailPrice": true,
+	"showSaleLabel": true,
+	"showOrderSavings": true,
+	"retailLabel": "Retail",
+	"saleLabel": "Your price",
+	"savingsText": "You saved {amount}!",
+	"overrides": [],
+	"productSavings": {
+		"MMD-85017-CLR": 3.18,
+		"MMD-S922P-NVY": 5.24
+	}
+},` },
+				{ label: 'A flat percentage with exceptions', code: `"comparePricing": {
+	"enabled": true,
+	"discountPercent": 15,
+	"overrides": [
+		{"discountPercent": 25, "categories": ["category-interopid"]},
+		{"discountPercent": 0, "products": ["PRODUCT-SKU"]}
+	]
+},` }
+			]
+		},
+		{
+			id: 'shipping',
+			area: 'checkout',
+			title: 'Shipping methods at checkout',
+			keys: ['shipping'],
+			form: ['shipping'],
+			status: function(f) { var s = f.shipping || {}; var d = s.allowedDomesticMethods || [], i = s.allowedInternationalMethods || []; return d.concat(i).join(', '); },
+			added: '2026-11',
+			summary: '`shipping` narrows which shipping methods the checkout dropdown offers. It can only hide methods Four51 offers; it can\'t add one.',
+			settings: [
+				{ key: 'allowedDomesticMethods', does: 'What a domestic order may use, e.g. `["UPS Ground"]`', def: 'No restriction' },
+				{ key: 'allowedInternationalMethods', does: 'What an order shipping outside `domesticCountries` may use. These never show for domestic addresses', def: 'Country plays no part' },
+				{ key: 'domesticCountries', does: 'Country codes counted as domestic. Canada and Mexico count as international unless listed', def: '`["US"]`' }
+			],
+			tips: ['Names must match the method name in Four51 in full (capitals don\'t matter): `"Fedex International"` doesn\'t match `"Fedex International Priority"`. A name that matches nothing empties the dropdown, so check checkout after a change.'],
+			listTitle: 'Methods seen so far',
+			list: ['Bulk Shipping (over 150 lbs)', 'Fedex International', 'UPS Ground', 'UPS 3 Day Select', 'UPS 2nd Day Air', 'UPS Next Day Air Saver', 'UPS Next Day Air', 'UPS Next Day Air Early A.M.'],
+			shots: [],
+			snippets: [{ label: 'Molly Maid: UPS Ground at home, FedEx abroad', code: `"shipping": {
+	"allowedDomesticMethods": ["UPS Ground"],
+	"allowedInternationalMethods": ["Fedex International"],
+	"domesticCountries": ["US"]
+},` }]
+		},
+		{
+			id: 'address-signup',
+			area: 'checkout',
+			title: 'Address lookup and the sign-up link',
+			keys: ['address', 'login'],
+			form: ['address', 'login'],
+			status: function(f) { var bits = []; if (f.address && f.address.showQuickAddress === true) bits.push('Quick Address'); if (f.login && f.login.createAccountUrl) bits.push('Sign-up link'); return bits.join(' · '); },
+			added: '2026-11',
+			summary: '**Quick Address** (`address.showQuickAddress`) is the Google address lookup on checkout\'s New Address form and the Addresses page. **Sign-up link** (`login.createAccountUrl`) is where "Need an account?" on the sign-in page goes.',
+			list: [
+				'Quick Address needs a Google Maps key that allows the site\'s domain. Without one the field only shows "Oops! Something went wrong.", so leave it `false` until that\'s set up.',
+				'For the sign-up link, paste the site\'s Four51 AutoLogon link. Blank uses the built-in sign-up page, which only works on sites that give anonymous visitors a temporary session.'
+			],
+			shots: [],
+			snippets: [{ label: 'Both settings', code: `"address": {
+	"showQuickAddress": false
+},
+"login": {
+	"createAccountUrl": "https://www.four51.com/UI/AutoLogon.hcf?id=<the site's AutoLogon id>"
+},` }]
+		},
+		{
+			id: 'insights',
+			area: 'extras',
+			title: 'Insights dashboard tab',
+			keys: ['insights'],
+			form: ['insights'],
+			status: function(f) { return f.insights && f.insights.url ? 'Tab for the ' + (f.insights.group || 'Insights') + ' group' : ''; },
+			added: '2026-11',
+			summary: '`insights` adds an "Insights" link at the end of the category bar that opens an analytics dashboard (e.g. a Zoho Analytics embed link) in a rounded card. Only members of one Four51 group see the link or can open the page.',
+			settings: [
+				{ key: 'url', does: 'The dashboard\'s embed link, starting with `https://`. Blank = no tab', def: 'blank' },
+				{ key: 'group', does: 'The Four51 group whose members see it, matched by name', def: 'Insights' },
+				{ key: 'label', does: 'The tab\'s text', def: 'Insights' },
+				{ key: 'height', does: 'Dashboard height in pixels, 300 to 3000', def: '800' }
+			],
+			tips: ['The group hides the tab, not the data. Anyone who has a Zoho "open view" link can open it, so use a link the analytics tool protects with a sign-in if the data is sensitive.'],
+			shots: [{ src: 'img/10-insights.jpg', kind: 'live', caption: 'Molly Maid\'s Insights tab, seen by the Insights group: the link at the end of the category bar, and the Zoho dashboard in its card. Cropped to keep customer names out.' }],
+			snippets: [{ label: 'Molly Maid', code: `"insights": {
+	"url": "https://analytics.zoho.com/open-view/<view id>/<key>",
+	"group": "Insights",
+	"label": "Insights",
+	"height": 1000
+},` }]
+		}
+	],
+
+	checklist: [
+		'Copy the theme\'s template `site.json` into the site\'s override',
+		'`name`, `logo` and `favicon`',
+		'`theme.accent` and the font (`fontFamily` + `fontUrl`)',
+		'The home banner image (2172 × 724 for a finished banner)',
+		'Category images in Four51, then `home.categoriesHeading` and `showCategoryNames`',
+		'`login.createAccountUrl` (the site\'s AutoLogon link)',
+		'`shipping`: the allowed methods, then place a test order to check the dropdown',
+		'Sub-brands: the groups in Four51, `groupHomes` entries, `subcategoryTiles` and `autoRows`',
+		'Optional: `categoryMessages`, `priceNotes`, `comparePricing`, `insights`',
+		'Check the home page signed in as each kind of user, on desktop and a phone'
+	],
+
+	troubleshooting: [
+		{ see: 'No change at all after pasting', cause: 'A JSON mistake stops the whole file loading', fix: 'Paste it into **Check a file** on this page and fix the line it names' },
+		{ see: 'One setting ignored', cause: 'Wrong type, e.g. `"false"` in quotes or a list written as plain text', fix: 'Check the file here, or read the `SiteConfig:` line in the browser console' },
+		{ see: 'Group banner not showing', cause: 'The group name doesn\'t match Company > Groups, the user sees two or more brands, or `hero.image` is blank', fix: 'Check the name, the user\'s categories and the image link' },
+		{ see: 'Category message or banner missing', cause: 'Display name used instead of the InteropID, or it was set on the parent category', fix: 'Use the exact InteropID of that category' },
+		{ see: 'Shipping dropdown empty', cause: 'A method name that doesn\'t match Four51\'s', fix: 'Copy the name exactly as checkout shows it' },
+		{ see: 'A feature never updates on one site', cause: 'That site has its own copy of a theme file (an override)', fix: 'Ask a developer to compare the site\'s files with the theme' }
+	],
+
+	// Newest first. feature: the id of the entry above it belongs to.
+	changelog: [
+		{ date: '2026-11-30', feature: 'group-homes', commit: 'd196b8cf', text: 'Group home pages: a banner, subcategory tiles and product rows per Four51 user group. Live on Neighborly.' },
+		{ date: '2026-11-30', feature: 'category-banners', commit: 'd196b8cf', text: 'Category page banners, site-wide or per group.' },
+		{ date: '2026-11-30', feature: 'hero', commit: 'd196b8cf', text: '`hero.mobileImage`: a separate banner image for phones.' },
+		{ date: '2026-11', feature: 'insights', commit: '0e915f10', text: 'Insights dashboard sits in a rounded card.' },
+		{ date: '2026-11', feature: 'insights', commit: '38ff3dae', text: 'Insights dashboard tab, shown to one Four51 group. Live on Molly Maid.' }
+	],
+
+	// What the checker knows. Types: string, bool, number, url, color, list (of strings),
+	// {obj: {...}}, {map: type} (keys are the site's own IDs), {array: type}, {oneOf: [...]}.
+	// min/max: the range the theme keeps a number in. need: keys an entry must have.
+	schema: (function() {
+		var hero = { obj: {
+			image: 'url', mobileImage: 'url', eyebrow: 'string', heading: 'string', subheading: 'string',
+			showButton: 'bool', showText: 'bool', buttonText: 'string', buttonHref: 'url'
+		} };
+		var banner = { obj: {
+			image: 'url', mobileImage: 'url', eyebrow: 'string', heading: 'string', subheading: 'string',
+			showButton: 'bool', showText: 'bool', buttonText: 'string', buttonHref: 'url'
+		} };
+		return { obj: {
+			name: 'string',
+			favicon: 'url',
+			logo: { obj: { url: 'url', alt: 'string', height: { type: 'number', min: 16, max: 140 }, mobileHeight: { type: 'number', min: 16, max: 140 } } },
+			address: { obj: { showQuickAddress: 'bool' } },
+			login: { obj: { createAccountUrl: 'url' } },
+			theme: { obj: { accent: 'color', accentDark: 'color', fontFamily: 'string', fontUrl: 'url' } },
+			hero: hero,
+			home: { obj: {
+				categoriesHeading: 'string', showCategoryNames: 'bool',
+				tileRadius: { type: 'number', min: 0, max: 120 },
+				singleBrandProducts: { type: 'number', min: 0, max: 24 },
+				singleBrandLabel: 'string', subcategoryTiles: 'bool', showSubcategoryNames: 'bool', autoRows: 'bool',
+				rowProducts: { type: 'number', min: 1, max: 12 }
+			} },
+			insights: { obj: { url: { type: 'url', https: true }, group: 'string', label: 'string', height: { type: 'number', min: 300, max: 3000 } } },
+			groupHomes: { array: { obj: { groups: 'list', hero: hero, categories: 'list', categoryBanners: { map: banner } }, need: ['groups'] } },
+			categoryBanners: { map: banner },
+			categoryMessages: { map: { array: { obj: { message: 'string', linkText: 'string', linkUrl: 'url', style: { oneOf: ['tint', 'solid', 'neutral', ''] } }, need: ['message'] }, single: true } },
+			priceNotes: { obj: { notes: { array: { obj: { message: 'string', placement: { oneOf: ['price', 'button', ''] }, products: 'list', categories: 'list', showInOrderSummary: 'bool' }, need: ['message'] } } } },
+			comparePricing: { obj: {
+				enabled: 'bool', discountPercent: { type: 'number', min: 0, max: 90 },
+				showRetailPrice: 'bool', showSaleLabel: 'bool', showOrderSavings: 'bool',
+				retailLabel: 'string', saleLabel: 'string', savingsText: 'string',
+				overrides: { array: { obj: { discountPercent: { type: 'number', min: 0, max: 90 }, products: 'list', categories: 'list' }, needOne: ['products', 'categories'] } },
+				productSavings: { map: { type: 'number', min: 0 } }
+			} },
+			shipping: { obj: { allowedDomesticMethods: { type: 'list', known: 'shipping' }, allowedInternationalMethods: { type: 'list', known: 'shipping' }, domesticCountries: 'list' } }
+		} };
+	})(),
+
+	// The builder's help under each field. Looked up by full pattern first ([] = a list entry,
+	// {} = a category or product ID), then by the field's own name, then the settings tables.
+	help: {
+		groupHomes: 'One entry per brand group. The first entry naming one of the user\'s groups wins.',
+		'categoryBanners{}': 'The category\'s InteropID, then its banner. Only that exact category shows it.',
+		'priceNotes.notes': 'Each note: its message, where it shows, and who sees it. Leave products and categories empty for every product.',
+		'comparePricing.overrides': 'A different percentage for some products or categories. Each needs products or categories.',
+		'address.showQuickAddress': 'The Google address lookup on checkout\'s New Address form. Needs a Google Maps key for the site\'s domain, so leave it off until that\'s set up.',
+		'login.createAccountUrl': 'Where "Need an account?" goes: the site\'s Four51 AutoLogon link. Blank uses the built-in sign-up page.',
+		'groupHomes[].groups': 'Four51 group names, one per line, exactly as in Company > Groups.',
+		'groupHomes[].hero': 'This group\'s home banner. A blank image gives the group the main banner.',
+		'groupHomes[].categories': 'Optional. Subcategory InteropIDs to show as tiles, one per line, in this order. Blank shows them all.',
+		'groupHomes[].categoryBanners': 'Category page banners only this group sees.',
+		'categoryMessages{}': 'The category\'s InteropID, then its messages. They stack in order.',
+		'comparePricing.overrides[].discountPercent': 'The percentage for these products or categories. 0 turns retail pricing off for them.',
+		'comparePricing.productSavings{}': 'Product SKU or InteropID, and the dollar saving per unit.',
+		'priceNotes.notes[].products': 'Optional. Product InteropIDs or SKUs, one per line.',
+		'priceNotes.notes[].categories': 'Optional. Category InteropIDs, one per line.',
+		'comparePricing.overrides[].products': 'Product InteropIDs or SKUs, one per line.',
+		'comparePricing.overrides[].categories': 'Category InteropIDs, one per line.',
+		image: 'Full link to the image, starting with https://.',
+		mobileImage: 'Optional phone version (under 768px wide).',
+		eyebrow: 'The small line above the heading.',
+		heading: 'The main wording. With showText off it\'s only read by screen readers.',
+		subheading: 'The line under the heading.',
+		showText: 'Off = a finished banner: the image exactly as designed, nothing over it.',
+		showButton: 'On shows the button. On a finished banner the whole image becomes the link.',
+		buttonText: 'The button\'s label.',
+		buttonHref: 'Where it goes: a site page like faq, catalog/category-id, or a full link.',
+		message: 'Plain text. Required.',
+		linkText: 'Optional link wording at the end of the message. Needs linkUrl too.',
+		linkUrl: 'A site page (faq, contactus, order), a full https:// link or mailto:.',
+		style: 'tint (the default), solid or neutral.',
+		placement: 'price (under the price, the default) or button (above Add to Cart).',
+		showInOrderSummary: 'Also show it in the cart and checkout totals.'
+	},
+
+	// Labels for the ID a map entry is keyed by.
+	mapKeyLabel: {
+		categoryBanners: 'Category InteropID',
+		'groupHomes[].categoryBanners': 'Category InteropID',
+		categoryMessages: 'Category InteropID',
+		'comparePricing.productSavings': 'Product SKU or InteropID'
+	},
+
+	// What the theme does when a true/false setting is left out (siteConfigService.js).
+	boolDefaults: {
+		'hero.showButton': true, 'hero.showText': true,
+		'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
+		'address.showQuickAddress': true,
+		'comparePricing.enabled': false, 'comparePricing.showRetailPrice': true, 'comparePricing.showSaleLabel': true, 'comparePricing.showOrderSavings': true,
+		'priceNotes.notes[].showInOrderSummary': false,
+		'groupHomes[].hero.showText': true, 'groupHomes[].hero.showButton': true,
+		'categoryBanners{}.showText': true, 'categoryBanners{}.showButton': true,
+		'groupHomes[].categoryBanners{}.showText': true, 'groupHomes[].categoryBanners{}.showButton': true
+	},
+
+	// What "Add" puts in a new list entry or ID. Anything not listed is built from the schema.
+	newItem: {
+		'groupHomes[]': { groups: [], hero: { image: '', mobileImage: '', showText: false, heading: '', showButton: false }, categories: [], categoryBanners: {} },
+		'categoryMessages{}': [{ message: '', style: 'tint' }],
+		'categoryMessages{}[]': { message: '', style: 'tint' },
+		'categoryBanners{}': { eyebrow: '', heading: '', subheading: '' },
+		'groupHomes[].categoryBanners{}': { image: '', showText: false },
+		'priceNotes.notes[]': { message: '', placement: 'price' },
+		'comparePricing.overrides[]': { discountPercent: 0, categories: [] },
+		'comparePricing.productSavings{}': 0
+	},
+
+	knownShipping: ['Bulk Shipping (over 150 lbs)', 'Fedex International', 'UPS Ground', 'UPS 3 Day Select', 'UPS 2nd Day Air', 'UPS Next Day Air Saver', 'UPS Next Day Air', 'UPS Next Day Air Early A.M.'],
+
+	// What the checker loads first, so the page opens showing what it does. Two mistakes on purpose.
+	sampleFile: `{
+	"name": "Neighborly",
+	"theme": {
+		"accent": "#002554",
+		"fontFamily": "Kumbh Sans, sans-serif",
+		"fontUrl": "https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300..900&display=swap"
+	},
+	"home": {
+		"categoriesHeading": "Shop by Brand",
+		"showCategoryNames": "false",
+		"subcategoryTiles": true,
+		"autoRows": true,
+		"rowProduct": 4
+	},
+	"groupHomes": [
+		{
+			"groups": ["MollyMaid"],
+			"hero": {"image": "", "showText": false, "heading": "Molly Maid"}
+		}
+	]
+}`
+};
