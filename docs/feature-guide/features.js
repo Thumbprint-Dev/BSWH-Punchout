@@ -654,7 +654,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-02', feature: 'punchout', commit: '', text: 'Punchout: a `punchout:start` event for site scripts (e.g. a punch-in log), landing remembered per site, lower-case `edit` opens the cart, the return form handles unusual buyer cookies, and Start New Order is hidden for punchout users.' },
+		{ date: '2026-12-02', feature: 'punchout', commit: '0d0d75ce', text: 'Punchout: a `punchout:start` event for site scripts (e.g. a punch-in log), landing remembered per site, lower-case `edit` opens the cart, the return form handles unusual buyer cookies, and Start New Order is hidden for punchout users.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '51da1d25', text: 'Punchout built into the theme for every site: users with the `PunchoutUser` permission get Submit cart instead of checkout. Optional `punchout` wording in site.json.' },
 		{ date: '2026-12-02', feature: 'colour-font', commit: '51da1d25', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
 		{ date: '2026-12-02', feature: '', commit: '51da1d25', text: 'For every site: pinch-zoom works on phones (WCAG 1.4.4) and fields are 16px there so iOS doesn\'t zoom in on them; image placeholders no longer print "[product photo]"; a long company name shown as text wraps in the phone header.' },
