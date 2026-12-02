@@ -430,7 +430,9 @@ window.GUIDE = {
 			],
 			tips: [
 				'What punchout users see: **Submit cart** instead of Proceed to Checkout, no Checkout in the mini-cart, no Log Out, no sign-out after 30 idle minutes, and checkout links go to the cart. A new session lands on the punchout template\'s category or product; editing a cart they sent earlier opens the cart.',
-				'If their session has expired, Submit cart says so and asks them to punch out again from their system. Any other failure shows its error and leaves the button ready to try again.'
+				'If their session has expired, Submit cart says so and asks them to punch out again from their system. Any other failure shows its error and leaves the button ready to try again.',
+				'Anything company-specific at punch-in (e.g. a punch-in log) goes in the site\'s `custom-scripts.html`, listening for the theme\'s `punchout:start` event. See "Punchout" in the theme notes for the Fairwinds snippet.',
+				'A site with old punchout file overrides in Four51\'s Code Editor (`punchoutService.js`, `Four51Ctrl.js`, `cartCtrl.js`, `cartView.html`, `index.html`) doesn\'t get any of this until they\'re removed: overrides win over the theme.'
 			],
 			shots: [],
 			snippets: [{ label: 'The theme\'s wording (all blank)', code: `"punchout": {
@@ -652,6 +654,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: 'punchout', commit: '', text: 'Punchout: a `punchout:start` event for site scripts (e.g. a punch-in log), landing remembered per site, lower-case `edit` opens the cart, the return form handles unusual buyer cookies, and Start New Order is hidden for punchout users.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '51da1d25', text: 'Punchout built into the theme for every site: users with the `PunchoutUser` permission get Submit cart instead of checkout. Optional `punchout` wording in site.json.' },
 		{ date: '2026-12-02', feature: 'colour-font', commit: '51da1d25', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
 		{ date: '2026-12-02', feature: '', commit: '51da1d25', text: 'For every site: pinch-zoom works on phones (WCAG 1.4.4) and fields are 16px there so iOS doesn\'t zoom in on them; image placeholders no longer print "[product photo]"; a long company name shown as text wraps in the phone header.' },

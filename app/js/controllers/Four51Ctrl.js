@@ -78,11 +78,11 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 					// The landing redirect runs once per punchout session (keyed on the session's
 					// PunchoutBuyerCookie), after terms are accepted.
 					var session = $scope.PunchoutSession;
-					var landingKey = Punchout.landingKey(session);
-					if ($scope.user.TermsAccepted && store.get('punchoutconfig') !== landingKey) {
+					if ($scope.user.TermsAccepted && !Punchout.hasLanded(session)) {
 						var landing = Punchout.landingPath(session);
 						if (landing) $location.path(landing);
-						store.set('punchoutconfig', landingKey);
+						Punchout.markLanded(session);
+						Punchout.announceStart(user, session);
 					}
 					if (Punchout.isCheckoutPath($location.path()))
 						$location.path('cart');

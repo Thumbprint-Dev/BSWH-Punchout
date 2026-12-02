@@ -796,10 +796,18 @@ and a user without the permission on a mixed site keeps normal checkout.
   `PUT order/punchout/:id`; `getForm` → `punchoutin/returnform/<template>?PunchoutBuyerCookie=`;
   and the testable rules `isUser`, `isActive`, `landingKey`, `landingPath`, `isCheckoutPath`.
 - `Four51Ctrl.js`:
-  - The landing redirect runs once per session, after terms are accepted: Edit → the cart,
-    else the landing category, else the landing product. It's keyed on the session's
-    `PunchoutBuyerCookie` in `store` (`punchoutconfig`). The old live copy stored a plain
-    `true`, so a session closed without submitting skipped the landing on every later punch-in.
+  - The landing redirect runs once per session, after terms are accepted: edit (any case; cXML
+    sends `edit`) → the cart, else the landing category, else the landing product. It's keyed on
+    the session's `PunchoutBuyerCookie`, in `store` under `punchoutLanded.<app>`
+    (`hasLanded`/`markLanded`, cleared by `finish` once the cart goes back). The old live copies
+    stored a plain `true` under a global `punchoutconfig`: a session closed without submitting
+    skipped the landing on every later punch-in, and since every Four51 app on
+    thumbprint.four51ordercloud.com shares localStorage, one app's flag could block another's.
+  - Then `Punchout.announceStart(user, session)`: a `punchout:start` event on `window` with
+    `{ username, email, firstName, lastName, operation, startedAt }`, also kept on
+    `window.mtPunchoutStart` because custom scripts load asynchronously. It's the hook for
+    company-specific punch-in work in the site's `custom-scripts.html` (Fairwinds posts a punch-in
+    log; see below), so nothing company-specific goes in the theme.
   - `/checkout` goes to the cart, on page load (typed URL, bookmark) and on in-app navigation
     (`$routeChangeStart`, with `replace()` so Back doesn't bounce).
   - No idle logout (30 minutes), since the procurement system can't sign back in.
@@ -813,12 +821,39 @@ and a user without the permission on a mixed site keeps normal checkout.
     The old copy went through `saveChanges()`, which never calls back on a failed save, so the
     button stuck on "Sending". No session → "Your punchout session has ended. Return to your
     purchasing system and punch out again."
-  - `#punchoutForm` sits outside the cart form, since forms can't nest. AngularJS 1.2's
-    `ng-repeat` over the `$resource` response skips its `$promise`/`$resolved` keys.
+  - `#punchoutForm` sits outside the cart form, since forms can't nest. `getForm` strips
+    `$resource`'s `$promise`/`$resolved` (`fromJson(toJson())`) so only real fields become
+    inputs, and URL-encodes the template name and buyer cookie (a `+` would otherwise arrive
+    as a space).
+  - A second click while sending does nothing, and Start New Order (cart and account menu) is
+    hidden: a new order would leave the punchout session's cart behind.
 - `nav.html`, `accountNav.html`: no Log Out, and no mini-cart Checkout.
 - `faqView.html`: "How do I place my order?" and "How do I pay for my order?" replace the
   checkout answers (submitted email, credit card only, payment security, sales tax), which are
   wrong for punchout users.
+
+**Fairwinds, compared on 2026-12-02.** The live store (`/fairwinds`, pre-ModernTheme) runs
+Four51's original punchout: the same `Punchout` service API (`punchoutSession`, `save`,
+`getForm`) the theme's grew from, so the theme is a superset. Its purchasing system is
+**Basware**. Differences:
+- Its Four51Ctrl posts a punch-in log (the buyer's username, name and email) to a third-party
+  logging service. In the theme that belongs in the site's own `custom-scripts.html`, listening
+  for `punchout:start`; the endpoint and IDs stay in that site file, not in this repo.
+- Bugs the theme fixes: `PunchoutUser` is only set on the first load of a session (the landing
+  flag gates it), so a reload loses Submit and shows checkout; the landing flag is a plain
+  `'true'`; checkout's punchout guard alerts "Submitting order must be through Basware" and then
+  submits anyway (no `return`); a failed save leaves the button stuck; no session guard.
+- Its punchout cart shows Cancel Order, Save Order and "Submit". The theme cart already has
+  Cancel order and saves as you go; "Submit" is `punchout.submitLabel`.
+
+The new store (`/Fairwinds_3_TBD`) had Code Editor overrides from a separate port: its own
+`punchoutService.js` (`isPunchoutUser`, `postUrl`, `landingPath()`, `finish`), and
+`Four51Ctrl.js`, `cartCtrl.js`, `cartView.html` and `index.html` copied from the theme as of
+59e0a033 plus punchout. What it did better is now in the theme (per-app landing key,
+case-insensitive edit, encoded return-form URL, `$` keys stripped, double-click guard, no Start
+New Order). It lacked the idle-logout skip, the checkout block, waiting for terms, the
+expired-session check before posting, and the zoom fix (its `index.html`), so the overrides
+should all go; Four51 then serves the theme's files.
 
 **site.json wording** (`punchout`, all optional): `submitLabel` (blank: "Submit cart", also
 used in the FAQ answer), `helpText` (blank: "This sends your cart back to your purchasing

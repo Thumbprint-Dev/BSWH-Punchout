@@ -178,7 +178,7 @@
                         </button>
                         <p id="mt-punchout-help" class="mt-pdp-meta mt-punchout-help" ng-if="PunchoutUser">{{(site.punchout.helpText || 'This sends your cart back to your purchasing system, where you finish the order.') | r | xlat}}</p>
 
-                        <button type="button" neworder ng-if="user.Permissions.contains('MultipleShoppingCart') && currentOrder" class="mt-header-btn mt-cart-neworder-btn" ng-click="newOrderLoadingIndicator = true;startNewOrder()">
+                        <button type="button" neworder ng-if="user.Permissions.contains('MultipleShoppingCart') && currentOrder && !PunchoutUser" class="mt-header-btn mt-cart-neworder-btn" ng-click="newOrderLoadingIndicator = true;startNewOrder()">
                             <loadingindicator ng-show="newOrderLoadingIndicator"></loadingindicator>
                             {{"Start" | r | xlat}} {{"New" | r | xlat}} {{"Order" | r | xlat}}
                         </button>

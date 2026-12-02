@@ -207,12 +207,14 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $wi
 		$scope.punchouturl = $sce.trustAsResourceUrl(punchoutSession.PunchOutPostURL);
 	}
 	$scope.submitPunchoutOrder = function() {
+		if ($scope.submitClicked) return;
 		if (!$scope.punchouturl) {
 			$scope.errorMessage = Punchout.sessionEndedMessage;
 			return;
 		}
 		$scope.submitClicked = true;
 		$scope.errorMessage = null;
+		$scope.actionMessage = null;
 		// Any failure re-enables the button so the shopper can retry. The live copy went
 		// through saveChanges(), which never calls back on a failed save, so the button stayed
 		// stuck on "Sending" after an error.
@@ -231,7 +233,7 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $wi
 						$scope.punchoutForm = form;
 						// One tick for the hidden inputs to render before posting.
 						$timeout(function() {
-							store.remove('punchoutconfig');
+							Punchout.finish();
 							$window.document.getElementById('punchoutForm').submit();
 						}, 10);
 					}, failed);

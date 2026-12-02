@@ -105,7 +105,7 @@
                         <a href="contactus">{{'Contact Us' | r | xlat}}</a>
                     </li>
                     <li>
-                        <a href="#" neworder ng-if="user.Permissions.contains('MultipleShoppingCart') && currentOrder" class="neworder" ng-click="$event.preventDefault(); newOrderLoadingIndicator = true;startNewOrder()">
+                        <a href="#" neworder ng-if="user.Permissions.contains('MultipleShoppingCart') && currentOrder && !PunchoutUser" class="neworder" ng-click="$event.preventDefault(); newOrderLoadingIndicator = true;startNewOrder()">
                             {{"Start" | r | xlat}} {{"New" | r | xlat}} {{"Order" | r | xlat}}
                         </a>
                     </li>

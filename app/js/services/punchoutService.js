@@ -8,8 +8,11 @@
 // PunchOutPostURL (where the cart goes back to), PunchoutTemplateName, PunchoutBuyerCookie,
 // PunchOutOperation ('Create' or 'Edit') and the optional landing category or product. Nothing
 // about punchout lives in site.json except optional wording (site.json "punchout").
-four51.app.factory('Punchout', ['$resource', '$451', '$cookieStore', 'Error', function($resource, $451, $cookieStore, Error) {
+four51.app.factory('Punchout', ['$resource', '$451', '$cookieStore', '$window', 'Error', function($resource, $451, $cookieStore, $window, Error) {
 	var PERMISSION = 'PunchoutUser';
+	// localStorage is shared by every Four51 app on the same domain (thumbprint.four51ordercloud.com
+	// hosts many), so the landing record is per app. The old copies used a global 'punchoutconfig'.
+	var LANDED_KEY = 'punchoutLanded.' + $451.apiName;
 	var ENDED = 'Your punchout session has ended. Return to your purchasing system and punch out again.';
 
 	function _then(fn, data) {
@@ -39,12 +42,52 @@ four51.app.factory('Punchout', ['$resource', '$451', '$cookieStore', 'Error', fu
 		return (session && session.PunchoutBuyerCookie) || 'landed';
 	}
 
+	function hasLanded(session) {
+		return store.get(LANDED_KEY) === landingKey(session);
+	}
+
+	function markLanded(session) {
+		store.set(LANDED_KEY, landingKey(session));
+	}
+
+	// Once the cart has gone back, the next punchout session lands fresh.
+	function finish() {
+		store.remove(LANDED_KEY);
+	}
+
+	// Tells the site's own scripts (custom-scripts.html) that a punchout session has started,
+	// once per session, e.g. for a punch-in log. Anything company-specific stays out of the
+	// theme. Both a 'punchout:start' event on window and
+	// window.mtPunchoutStart, since custom scripts load asynchronously and may arrive after it.
+	function announceStart(user, session) {
+		var detail = {
+			username: user && user.Username,
+			email: user && user.Email,
+			firstName: user && user.FirstName,
+			lastName: user && user.LastName,
+			operation: (session && session.PunchOutOperation) || null,
+			startedAt: new Date().toISOString()
+		};
+		$window.mtPunchoutStart = detail;
+		try {
+			var event;
+			if (typeof $window.CustomEvent === 'function') event = new $window.CustomEvent('punchout:start', { detail: detail });
+			else {
+				event = $window.document.createEvent('CustomEvent');
+				event.initCustomEvent('punchout:start', false, false, detail);
+			}
+			$window.dispatchEvent(event);
+		} catch (e) {}
+		return detail;
+	}
+
 	// Where a new punchout session starts: the cart when the buyer is editing a cart they sent
 	// earlier, else the landing category or product from the punchout template, else nowhere
 	// (stay on the page the session opened on).
 	function landingPath(session) {
 		if (!session) return null;
-		if (session.PunchOutOperation == 'Edit') return 'cart';
+		// cXML sends operation="edit"; Four51 has been seen passing it as 'Edit'.
+		if (String(session.PunchOutOperation || '').toLowerCase() === 'edit') return 'cart';
 		if (session.PunchoutLandingCategory) return 'catalog/' + session.PunchoutLandingCategory;
 		if (session.PunchoutLandingProduct) return 'product/' + session.PunchoutLandingProduct;
 		return null;
@@ -62,10 +105,13 @@ four51.app.factory('Punchout', ['$resource', '$451', '$cookieStore', 'Error', fu
 			_then(error, { Message: ENDED });
 			return;
 		}
-		var url = $451.api('punchoutin/returnform/' + _punchoutSession.PunchoutTemplateName) + '?PunchoutBuyerCookie=' + _punchoutSession.PunchoutBuyerCookie;
+		// Encoded: a buyer cookie or template name with +, /, = or a space would otherwise reach
+		// Four51 changed (+ becomes a space). For the usual letters-and-digits values it's a no-op.
+		var url = $451.api('punchoutin/returnform/' + encodeURIComponent(_punchoutSession.PunchoutTemplateName)) + '?PunchoutBuyerCookie=' + encodeURIComponent(_punchoutSession.PunchoutBuyerCookie || '');
 		$resource(url).get().$promise.then(
 			function(form) {
-				_then(success, form);
+				// Only the real fields, not $resource's $promise/$resolved, become hidden inputs.
+				_then(success, angular.fromJson(angular.toJson(form)));
 			},
 			function(ex) {
 				_then(error, Error.format(ex));
@@ -94,6 +140,10 @@ four51.app.factory('Punchout', ['$resource', '$451', '$cookieStore', 'Error', fu
 		landingKey: landingKey,
 		landingPath: landingPath,
 		isCheckoutPath: isCheckoutPath,
+		hasLanded: hasLanded,
+		markLanded: markLanded,
+		finish: finish,
+		announceStart: announceStart,
 		sessionEndedMessage: ENDED
 	};
 }]);
