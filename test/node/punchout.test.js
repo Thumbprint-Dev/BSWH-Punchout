@@ -183,12 +183,14 @@ test('punchout wording defaults: blank labels (the theme wording) and the FAQ an
 	assert.deepEqual(loadSite({}).service.settings.punchout, { submitLabel: '', helpText: '', faq: true });
 });
 
-test('the site.json template ships the punchout block blank, so it changes nothing', () => {
-	const template = JSON.parse(read('site.json'));
-	const { service, warnings } = loadSite(template);
-	assert.deepEqual(service.settings.punchout, { submitLabel: '', helpText: '', faq: true });
-	assert.equal(service.settings.theme.stylesheet, '');
+// app/site.json is the blank template here, and a site's own file in a client repo that tracks
+// this theme (BSWH-Punchout), so only check what holds for both.
+test('app/site.json loads without warnings and its punchout wording is read', () => {
+	const file = JSON.parse(read('site.json'));
+	const { service, warnings } = loadSite(file);
 	assert.deepEqual(warnings, []);
+	assert.deepEqual(Object.keys(service.settings.punchout).sort(), ['faq', 'helpText', 'submitLabel']);
+	assert.equal(typeof service.settings.punchout.faq, 'boolean');
 });
 
 test('a site can change the wording and hide the punchout FAQ answers', () => {
