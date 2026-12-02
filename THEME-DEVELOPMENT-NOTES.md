@@ -1276,9 +1276,10 @@ page, and owners of several brands get a page of all their brands. Everything is
   approved are in "Neighborly group home mockups" on the Desktop.
 - **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
   Logo: `height` 38 and `mobileHeight` 24 from 2026-12-01 (was 55 and 34, about 30% smaller).
-  At 38 the wordmark is about 200px wide and just under the 42px search field, so the field
-  now sets the header row's height; at 24 on phones it is about 126px wide, which leaves the
-  Cart and account buttons more room (at 34 the account name ran off the right edge at 390px).
+  Previewed live (signed in) by setting `--mt-logo-height` before the paste: at 38 the wordmark
+  is 200 x 38, just under the 42px search field, and the header goes from 123px to 113px tall
+  (289 x 55 before; 44 would be 232 x 44, 115px). On a 390px phone, at 24 it is 123 x 24 and the
+  account button fits; at 34 (152 x 34) that button ran off the right edge.
   `MollyMaid` got its banner on 2026-12-01 (see the Molly Maid move below). `Rainbow Restoration`
   got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
   2.7:1, its wording is in the artwork, no phone version yet). Replaced 2026-12-01 by
