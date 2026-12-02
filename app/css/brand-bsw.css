@@ -16,6 +16,31 @@
    white on it 10.1. Muted #5B666B on white 5.9, on Light Gray 5.0. BSW Yellow is never used
    for text, and Medium Gray #959593 (3.0) only for borders and icons. */
 
+/* Sharp Sans, BSWH's brand font (used with BSWH's permission), hosted on thumbprint.com beside
+   the site's images. Medium also serves regular-weight text, as the brand has no Regular cut.
+   Until the files load, text shows in Arial. */
+@font-face {
+    font-family: 'Sharp Sans';
+    src: url('https://thumbprint.com/four51_images/BSWH/fonts/SharpSans-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Sharp Sans';
+    src: url('https://thumbprint.com/four51_images/BSWH/fonts/SharpSans-Semibold.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Sharp Sans';
+    src: url('https://thumbprint.com/four51_images/BSWH/fonts/SharpSans-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 /* ===== BSWH: 1. Tokens ===== */
 :root {
     /* BSWH palette (p. 22). */
@@ -1065,9 +1090,9 @@ textarea {
     --bsw-peach: #FDE6C6;
 
     /* Section titles: small Dark Purple text over a Yellow rule. */
-    --mt-hs-title-color: var(--bsw-dark-purple);
+    --mt-hs-title-color: var(--bsw-purple);
     --mt-hs-rule-color: var(--bsw-yellow);
-    --mt-hs-title-size: 17px;
+    --mt-hs-title-size: 24px;
     --mt-hs-pad: 56px;
 
     /* Product rows */
@@ -1129,9 +1154,12 @@ textarea {
 }
 .mt-cat-nav-item > a {
     color: var(--bsw-white);
-    font-size: 15px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 600;
     text-transform: lowercase;
+}
+.mt-cat-nav-menu .fa-angle-down {
+    color: var(--bsw-yellow);
 }
 .mt-cat-nav-item > a:hover,
 .mt-cat-nav-item > a:focus {
@@ -1139,9 +1167,131 @@ textarea {
     text-decoration: underline;
     text-underline-offset: 6px;
 }
-.mt-cat-nav-item > a.active {
+/* The page you're on: Yellow text, as in the mockup. */
+.mt-cat-nav-item > a.active,
+.mt-cat-nav-item > a.active:hover,
+.mt-cat-nav-item > a.active:focus {
+    color: var(--bsw-yellow);
+    box-shadow: none;
+}
+
+/* Desktop: one purple bar, as in the mockup - the logo, the nav links, then search, cart and
+   account as icons. Search opens as a box under the bar; the cart and account icons keep their
+   menus. Narrower screens keep the logo row with the nav row under it. */
+.mt-header .mt-cart-btn,
+.mt-header .mt-account > .dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    min-width: 44px;
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    font-size: 0;
+}
+.mt-header .mt-cart-btn::before,
+.mt-header .mt-account > .dropdown-toggle::before {
+    font: normal normal normal 22px/1 FontAwesome;
     color: var(--bsw-white);
-    box-shadow: inset 0 -3px 0 var(--bsw-yellow);
+}
+.mt-header .open > .mt-cart-btn,
+.mt-header .mt-account.open > .dropdown-toggle {
+    /* An open menu's icon stays white on a light wash of the bar. */
+    background: rgba(255, 255, 255, 0.18);
+}
+.mt-header .mt-cart-btn::before {
+    content: "\f07a";
+}
+.mt-header .mt-account > .dropdown-toggle::before {
+    content: "\f007";
+}
+.mt-header .mt-account > .dropdown-toggle .caret {
+    margin-left: 6px;
+    color: var(--bsw-white);
+}
+.mt-header .mt-cart-badge {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    min-width: 20px;
+    height: 20px;
+    background: var(--bsw-yellow);
+    color: var(--bsw-dark-gray);
+    font-size: 12px;
+}
+.mt-header .mt-search-toggle {
+    min-width: 44px;
+    height: 44px;
+    font-size: 20px;
+}
+@media (min-width: 1100px) {
+    .mt-header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        min-height: 84px;
+        padding: 0 max(24px, calc((100% - 1200px) / 2 + 24px));
+    }
+    .mt-header > .mt-header-row {
+        display: contents;
+    }
+    .mt-header .mt-brand { order: 1; }
+    .mt-header .mt-cat-nav {
+        order: 2;
+        flex: 1 1 auto;
+        border: 0;
+    }
+    .mt-header .mt-header-actions {
+        order: 3;
+        gap: 8px;
+    }
+    .mt-header .mt-cat-nav-row {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        justify-content: center;
+        gap: 40px;
+    }
+    .mt-header .mt-search-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .mt-header .mt-search {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: max(24px, calc((100% - 1200px) / 2 + 24px));
+        width: 440px;
+        max-width: none;
+        padding: 12px;
+        gap: 8px;
+        align-items: center;
+        background: var(--bsw-white);
+        box-shadow: 0 8px 24px rgba(33, 31, 25, 0.18);
+        z-index: 999;
+    }
+    .mt-header .mt-search.mt-search-open {
+        display: flex;
+    }
+    .mt-header .mt-search.mt-search-open .mt-search-submit {
+        position: static;
+        flex: 0 0 40px;
+        height: 40px;
+    }
+    .mt-header .mt-search.mt-search-open .mt-search-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+    .mt-header .mt-search.mt-search-open input {
+        padding: 10px 14px;
+    }
 }
 .mt-cat-nav-item > a:focus-visible {
     outline: 3px solid var(--bsw-yellow);
@@ -1149,8 +1299,20 @@ textarea {
 }
 
 /* --- Sections --- */
+/* Section titles: Purple Sharp Sans Semibold over a hand-drawn Yellow stroke, as in the mockup. */
 .mt-hs-title {
-    font-weight: 700;
+    font-weight: 600;
+}
+.mt-hs-title span {
+    padding: 0 20px 14px;
+    border-bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 9C55 3 135 2 197 6' fill='none' stroke='%23FFB71B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 12px no-repeat;
+}
+/* On the sign-up band the stroke is white and sits under the end of the heading. */
+.mt-signup .mt-hs-title span {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 9C55 3 135 2 197 6' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-position: right bottom;
+    background-size: 62% 12px;
 }
 #home-insulated-mugs {
     /* The second product row uses Yellow arrows with Dark Gray glyphs, as in the mockup. */
@@ -1202,12 +1364,94 @@ textarea {
     margin-top: -64px;
     padding-top: calc(var(--mt-hs-pad, 56px) + 64px);
 }
-.mt-signup-btn {
-    border: 1px solid rgba(255, 255, 255, 0.85);
+/* Category tile labels: larger Semibold, set in from the corner, as in the mockup. */
+.mt-mosaic-label {
+    top: 22px;
+    right: 28px;
+    left: 28px;
+    font-size: 25px;
+    font-weight: 600;
 }
-.mt-hero-overlay-btn {
-    padding: 10px 28px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+
+/* Sign-up: a tall rounded email field with a thin Peach edge, and a Purple button with a white
+   outline and a shadow, set apart from the field. The placeholder is darker than the mockup's
+   pale gray so it can be read. */
+.mt-signup .mt-hs-title {
+    font-size: 25px;
+}
+.mt-signup-form {
+    gap: 56px;
+    max-width: 860px;
+}
+.mt-signup-form input {
+    height: 60px;
+    padding: 0 22px;
+    border: 1px solid var(--bsw-peach);
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 500;
+}
+.mt-signup-form input::placeholder {
+    color: #6D6E71;
+}
+.mt-signup-btn {
+    min-width: 200px;
+    height: 56px;
+    align-self: center;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    border-radius: 6px;
+    background: linear-gradient(100deg, var(--bsw-dark-purple) 0%, var(--bsw-purple) 100%);
+    font-size: 19px;
+    font-weight: 500;
+    box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.28);
+}
+
+/* Hero: the finished photo with only its "shop now" button over it, as in the mockup - no path
+   frame on this one. */
+.mt-hero.mt-hero-artwork {
+    border-bottom: 0;
+}
+.mt-hero.mt-hero-artwork::after {
+    content: none;
+}
+.mt-hero-button-right .mt-hero-overlay-btn {
+    right: 14%;
+}
+.mt-hero-overlay-btn,
+.mt-hero-overlay-btn:hover,
+.mt-hero-overlay-btn:focus {
+    padding: 12px 42px;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(100deg, var(--bsw-yellow) 0%, var(--bsw-yellow) 40%, #FFE6A3 100%);
+    color: var(--bsw-dark-gray);
+    font-size: 17px;
+    font-weight: 600;
+    box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.25);
+}
+.mt-hero-overlay-btn:hover {
+    background: var(--bsw-yellow);
+}
+
+@media (max-width: 767px) {
+    .mt-mosaic-label {
+        top: 16px;
+        right: 18px;
+        left: 18px;
+        font-size: 20px;
+    }
+    .mt-signup-form {
+        gap: 16px;
+    }
+    .mt-signup-btn {
+        min-width: 0;
+    }
+    .mt-hero-overlay-btn,
+    .mt-hero-overlay-btn:hover,
+    .mt-hero-overlay-btn:focus {
+        padding: 8px 20px;
+        font-size: 14px;
+    }
 }
 
 /* --- Footer --- */
