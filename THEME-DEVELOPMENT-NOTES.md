@@ -1280,7 +1280,16 @@ page, and owners of several brands get a page of all their brands. Everything is
   2.7:1, its wording is in the artwork, no phone version yet). Replaced 2026-12-01 by
   `Rainbow-Banner.png` (2172 x 724, 3:1, wording in the artwork) and its first phone version,
   `Rainbow-Mobile-Banner.png` (1080 x 1350, 4:5, a photo with no wording), both in
-  `four51_images/neighborly/images/`. Each is a ~2.1 MB PNG; a JPG would load faster. The `Neighborly` group
+  `four51_images/neighborly/images/`. Each is a ~2.1 MB PNG; a JPG would load faster.
+  Checked live 2026-12-01 as a Rainbow Restoration user: desktop shows `Rainbow-Banner.png`
+  full width. In a 390px-wide frame (iPhone 14) the phone image is chosen, 390 x 488, from 107px
+  (under the header and breadcrumb) to 595px, so on a real phone, with the browser's bars, only the
+  "Your brand" heading shows below it and no products. Too tall: phone banners should be 1080 x 1080
+  or shorter (the guide's tip now says so; it used to suggest 1080 x 1350).
+  - Testing tip: Chrome wouldn't resize the window below desktop width, and the site hides `body`
+    inside a frame (and a plain iframe reloads the top page). A same-origin iframe with
+    `sandbox="allow-scripts allow-same-origin"` plus `body { display: block }` gives a true
+    390px phone layout, signed in. The `Neighborly` group
   is corporate staff and has no entry. Group names are exactly as in Company > Groups:
   "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
   after deploying:

@@ -104,7 +104,7 @@ window.GUIDE = {
 				{ key: 'showButton', does: '`true` shows the button. With a finished banner, the whole image becomes the link', def: '`false` in the template' },
 				{ key: 'buttonText, buttonHref', does: 'The button\'s label and where it goes, e.g. `"catalog/RainbowRestoration"`', def: 'Shop the collection, catalog' }
 			],
-			tips: ['Size finished banners at **2172 × 724** pixels (3:1), like Neighborly\'s. A phone version around **1080 × 1350** keeps the wording readable.'],
+			tips: ['Size finished banners at **2172 × 724** pixels (3:1), like Neighborly\'s. A phone version at **1080 × 1080** (square) or shorter, e.g. 1080 × 720, keeps the wording readable without filling the screen. A 1080 × 1350 (4:5) one is 488px tall on an iPhone 14 and pushes the products below the first screen.'],
 			shots: [{ src: 'img/03-hero-finished-banner.jpg', kind: 'live', caption: 'Neighborly\'s finished banner (`showText: false`): the image carries its own logo and wording.' }],
 			snippets: [
 				{ label: 'Finished banner (Neighborly)', code: `"hero": {
