@@ -1051,9 +1051,12 @@ body {
     .mt-header-row {
         gap: 10px;
     }
+    /* The buttons never shrink: squeezed, they ran off the screen edge instead (BSWH's long text
+       name, 2026-12-02). The name or logo gives up the room instead. */
     .mt-header-actions {
         gap: 8px;
         min-width: 0;
+        flex: 0 0 auto;
     }
     /* A long company name shown as text (no logo) wraps instead of running the header past the
        screen edge and pushing the account menu off it (seen on BSWH). */
@@ -7431,6 +7434,23 @@ input[datepicker-popup] {
 
     .mt-cat-banner-heading {
         font-size: 20px;
+    }
+}
+
+/* Small phones, company name shown as text (no logo): beside the buttons a long name like
+   "Baylor Scott & White Health" ran to four lines and spilled over the category bar. The name
+   takes the first row and the buttons sit on a second, right-aligned. Logo headers keep one row. */
+@media (max-width: 479px) {
+    .mt-header-row:has(> .mt-brand > span) {
+        flex-wrap: wrap;
+        row-gap: 8px;
+        max-height: none;
+    }
+    .mt-header-row:has(> .mt-brand > span) > .mt-brand {
+        flex: 1 1 100%;
+    }
+    .mt-header-row:has(> .mt-brand > span) > .mt-header-actions {
+        margin-left: auto;
     }
 }
 

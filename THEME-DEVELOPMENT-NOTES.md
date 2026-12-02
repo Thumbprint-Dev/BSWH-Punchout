@@ -1586,7 +1586,11 @@ file untouched and put the brand in its own file, loaded after `custom.css`:
   or "[lifestyle photo]", which showed on the page and was read aloud.
 - **Long company names on phones:** a company name shown as text (no logo) wraps under 767px
   (`.mt-brand { flex: 1 1 auto; min-width: 0; white-space: normal }`) instead of running the
-  header past the screen edge.
+  header past the screen edge. That alone wasn't enough on BSWH live (375px): the buttons
+  (`.mt-header-actions`) shrank to 120px of their 210px and spilled off the edge, so they're
+  `flex: 0 0 auto` now; and the name then ran to four lines over the category bar, so under
+  480px a text-name header (`.mt-header-row:has(> .mt-brand > span)`) wraps: name on the first
+  row, buttons right-aligned on the second. Logo headers keep one row.
 
 ## Product search matches whole words
 
