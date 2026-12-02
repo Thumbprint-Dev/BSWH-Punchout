@@ -1465,6 +1465,12 @@ matches; 37001f1e then added plurals and product IDs.
   37001f1e's plurals and InteropID, so "mmd" still found nothing. Look for the theme commit in
   Four51's Git File Deployment history, not just "deployed", and grep the live bundle for
   `ch|sh` to confirm.
+- **Live on Neighborly 2026-12-01** after redeploying (the bundle has `ch|sh` and `.InteropID||`).
+  Through the search page, signed in as the all-brands admin, against the API's own hits:
+  "mmd" 24 of 24 (was 0), "towel" 1 (Swedish Dishcloth, via "towels" in its description),
+  "hat" 0 of 6 (all "that"-style), "pen" 2 of 3, `MMD-9075-WHT` 1, "sugar cookie" 1,
+  "tumbler" 1. The count line and the cards matched each time. Not exercised: a second page
+  (no search here passes 40 results).
 
 ## The address form saves on submit only
 
