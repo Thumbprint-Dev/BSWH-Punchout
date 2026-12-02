@@ -1289,7 +1289,9 @@ page, and owners of several brands get a page of all their brands. Everything is
   - Testing tip: Chrome wouldn't resize the window below desktop width, and the site hides `body`
     inside a frame (and a plain iframe reloads the top page). A same-origin iframe with
     `sandbox="allow-scripts allow-same-origin"` plus `body { display: block }` gives a true
-    390px phone layout, signed in. The `Neighborly` group
+    390px phone layout, signed in.
+  - Same day the phone image was replaced by `Rainbow-Mobile-Banner.jpg`, 1080 x 1080 (square)
+    and 73 KB, which is 390 x 390 on a 390px phone. The PNG one is no longer in site.json. The `Neighborly` group
   is corporate staff and has no entry. Group names are exactly as in Company > Groups:
   "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
   after deploying:
