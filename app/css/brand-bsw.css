@@ -1161,3 +1161,11 @@ textarea {
 .mt-site-footer {
     font-size: 14px;
 }
+
+#home-brand-spotlights {
+    /* Show the Brand Spotlights photo at the design's proportions on desktop instead of a cropped strip (phones keep 260px). */
+    --mt-promo-height: clamp(320px, 52vw, 1004px);
+}
+#home-brand-spotlights .mt-promo-img {
+    object-position: center 30%;
+}
