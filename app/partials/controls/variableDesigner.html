@@ -28,7 +28,7 @@
                 <i class="fa fa-angle-right mtv-choice-go" aria-hidden="true"></i>
             </button>
         </div>
-        <p class="mtv-note mtv-note--below" ng-if="canCreateVariant">{{'Your proof appears on the left once your design is saved.' | r | xlat}}</p>
+        <p class="mtv-note mtv-note--below" ng-if="canCreateVariant">{{'You\'ll see a proof as soon as your design is saved.' | r | xlat}}</p>
         <p class="mtv-note mtv-note--below" ng-if="!canCreateVariant && !LineItem.Product.VariantCount">{{'There are no designs to choose from yet.' | r | xlat}}</p>
     </div>
 
@@ -109,7 +109,7 @@
                 <button type="button" class="mtv-btn" ng-click="design.close()" ng-disabled="design.saving">{{'Cancel' | r | xlat}}</button>
                 <button type="button" class="mtv-primary" ng-if="!design.loading && !design.failed" ng-click="design.save(false)" ng-disabled="design.saving">
                     <span ng-if="design.saving"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> {{'Creating your proof' | r | xlat}}</span>
-                    <span ng-if="!design.saving && design.modal == 'new'">{{'Save design & create proof' | r | xlat}}</span>
+                    <span ng-if="!design.saving && design.modal == 'new'">{{'Save & see proof' | r | xlat}}</span>
                     <span ng-if="!design.saving && design.canUpdate()">{{'Save changes' | r | xlat}}</span>
                     <span ng-if="!design.saving && design.modal == 'edit' && !design.canUpdate()">{{'Save as a new design' | r | xlat}}</span>
                 </button>

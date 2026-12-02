@@ -2411,7 +2411,12 @@ body.mtv-modal-open {
         text-align: center;
     }
 
-    .mtv-modal-foot .mtv-btn,
+    /* Cancel fits its word; the save button takes the rest, so no label wraps. */
+    .mtv-modal-foot .mtv-btn {
+        flex: 0 0 auto;
+        padding: 0 20px;
+    }
+
     .mtv-modal-foot .mtv-primary {
         flex: 1 1 0;
         padding: 0 12px;

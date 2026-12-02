@@ -713,7 +713,7 @@ styles under `mtv-` in `custom.css`). It replaces the saved-design list and the 
    designs" (shown when the product has saved designs, with a count). Each opens a pop-up
    (`design.modal` = `'new'`, `'edit'` or `'previous'`) so the page stays short; on phones (767px
    and below) the pop-up is a sheet from the bottom. The new/edit pop-up holds the design fields,
-   with Cancel and "Save design & create proof". The previous pop-up lists saved designs with "Use
+   with Cancel and "Save & see proof". The previous pop-up lists saved designs with "Use
    this design" and, for the shopper's own (`IsMpowerVariant`), a trash can with an inline confirm.
    Saving calls `Variant.save` and opens `/product/:id/:variantID`, as the old page did. The
    pop-up closes on Escape, Cancel, the X or a click outside it (not while saving), keeps Tab inside
