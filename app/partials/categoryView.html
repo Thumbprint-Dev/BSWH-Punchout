@@ -37,7 +37,7 @@
                 <div class="{{subcategoryTileClass}}" ng-repeat="sub in subcategoryTiles">
                     <a ng-href="catalog/{{sub.InteropID}}" class="mt-dept-tile">
                         <img ng-if="sub.Image.URL" ng-src="{{sub.Image.URL}}" class="mt-placeholder-photo mt-real-photo" alt="" />
-                        <div ng-if="!sub.Image.URL" class="mt-placeholder-photo">{{'[lifestyle photo]' | r | xlat}}</div>
+                        <div ng-if="!sub.Image.URL" class="mt-placeholder-photo" aria-hidden="true"></div>
                         <p class="mt-dept-name" ng-class="{'mt-dept-name--hidden': site.home.showSubcategoryNames === false && sub.Image.URL}" ng-bind-html="sub.Name"></p>
                     </a>
                 </div>
@@ -75,7 +75,7 @@
             <div class="{{deptTileClass}}" ng-repeat="dept in shopByCategories">
                 <a ng-href="catalog/{{dept.InteropID}}" class="mt-dept-tile">
                     <img ng-if="dept.Image.URL" ng-src="{{dept.Image.URL}}" class="mt-placeholder-photo mt-real-photo" alt="" />
-                    <div ng-if="!dept.Image.URL" class="mt-placeholder-photo">{{'[lifestyle photo]' | r | xlat}}</div>
+                    <div ng-if="!dept.Image.URL" class="mt-placeholder-photo" aria-hidden="true"></div>
                     <p class="mt-dept-name" ng-class="{'mt-dept-name--hidden': site.home.showCategoryNames === false && dept.Image.URL}" ng-bind-html="dept.Name"></p>
                 </a>
             </div>

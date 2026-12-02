@@ -105,7 +105,20 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			// Stylesheet that delivers fontFamily as a webfont, injected as a
 			// <link>. Without it, fontFamily renders only for visitors who happen
 			// to have the font installed locally.
-			fontUrl: ''
+			fontUrl: '',
+			// A site's own brand stylesheet, loaded after custom.css so its rules win at equal
+			// specificity. For a heavily branded client that needs more than accent and font,
+			// without forking the theme. Relative to the app folder (css/brand-x.css) or a full URL.
+			stylesheet: ''
+		},
+		// Wording for punchout users (punchoutService.js). Punchout itself is never switched on
+		// here: it follows the PunchoutUser permission and the Four51 punchout session cookie.
+		// Blank keeps the theme's wording ("Submit cart" and its help line); faq false hides
+		// the two punchout answers on the FAQ page.
+		punchout: {
+			submitLabel: '',
+			helpText: '',
+			faq: true
 		},
 		shipping: {
 			// The only shipping method names the checkout dropdowns may offer, matched
@@ -595,6 +608,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 
 		applyAccent(root);
 		applyFont(root);
+		applyStylesheet(root);
 		// Capped so a typo like 400 can't turn the tiles into circles.
 		root.style.setProperty('--mt-tile-radius', Math.min(settings.home.tileRadius, 120) + 'px');
 		// Kept between 16 and 140 so a typo can't hide the logo or swallow the header.
@@ -640,6 +654,41 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		}
 
 		root.style.setProperty('--mt-font-body', GENERIC.test(family) ? family : family + ', ' + FALLBACK_FONTS);
+	}
+
+	// Appended to <head>, so it comes after custom.css whether the theme's stylesheets load one
+	// by one (local) or as Four51's single bundled .source.css (deployed). Until it loads, the
+	// page is hidden (mt-site-css-pending in custom.css) so the unbranded theme doesn't flash
+	// first; capped at 3 seconds so a slow or missing file can't leave the page blank.
+	function applyStylesheet(root) {
+		var url = (settings.theme.stylesheet || '').trim();
+		if (!url) return;
+		if (!isSafeUrl(url)) {
+			$log.warn('SiteConfig: theme.stylesheet is not a usable URL, ignoring -- ' + url);
+			return;
+		}
+
+		var doc = $document[0];
+		if (doc.querySelector('link[data-site-stylesheet]')) return;
+
+		var link = doc.createElement('link');
+		var shown = false;
+		function show() {
+			if (shown) return;
+			shown = true;
+			if (root.classList) root.classList.remove('mt-site-css-pending');
+		}
+		if (root.classList) root.classList.add('mt-site-css-pending');
+		link.setAttribute('rel', 'stylesheet');
+		link.setAttribute('data-site-stylesheet', '');
+		link.onload = show;
+		link.onerror = function() {
+			$log.warn('SiteConfig: theme.stylesheet failed to load -- ' + url);
+			show();
+		};
+		setTimeout(show, 3000);
+		link.setAttribute('href', url);
+		(doc.head || doc.getElementsByTagName('head')[0]).appendChild(link);
 	}
 
 	function loadStylesheet(url) {

@@ -1055,9 +1055,12 @@ body {
         gap: 8px;
         min-width: 0;
     }
+    /* A long company name shown as text (no logo) wraps instead of running the header past the
+       screen edge and pushing the account menu off it (seen on BSWH). */
     .mt-brand {
+        flex: 1 1 auto;
         min-width: 0;
-        flex: 0 1 auto;
+        white-space: normal;
     }
     .mt-brand-logo {
         max-width: 100%;
@@ -7429,4 +7432,29 @@ input[datepicker-popup] {
     .mt-cat-banner-heading {
         font-size: 20px;
     }
+}
+
+/* Phones: iOS Safari zooms the page in when a field under 16px gets focus, and since the
+   viewport no longer blocks zooming (WCAG 1.4.4, index.html), that zoom would stick. 16px on
+   every text field keeps it from happening. !important because several fields here set 14px at
+   higher specificity (the quantity box, the design panel, checkout). */
+@media (max-width: 767px) {
+    .form-control,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Punchout (punchoutService.js): the line under the cart's Submit cart button. */
+.mt-punchout-help {
+    margin-top: 10px;
+    color: var(--mt-color-muted);
+}
+
+/* site.json theme.stylesheet: hidden until the site's brand stylesheet loads (at most 3s,
+   siteConfigService.js), so the unbranded theme doesn't flash first. */
+html.mt-site-css-pending body {
+    visibility: hidden;
 }

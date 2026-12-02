@@ -1,6 +1,9 @@
-four51.app.controller('Four51Ctrl', ['$scope', '$route', '$rootScope', '$timeout', '$document', '$window', '$location', '$451', 'User', 'Order', 'Security', 'OrderConfig', 'Category', 'AppConst','XLATService', 'GoogleAnalytics', 'FavoriteProducts', 'SiteConfig', 'publicRoutes', 'ComingSoon', 'PriceNotes', 'ComparePricing',
-function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $451, User, Order, Security, OrderConfig, Category, AppConst, XLATService, GoogleAnalytics, FavoriteProducts, SiteConfig, publicRoutes, ComingSoon, PriceNotes, ComparePricing) {
+four51.app.controller('Four51Ctrl', ['$scope', '$route', '$rootScope', '$timeout', '$document', '$window', '$location', '$451', 'User', 'Order', 'Security', 'OrderConfig', 'Category', 'AppConst','XLATService', 'GoogleAnalytics', 'FavoriteProducts', 'SiteConfig', 'publicRoutes', 'ComingSoon', 'PriceNotes', 'ComparePricing', 'Punchout',
+function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $451, User, Order, Security, OrderConfig, Category, AppConst, XLATService, GoogleAnalytics, FavoriteProducts, SiteConfig, publicRoutes, ComingSoon, PriceNotes, ComparePricing, Punchout) {
 	$scope.AppConst = AppConst;
+	// Punchout (punchoutService.js): the session cookie Four51 sets when a buyer punches in.
+	// PunchoutUser is set below, once the user loads, from the PunchoutUser permission.
+	$scope.PunchoutSession = Punchout.punchoutSession;
 	// On $root, like the favorites helpers below: the product card partial is ng-included, and a
 	// child scope there can't shadow a $root property.
 	$scope.$root.comingSoon = ComingSoon;
@@ -65,6 +68,25 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 
 				if (!$scope.user.TermsAccepted)
 					$location.path('conditions');
+
+				// Punchout (punchoutService.js). PunchoutUser is resolved on every load from the
+				// PunchoutUser permission: it drives the cart's Submit cart button and hides checkout
+				// and Log Out. Without the permission nothing below runs, so a site without punchout,
+				// and a user without the permission on a mixed site, keep normal checkout.
+				$scope.PunchoutUser = Punchout.isUser(user);
+				if ($scope.PunchoutUser) {
+					// The landing redirect runs once per punchout session (keyed on the session's
+					// PunchoutBuyerCookie), after terms are accepted.
+					var session = $scope.PunchoutSession;
+					var landingKey = Punchout.landingKey(session);
+					if ($scope.user.TermsAccepted && store.get('punchoutconfig') !== landingKey) {
+						var landing = Punchout.landingPath(session);
+						if (landing) $location.path(landing);
+						store.set('punchoutconfig', landingKey);
+					}
+					if (Punchout.isCheckoutPath($location.path()))
+						$location.path('cart');
+				}
 
 				if (user.CurrentOrderID) {
 					Order.get(user.CurrentOrderID, function (ordr) {
@@ -159,6 +181,13 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 		}
 	});
 
+	// Punchout: in-app navigation to checkout goes to the cart too (init() covers a typed URL or
+	// bookmark on page load). replace() so Back doesn't bounce into checkout again.
+	$scope.$on('$routeChangeStart', function() {
+		if ($scope.PunchoutUser && Punchout.isCheckoutPath($location.path()))
+			$location.path('cart').replace();
+	});
+
 	// Timeout timer value
 	var TimeOutTimerValue = 30*60*1000;
 
@@ -175,6 +204,10 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 	// the idle timer and left sitting on the page is the same broken-looking
 	// state, and more confusing for not having been asked for.
 	function LogoutByTimer(){
+		// A punchout session belongs to the buyer's procurement system, which has no way to
+		// sign back in here; the live BSWH copy removed this timer for the same reason.
+		if ($scope.PunchoutSession || $scope.PunchoutUser) return;
+
 		function goToLogin() {
 			$window.location.href = '/' + $451.apiName + '/login';
 		}

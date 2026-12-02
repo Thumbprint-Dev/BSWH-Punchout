@@ -762,6 +762,75 @@ reads it. The pop-up has no section headings - the fields run in spec-form order
   it's undefined in other controllers that reuse the PDT (cart line-item edit), so those keep the
   old layout and the `specform.hcf` page. Kits are untouched.
 
+## Punchout: any site, no fork
+
+Punchout lets a buyer's purchasing system (Ariba, Coupa and the like) send shoppers into the
+store and take the cart back: they shop as usual, then **Submit cart** posts the cart to their
+system, where they finish, approve and pay. It's built into the theme for every site, ported
+from the BSWH fork (Thumbprint-Dev/BSWH-Punchout, commits 805ee577..a9060157), which ported it
+from Four51's Punchout overrides (Four51/CustomSolutions/Punchout) with the fixes for the bugs
+the old live BSWH and Hertz copies had.
+
+**Four51 setup (nothing in site.json turns it on):**
+
+- A punchout template on the buyer company. It holds the post-back URL, the cXML/OCI format and
+  the optional landing category or product. Four51 puts all of that in the
+  `punchoutSession.<app>` cookie when a session starts, and the theme reads it from there
+  (`PunchOutPostURL`, `PunchoutTemplateName`, `PunchoutBuyerCookie`, `PunchOutOperation`,
+  `PunchoutLandingCategory`, `PunchoutLandingProduct`). No URL ever goes in site.json.
+- The `PunchoutUser` permission on the punchout users' group.
+- **The buyer's system must open the store in its own window or tab.** `index.html`'s
+  anti-clickjack script forces the page out of any frame, and stays as it is. If a buyer
+  insists on a frame, both that script and the site's Custom Response Headers would have to
+  change; we'll only add that if a buyer needs it.
+
+**Gating.** Everything keys on the `PunchoutUser` permission (`$scope.PunchoutUser`, set in
+Four51Ctrl from `Punchout.isUser(user)`) or the session cookie (`Punchout.punchoutSession`).
+With neither, no punchout code path runs, so a site without punchout behaves exactly as before,
+and a user without the permission on a mixed site keeps normal checkout.
+`test/node/punchout.test.js` covers the service's rules and checks the template gates.
+
+**What changes for punchout users:**
+
+- `js/services/punchoutService.js`, the `Punchout` factory: the session cookie; `save` →
+  `PUT order/punchout/:id`; `getForm` → `punchoutin/returnform/<template>?PunchoutBuyerCookie=`;
+  and the testable rules `isUser`, `isActive`, `landingKey`, `landingPath`, `isCheckoutPath`.
+- `Four51Ctrl.js`:
+  - The landing redirect runs once per session, after terms are accepted: Edit → the cart,
+    else the landing category, else the landing product. It's keyed on the session's
+    `PunchoutBuyerCookie` in `store` (`punchoutconfig`). The old live copy stored a plain
+    `true`, so a session closed without submitting skipped the landing on every later punch-in.
+  - `/checkout` goes to the cart, on page load (typed URL, bookmark) and on in-app navigation
+    (`$routeChangeStart`, with `replace()` so Back doesn't bounce).
+  - No idle logout (30 minutes), since the procurement system can't sign back in.
+- `cartCtrl.js` / `cartView.html`:
+  - **Submit cart** replaces Proceed to Checkout, with a help line under it.
+  - The post URL is read from the cookie, not behind `PunchoutUser`: that flag is set in
+    Four51Ctrl's async `User.get`, so it isn't there yet when `/cart` is reloaded, and the old
+    copy's return form posted nowhere.
+  - `submitPunchoutOrder`: save the order, `Punchout.save`, `Punchout.getForm`, then post
+    `#punchoutForm` one tick later. Any failed step re-enables the button and shows the error.
+    The old copy went through `saveChanges()`, which never calls back on a failed save, so the
+    button stuck on "Sending". No session → "Your punchout session has ended. Return to your
+    purchasing system and punch out again."
+  - `#punchoutForm` sits outside the cart form, since forms can't nest. AngularJS 1.2's
+    `ng-repeat` over the `$resource` response skips its `$promise`/`$resolved` keys.
+- `nav.html`, `accountNav.html`: no Log Out, and no mini-cart Checkout.
+- `faqView.html`: "How do I place my order?" and "How do I pay for my order?" replace the
+  checkout answers (submitted email, credit card only, payment security, sales tax), which are
+  wrong for punchout users.
+
+**site.json wording** (`punchout`, all optional): `submitLabel` (blank: "Submit cart", also
+used in the FAQ answer), `helpText` (blank: "This sends your cart back to your purchasing
+system, where you finish the order."), `faq` (`false` hides the two punchout FAQ answers; the
+checkout answers stay hidden for punchout users either way). There's deliberately no on/off
+switch and no URL: punchout follows the Four51 setup.
+
+**Checking a punchout site live** needs a real punch-in from the buyer's system (or Four51's
+punchout test): landing page; Submit cart, and that the cart arrives in their system; editing a
+submitted cart (lands on the cart); an expired session shows the message; no Checkout or Log
+Out; the phone header.
+
 ## Coming Soon products are switched on by category name
 
 A product becomes browse-only when it's in any category whose InteropID contains `comingsoon`.
@@ -893,7 +962,8 @@ these switched on must have its own override.
 {
 	"favicon": "",
 	"logo": { "url": "", "alt": "" },
-	"theme": { "accent": "", "accentDark": "", "fontFamily": "", "fontUrl": "" },
+	"theme": { "accent": "", "accentDark": "", "fontFamily": "", "fontUrl": "", "stylesheet": "" },
+	"punchout": { "submitLabel": "", "helpText": "", "faq": true },
 	"shipping": { "allowedDomesticMethods": [] },
 	"hero": {
 		"image": "",
@@ -1057,6 +1127,16 @@ these switched on must have its own override.
   brand faces are commercially licensed and absent from Google Fonts, and the
   fallback is silent -- `document.fonts.check()` returns true for any name, so
   measure rendered text width against a deliberately bogus family instead.
+- **Brand stylesheet**: `theme.stylesheet` loads a site's own CSS file after `custom.css`, so a
+  client whose branding goes past one accent and a font (BSWH: its own palette, square corners,
+  a yellow rule under the header) doesn't need a fork. A path like `css/brand-bsw.css` resolves
+  against `<base href>`, i.e. the deployed app folder; a full URL works too. SiteConfig appends
+  the `<link data-site-stylesheet>` to `<head>`, which puts it after custom.css both locally
+  (separate files) and deployed (Four51's single bundled `.source.css`). Since it only loads
+  once site.json lands, `html.mt-site-css-pending body { visibility: hidden }` keeps the page
+  hidden until its `onload`/`onerror`, or 3 seconds at most. Set `theme.accent` to the brand's
+  accent as well: SiteConfig's inline `--mt-color-accent` on `<html>` beats a `:root` value in
+  the brand file.
 - **Font coverage: headings everywhere, body copy inside the `mt-` roots.**
   `--mt-font-body` is set on the 17 page/component roots (`.mt-home`, `.mt-header`,
   `.mt-plp`, `.mt-checkout`, ...) plus a global `h1-h6`/`.h1-.h6` rule. It is *not*
@@ -1461,6 +1541,19 @@ once at boot and adds it to every page, the login page included.
   `document.write` won't work here.
 - Everything in the file runs on checkout too, so only paste code from vendors you
   trust. For Clarity, consider setting masking to Strict in the project settings.
+
+## Accessibility fixes from the BSWH fork (every site)
+
+- **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without
+  `maximum-scale=1.0, user-scalable=no`, so people can pinch-zoom. To keep iOS Safari from
+  zooming in on its own when a small field gets focus, every text field is 16px under 768px
+  (end of `custom.css`, `!important` because several fields set 14px at higher specificity).
+- **Image placeholders** (`.mt-placeholder-photo` when a product, category or kit has no image)
+  are empty and `aria-hidden="true"`. They used to print "[product photo]", "[category photo]"
+  or "[lifestyle photo]", which showed on the page and was read aloud.
+- **Long company names on phones:** a company name shown as text (no logo) wraps under 767px
+  (`.mt-brand { flex: 1 1 auto; min-width: 0; white-space: normal }`) instead of running the
+  header past the screen edge.
 
 ## Product search matches whole words
 

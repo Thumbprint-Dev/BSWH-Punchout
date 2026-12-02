@@ -69,22 +69,30 @@ window.GUIDE = {
 			title: 'Brand colour and font',
 			keys: ['theme'],
 			form: ['theme'],
-			status: function(f) { var t = f.theme || {}; return [t.accent, t.fontFamily].filter(Boolean).join(', '); },
+			status: function(f) { var t = f.theme || {}; return [t.accent, t.fontFamily, t.stylesheet ? 'Brand stylesheet' : ''].filter(Boolean).join(', '); },
 			added: '2026-09-18',
 			summary: 'One colour and one font rebrand the whole store: buttons, links, highlights, the category bar and the message bars all follow `theme.accent`.',
 			settings: [
 				{ key: 'accent', does: 'The main brand colour, as a hex code like `"#002554"`', def: 'The theme\'s green' },
 				{ key: 'accentDark', does: 'The hover and pressed shade', def: 'Worked out from `accent` (18% darker)' },
 				{ key: 'fontFamily', does: 'The body font, e.g. `"Kumbh Sans, sans-serif"`', def: 'The theme\'s Inter' },
-				{ key: 'fontUrl', does: 'The stylesheet that loads that font, usually a Google Fonts link', def: 'Font only shows for people who have it installed' }
+				{ key: 'fontUrl', does: 'The stylesheet that loads that font, usually a Google Fonts link', def: 'Font only shows for people who have it installed' },
+				{ key: 'stylesheet', does: 'The site\'s own brand stylesheet, loaded after the theme\'s `custom.css` so its rules win: `"css/brand-bsw.css"` in the site\'s own files, or a full `https://` link. The page stays hidden until it loads (3 seconds at most), so the unbranded theme doesn\'t flash first', def: 'None' }
 			],
-			tips: ['Always set `fontUrl` along with `fontFamily`. Without it, most visitors see the fallback font.'],
+			tips: ['Always set `fontUrl` along with `fontFamily`. Without it, most visitors see the fallback font.',
+				'`stylesheet` is for a client whose branding goes past one colour and a font (BSWH: its own palette, square corners, a yellow rule under the header), so the site doesn\'t need its own copy of the theme. Still set `accent` to the brand\'s link colour: it\'s applied on the page itself and beats the same colour set in the stylesheet.'],
 			shots: [{ src: 'img/02-theme-neighborly-row.jpg', kind: 'live', caption: 'Neighborly\'s navy (`#002554`) on the buttons, prices and links, in Kumbh Sans.' }],
 			snippets: [{ label: 'Neighborly', code: `"theme": {
 	"accent": "#002554",
 	"accentDark": "",
 	"fontFamily": "Kumbh Sans, sans-serif",
 	"fontUrl": "https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300..900&display=swap"
+},` }, { label: 'BSWH: colour plus its own brand stylesheet', code: `"theme": {
+	"accent": "#5F277E",
+	"accentDark": "#4C1F65",
+	"fontFamily": "",
+	"fontUrl": "",
+	"stylesheet": "css/brand-bsw.css"
 },` }]
 		},
 		{
@@ -401,6 +409,41 @@ window.GUIDE = {
 },` }]
 		},
 		{
+			id: 'punchout',
+			area: 'checkout',
+			title: 'Punchout (send the cart back to a purchasing system)',
+			keys: ['punchout'],
+			form: ['punchout'],
+			status: function(f) { var p = f.punchout || {}; var bits = []; if (p.submitLabel) bits.push('"' + p.submitLabel + '"'); if (p.faq === false) bits.push('FAQ answers off'); return bits.join(' · '); },
+			added: '2026-12-02',
+			summary: 'Any site can take punchout shoppers from a buyer\'s purchasing system (Ariba, Coupa and the like). They shop as usual, then **Submit cart** sends the cart back to their system, where they finish, approve and pay. It switches itself on per user: only users with the `PunchoutUser` permission get it, so a site without punchout, and everyone else on a mixed site, keep normal checkout. site.json only changes the wording.',
+			settings: [
+				{ key: 'submitLabel', does: 'The cart button that sends the cart back, e.g. `"Return cart to Ariba"`', def: '"Submit cart"' },
+				{ key: 'helpText', does: 'The line under that button', def: '"This sends your cart back to your purchasing system, where you finish the order."' },
+				{ key: 'faq', does: '`false` hides the FAQ page\'s two punchout answers ("How do I place my order?" and "How do I pay for my order?")', def: 'true' }
+			],
+			listTitle: 'Set up in Four51, not site.json',
+			list: [
+				'A punchout template on the buyer company (Four51 sets it up with the buyer). It holds where the cart goes back to, the cXML/OCI format and any landing category or product, so none of that goes in site.json.',
+				'The `PunchoutUser` permission on the punchout users\' group.',
+				'The buyer\'s purchasing system has to open the store in its own window or tab. The store refuses to run inside a frame (it protects against clickjacking).'
+			],
+			tips: [
+				'What punchout users see: **Submit cart** instead of Proceed to Checkout, no Checkout in the mini-cart, no Log Out, no sign-out after 30 idle minutes, and checkout links go to the cart. A new session lands on the punchout template\'s category or product; editing a cart they sent earlier opens the cart.',
+				'If their session has expired, Submit cart says so and asks them to punch out again from their system. Any other failure shows its error and leaves the button ready to try again.'
+			],
+			shots: [],
+			snippets: [{ label: 'The theme\'s wording (all blank)', code: `"punchout": {
+	"submitLabel": "",
+	"helpText": "",
+	"faq": true
+},` }, { label: 'An Ariba buyer, without the FAQ answers', code: `"punchout": {
+	"submitLabel": "Return cart to Ariba",
+	"helpText": "Your cart goes back to Ariba, where you finish and approve the order.",
+	"faq": false
+},` }]
+		},
+		{
 			id: 'insights',
 			area: 'extras',
 			title: 'Insights dashboard tabs',
@@ -609,6 +652,9 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: 'punchout', commit: '', text: 'Punchout built into the theme for every site: users with the `PunchoutUser` permission get Submit cart instead of checkout. Optional `punchout` wording in site.json.' },
+		{ date: '2026-12-02', feature: 'colour-font', commit: '', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
+		{ date: '2026-12-02', feature: '', commit: '', text: 'For every site: pinch-zoom works on phones (WCAG 1.4.4) and fields are 16px there so iOS doesn\'t zoom in on them; image placeholders no longer print "[product photo]"; a long company name shown as text wraps in the phone header.' },
 		{ date: '2026-12-02', feature: '', commit: 'f2df70d6', text: 'Design panel on variable products (e.g. Fairwinds business cards): two tiles, "Create new design" and "Previous designs", each opening a pop-up (a bottom sheet on phones) so the page stays short. Proof review and Add To Cart are now one step. Built in, nothing to set; field layout still comes from the product\'s spec form.' },
 		{ date: '2026-12-01', feature: 'name-logo', commit: '', text: 'Neighborly\'s logo taken down about 30%: `height` 38 (was 55), `mobileHeight` 24 (was 34).' },
 		{ date: '2026-12-01', feature: '', commit: '', text: 'Counts read "1 product" and "1 item" instead of "1 products" and "1 items" (search, category pages, kits).' },
@@ -661,7 +707,8 @@ window.GUIDE = {
 			logo: { obj: { url: 'url', alt: 'string', height: { type: 'number', min: 16, max: 140 }, mobileHeight: { type: 'number', min: 16, max: 140 } } },
 			address: { obj: { showQuickAddress: 'bool' } },
 			login: { obj: { createAccountUrl: 'url' } },
-			theme: { obj: { accent: 'color', accentDark: 'color', fontFamily: 'string', fontUrl: 'url' } },
+			theme: { obj: { accent: 'color', accentDark: 'color', fontFamily: 'string', fontUrl: 'url', stylesheet: 'url' } },
+			punchout: { obj: { submitLabel: 'string', helpText: 'string', faq: 'bool' } },
 			hero: hero,
 			home: { obj: {
 				categoriesHeading: 'string', showCategoryNames: 'bool',
@@ -695,6 +742,10 @@ window.GUIDE = {
 		'priceNotes.notes': 'Each note: its message, where it shows, and who sees it. Leave products and categories empty for every product.',
 		'comparePricing.overrides': 'A different percentage for some products or categories. Each needs products or categories.',
 		'address.showQuickAddress': 'The Google address lookup on checkout\'s New Address form. Needs a Google Maps key for the site\'s domain, so leave it off until that\'s set up.',
+		'theme.stylesheet': 'Optional. The site\'s own brand stylesheet, e.g. css/brand-bsw.css, loaded after the theme\'s styles.',
+		'punchout.submitLabel': 'The cart button punchout users press to send the cart back. Blank: Submit cart.',
+		'punchout.helpText': 'The line under that button. Blank uses the theme\'s wording.',
+		'punchout.faq': 'Off hides the FAQ page\'s two punchout answers.',
 		'login.createAccountUrl': 'Where "Need an account?" goes: the site\'s Four51 AutoLogon link. Blank uses the built-in sign-up page.',
 		'groupHomes[].groups': 'Four51 group names, one per line, exactly as in Company > Groups.',
 		'groupHomes[].hero': 'This group\'s home banner. A blank image gives the group the main banner.',
@@ -737,6 +788,7 @@ window.GUIDE = {
 		'hero.showButton': true, 'hero.showText': true,
 		'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
 		'address.showQuickAddress': true,
+		'punchout.faq': true,
 		'comparePricing.enabled': false, 'comparePricing.showRetailPrice': true, 'comparePricing.showSaleLabel': true, 'comparePricing.showOrderSavings': true,
 		'priceNotes.notes[].showInOrderSummary': false,
 		'groupHomes[].hero.showText': true, 'groupHomes[].hero.showButton': true,
