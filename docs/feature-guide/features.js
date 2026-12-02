@@ -163,6 +163,97 @@ window.GUIDE = {
 },` }]
 		},
 		{
+			id: 'home-sections',
+			area: 'home',
+			title: 'A site\'s own home page (home.sections)',
+			keys: ['home'],
+			form: ['home.sections'],
+			status: function(f) { var list = (f.home && f.home.sections) || []; return list.length ? list.length + (list.length === 1 ? ' section' : ' sections') + ': ' + list.map(function(s) { return s && s.type; }).filter(Boolean).join(', ') : ''; },
+			added: '2026-12-02',
+			summary: '`home.sections` replaces the standard home page with a site\'s own, built from sections in the order listed: the hero, a featured product carousel, promo banners, a mosaic of link tiles, a sign-up form and category product rows. Each section type is part of the theme, so any site can use them. A site without `sections` keeps the standard home page. The colours come from the site\'s brand colour or its brand stylesheet (`theme.stylesheet`).',
+			settingsTitle: 'Every section: `type`, plus optional `heading`, `id` (its name for the brand stylesheet: `#home-<id>`) and `background` (a colour)',
+			settings: [
+				{ key: 'hero', does: 'The `hero` above, full width. With `hero.showText` false and `showButton` true, its button sits over the photo; `buttonPosition` is left, center or right', def: 'right' },
+				{ key: 'featuredCarousel', does: 'A swipeable row of the Featured category\'s products (or `category`, an InteropID). `limit` 1-24, `showNames`, `buttonText` (over the photo on hover and keyboard focus)', def: '12 products, names on, "Order now"' },
+				{ key: 'promoBanner', does: 'A full-width photo with `heading`, `text` and a button (`buttonText`, `buttonHref`). `image`, `mobileImage`, `textPosition` left or right. On phones the text sits under the photo', def: 'Text on the left' },
+				{ key: 'categoryMosaic', does: '`tiles`: links laid out as a mosaic. Each tile: `label`, `image`, `href`, `size` (normal, wide = 2 columns, tall = 2 rows), `labelPosition`, `overlay` (its tint colour). Not Four51 categories', def: 'A tile with no href shows but isn\'t a link' },
+				{ key: 'signup', does: 'Heading, email field and button. Hidden until `provider` is `"form"` and `action` is the https:// address to post to (`fieldName`, default email). `placeholder`, `buttonText`, `successText`, `errorText`', def: 'Hidden' },
+				{ key: 'categoryRow', does: 'The product row for one `category` (required), with the same options as featuredCarousel', def: '' }
+			],
+			tips: [
+				'Phones: the mosaic goes to two columns (one under 480px), product rows swipe with their arrows hidden on touch screens, and promo text drops under the photo.',
+				'Accessibility is built in: labelled arrow buttons, a visible focus ring, "Order now" shown on keyboard focus too, a labelled email field with spoken success and error messages, and a dark band behind white tile labels and banner text. Still check a site\'s own colours for 4.5:1 contrast.',
+				'An unknown `type`, or a categoryRow with no `category`, is skipped with a warning in the browser console; the rest of the page still shows.'
+			],
+			shots: [{ src: 'img/13-home-sections-bswh.jpg', kind: 'mockup', caption: 'BSWH\'s home page (preview, 2026-12-02): hero, featured products, Brand Spotlights, shop by category, Insulated mugs and the site footer. Tile and promo images still to come; the product rows use stand-in categories.' }],
+			snippets: [{ label: 'BSWH (images and links still to fill in)', code: `"sections": [
+	{"type": "hero", "buttonPosition": "right"},
+	{"type": "featuredCarousel", "id": "featured", "heading": "featured products", "showNames": false},
+	{"type": "promoBanner", "id": "brand-spotlights", "image": "", "heading": "Brand Spotlights", "text": "Authentic goods", "buttonText": "Shop Premium", "buttonHref": "", "textPosition": "right"},
+	{"type": "categoryMosaic", "id": "shop-by-category", "heading": "shop by category", "tiles": [
+		{"label": "in season", "image": "", "href": "", "size": "normal", "overlay": "#8F659C"},
+		{"label": "best sellers", "image": "", "href": "", "size": "wide", "labelPosition": "right", "overlay": "#8F659C"},
+		{"label": "premium collection", "image": "", "href": "", "size": "wide", "overlay": "#3F9F90"},
+		{"label": "design lab", "image": "", "href": "", "size": "tall", "labelPosition": "right", "overlay": "#5F277E"},
+		{"label": "the finishing touch", "image": "", "href": "", "size": "normal", "overlay": "#FF9527"},
+		{"label": "logo compatibility", "image": "", "href": "", "size": "normal", "overlay": "#FF9527"}
+	]},
+	{"type": "signup", "id": "signup", "heading": "Sign-up for product launches", "provider": "", "action": ""},
+	{"type": "categoryRow", "id": "insulated-mugs", "heading": "Insulated mugs", "category": "insulated-mugs"}
+]` }]
+		},
+		{
+			id: 'nav-links',
+			area: 'brand',
+			title: 'Category bar: Home, one products menu, extra links',
+			keys: ['nav'],
+			form: ['nav'],
+			status: function(f) { var n = f.nav || {}; var bits = []; if (n.homeLink) bits.push('Home link'); if (n.categoriesMenu) bits.push('"' + n.categoriesMenu + '" menu'); if (n.links && n.links.length) bits.push(n.links.length + ' links'); return bits.join(' · '); },
+			added: '2026-12-02',
+			summary: '`nav` changes the category bar under the header: a Home link first, all top-level categories in one dropdown instead of one item each, and extra links after them (e.g. "custom requests").',
+			settings: [
+				{ key: 'homeLink', does: 'A first link to the home page, with this label', def: 'None' },
+				{ key: 'categoriesMenu', does: 'One dropdown, with this label (e.g. `"products"`), holding every top-level category', def: 'One item per category' },
+				{ key: 'links', does: 'Extra links after the categories: `[{ "label": "faq", "href": "faq" }]`. A site page or a full https:// link (opens in a new tab)', def: 'None' }
+			],
+			shots: [],
+			snippets: [{ label: 'BSWH', code: `"nav": {
+	"homeLink": "home",
+	"categoriesMenu": "products",
+	"links": [
+		{"label": "orders", "href": "order"},
+		{"label": "custom requests", "href": "contactus"},
+		{"label": "faq", "href": "faq"}
+	]
+},` }]
+		},
+		{
+			id: 'site-footer',
+			area: 'brand',
+			title: 'Site footer: logo and columns of links',
+			keys: ['footer'],
+			form: ['footer'],
+			status: function(f) { var ft = f.footer || {}; var n = (ft.columns || []).length; return n ? n + (n === 1 ? ' column' : ' columns') : (ft.logo ? 'Logo' : ''); },
+			added: '2026-12-02',
+			summary: '`footer` adds a footer above the copyright bar: an optional logo, columns of links and an optional bottom row of small links. Sites without it get none. Columns stack on phones.',
+			settings: [
+				{ key: 'logo, logoAlt', does: 'A logo on the left (a light one shows best on the dark footer) and its alt text', def: 'None' },
+				{ key: 'columns', does: 'Each column: `{ "heading": "", "links": [{ "label": "Home", "href": "catalog" }] }` (heading optional)', def: 'None' },
+				{ key: 'bottomLinks', does: 'One row of small links under the columns, e.g. Privacy Policy, Terms of Service, Contact Us', def: 'None' }
+			],
+			shots: [],
+			snippets: [{ label: 'BSWH', code: `"footer": {
+	"logo": "css/images/bsw-logo.png",
+	"logoAlt": "Baylor Scott & White Health home",
+	"columns": [
+		{"heading": "", "links": [{"label": "Home", "href": "catalog"}, {"label": "Drinkware", "href": "catalog"}, {"label": "Apparel", "href": "catalog"}]},
+		{"heading": "", "links": [{"label": "Technology", "href": "catalog"}, {"label": "Bags", "href": "catalog"}, {"label": "Home & Office", "href": "catalog"}]},
+		{"heading": "", "links": [{"label": "Privacy Policy", "href": "https://thumbprint.com/privacy/"}, {"label": "Terms of Service", "href": "https://thumbprint.com/terms-of-use/"}, {"label": "Contact Us", "href": "contactus"}]}
+	],
+	"bottomLinks": []
+},` }]
+		},
+		{
 			id: 'group-homes',
 			area: 'home',
 			title: 'Group home pages (sub-brands)',
@@ -654,6 +745,9 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: 'home-sections', commit: '', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
+		{ date: '2026-12-02', feature: 'nav-links', commit: '', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
+		{ date: '2026-12-02', feature: 'site-footer', commit: '', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '0d0d75ce', text: 'Punchout: a `punchout:start` event for site scripts (e.g. a punch-in log), landing remembered per site, lower-case `edit` opens the cart, the return form handles unusual buyer cookies, and Start New Order is hidden for punchout users.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '51da1d25', text: 'Punchout built into the theme for every site: users with the `PunchoutUser` permission get Submit cart instead of checkout. Optional `punchout` wording in site.json.' },
 		{ date: '2026-12-02', feature: 'colour-font', commit: '51da1d25', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
@@ -718,7 +812,22 @@ window.GUIDE = {
 				tileRadius: { type: 'number', min: 0, max: 120 },
 				singleBrandProducts: { type: 'number', min: 0, max: 24 },
 				singleBrandLabel: 'string', subcategoryTiles: 'bool', showSubcategoryNames: 'bool', autoRows: 'bool',
-				rowProducts: { type: 'number', min: 1, max: 12 }
+				rowProducts: { type: 'number', min: 1, max: 12 },
+				sections: { array: { obj: {
+					type: { oneOf: ['hero', 'featuredCarousel', 'promoBanner', 'categoryMosaic', 'signup', 'categoryRow'] },
+					id: 'string', heading: 'string', background: 'color',
+					buttonPosition: { oneOf: ['left', 'center', 'right', ''] },
+					category: 'string', limit: { type: 'number', min: 1, max: 24 }, showNames: 'bool', buttonText: 'string',
+					image: 'url', mobileImage: 'url', text: 'string', buttonHref: 'url', textPosition: { oneOf: ['left', 'right', ''] },
+					tiles: { array: { obj: { label: 'string', image: 'url', href: 'url', size: { oneOf: ['normal', 'wide', 'tall', ''] }, labelPosition: { oneOf: ['left', 'right', ''] }, overlay: 'color' }, need: ['label'] } },
+					provider: { oneOf: ['', 'form'] }, action: { type: 'url', https: true }, fieldName: 'string', placeholder: 'string', successText: 'string', errorText: 'string'
+				}, need: ['type'] } }
+			} },
+			nav: { obj: { homeLink: 'string', categoriesMenu: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } },
+			footer: { obj: {
+				logo: 'url', logoAlt: 'string',
+				columns: { array: { obj: { heading: 'string', links: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } } } } },
+				bottomLinks: { array: { obj: { label: 'string', href: 'url', newTab: 'bool' }, need: ['label', 'href'] } }
 			} },
 			insights: { array: { obj: { id: 'string', label: 'string', url: { type: 'url', https: true }, groups: 'list', group: 'string', height: { type: 'number', min: 300, max: 3000 } } }, single: true },
 			groupHomes: { array: { obj: { groups: 'list', hero: hero, categories: 'list', categoryBanners: { map: banner } }, need: ['groups'] } },
@@ -749,6 +858,17 @@ window.GUIDE = {
 		'punchout.submitLabel': 'The cart button punchout users press to send the cart back. Blank: Submit cart.',
 		'punchout.helpText': 'The line under that button. Blank uses the theme\'s wording.',
 		'punchout.faq': 'Off hides the FAQ page\'s two punchout answers.',
+
+		'home.sections': 'The home page, top to bottom. Leave it empty for the standard home page.',
+		'home.sections[].type': 'hero, featuredCarousel, promoBanner, categoryMosaic, signup or categoryRow.',
+		'home.sections[].id': 'Optional. A name for the brand stylesheet: the section is #home-<id>.',
+		'home.sections[].category': 'featuredCarousel: optional (blank = the Featured category). categoryRow: required. A category InteropID.',
+		'home.sections[].tiles': 'categoryMosaic only: one entry per tile, in reading order.',
+		'home.sections[].tiles[].size': 'normal, wide (2 columns) or tall (2 rows).',
+		'home.sections[].provider': 'signup only: "form" once there\'s somewhere to send sign-ups. Blank keeps the section hidden.',
+		'home.sections[].action': 'signup only: the https:// address the form posts to.',
+		'nav.links': 'Extra links after the categories, e.g. orders, custom requests, faq.',
+		'footer.columns': 'One entry per column of links.',
 		'login.createAccountUrl': 'Where "Need an account?" goes: the site\'s Four51 AutoLogon link. Blank uses the built-in sign-up page.',
 		'groupHomes[].groups': 'Four51 group names, one per line, exactly as in Company > Groups.',
 		'groupHomes[].hero': 'This group\'s home banner. A blank image gives the group the main banner.',
@@ -791,6 +911,7 @@ window.GUIDE = {
 		'hero.showButton': true, 'hero.showText': true,
 		'home.showCategoryNames': true, 'home.subcategoryTiles': false, 'home.showSubcategoryNames': true, 'home.autoRows': false,
 		'address.showQuickAddress': true,
+		'home.sections[].showNames': true,
 		'punchout.faq': true,
 		'comparePricing.enabled': false, 'comparePricing.showRetailPrice': true, 'comparePricing.showSaleLabel': true, 'comparePricing.showOrderSavings': true,
 		'priceNotes.notes[].showInOrderSummary': false,
@@ -808,6 +929,12 @@ window.GUIDE = {
 		'groupHomes[].categoryBanners{}': { image: '', showText: false },
 		'priceNotes.notes[]': { message: '', placement: 'price' },
 		'insights[]': { id: '', label: '', url: '', groups: [], height: 800 },
+		'home.sections[]': { type: 'promoBanner', heading: '', image: '', text: '', buttonText: '', buttonHref: '', textPosition: 'left' },
+		'home.sections[].tiles[]': { label: '', image: '', href: '', size: 'normal' },
+		'nav.links[]': { label: '', href: '' },
+		'footer.columns[]': { heading: '', links: [] },
+		'footer.columns[].links[]': { label: '', href: '' },
+		'footer.bottomLinks[]': { label: '', href: '' },
 		'comparePricing.overrides[]': { discountPercent: 0, categories: [] },
 		'comparePricing.productSavings{}': 0
 	},

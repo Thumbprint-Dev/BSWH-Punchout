@@ -1,0 +1,5 @@
+<!-- home.sections "featuredCarousel": the Featured category's products (or section.category's). -->
+<div class="mt-hs" ng-style="sectionStyle(section)" ng-if="sectionProducts[section.id].loading || sectionProducts[section.id].products.length">
+    <h2 class="mt-hs-title" ng-if="section.heading"><span>{{section.heading | r | xlat}}</span></h2>
+    <div ng-include="'partials/home/productRow.html'"></div>
+</div>

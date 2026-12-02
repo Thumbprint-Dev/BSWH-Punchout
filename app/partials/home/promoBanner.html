@@ -1,0 +1,11 @@
+<!-- home.sections "promoBanner": a full-width photo with a heading, a line of text and a button,
+     on the left or right (textPosition). A dark shade on the text's side keeps white text readable
+     on any photo; on phones the text sits under the cropped photo. -->
+<div class="mt-promo mt-promo--text-{{section.textPosition}}" ng-class="{'mt-promo--image': section.image}" ng-style="sectionStyle(section)">
+    <img ng-if="section.image" class="mt-promo-img" ng-src="{{bannerImage(section)}}" alt="" />
+    <div class="mt-promo-text">
+        <h2 class="mt-promo-heading" ng-if="section.heading">{{section.heading | r | xlat}}</h2>
+        <p class="mt-promo-sub" ng-if="section.text">{{section.text | r | xlat}}</p>
+        <a class="mt-promo-btn" ng-if="section.buttonText && section.buttonHref" ng-href="{{section.buttonHref}}">{{section.buttonText | r | xlat}}</a>
+    </div>
+</div>

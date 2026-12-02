@@ -1,0 +1,20 @@
+<footer class="mt-site-footer" ng-if="site.footer.logo || site.footer.columns.length || site.footer.bottomLinks.length">
+    <div class="mt-container mt-site-footer-inner">
+        <a class="mt-site-footer-brand" href="catalog" ng-if="site.footer.logo">
+            <img ng-src="{{site.footer.logo}}" alt="{{site.footer.logoAlt || site.name || user.Company.Name || ('Home' | r | xlat)}}" />
+        </a>
+        <nav class="mt-site-footer-cols" ng-if="site.footer.columns.length" aria-label="{{'Footer' | r | xlat}}">
+            <div class="mt-site-footer-col" ng-repeat="col in site.footer.columns">
+                <h2 class="mt-site-footer-heading" ng-if="col.heading">{{col.heading | r | xlat}}</h2>
+                <ul>
+                    <li ng-repeat="item in col.links">
+                        <a ng-href="{{item.href}}" ng-attr-target="{{item.external ? '_blank' : undefined}}" ng-attr-rel="{{item.external ? 'noopener' : undefined}}">{{item.label | r | xlat}}</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </div>
+    <div class="mt-container mt-site-footer-bottom" ng-if="site.footer.bottomLinks.length">
+        <a ng-repeat="item in site.footer.bottomLinks" ng-href="{{item.href}}" ng-attr-target="{{item.external ? '_blank' : undefined}}" ng-attr-rel="{{item.external ? 'noopener' : undefined}}">{{item.label | r | xlat}}</a>
+    </div>
+</footer>

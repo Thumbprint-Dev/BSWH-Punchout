@@ -602,7 +602,8 @@ function checkValue(value, spec, path, out) {
 	}
 	if (spec.oneOf) {
 		if (value === undefined) return;
-		if (typeof value !== 'string' || spec.oneOf.indexOf(value.trim().toLowerCase()) === -1)
+		// Exact first: section types are camelCase (featuredCarousel) and matched exactly.
+		if (typeof value !== 'string' || (spec.oneOf.indexOf(value.trim()) === -1 && spec.oneOf.indexOf(value.trim().toLowerCase()) === -1))
 			out.push({ level: 'warn', path: where, html: true, msg: 'Should be ' + spec.oneOf.filter(Boolean).map(function(o) { return '<code>"' + o + '"</code>'; }).join(', ') + '. The site uses the default instead.' });
 		return;
 	}
@@ -952,7 +953,7 @@ function fieldFor(path, at) {
 	} else if (type === 'oneOf') {
 		input = document.createElement('select');
 		input.innerHTML = spec.oneOf.map(function(o) { return '<option value="' + esc(o) + '">' + (o ? esc(o) : 'Default') + '</option>'; }).join('');
-		input.value = typeof value === 'string' && spec.oneOf.indexOf(value.toLowerCase()) !== -1 ? value.toLowerCase() : '';
+		input.value = typeof value === 'string' ? (spec.oneOf.indexOf(value) !== -1 ? value : (spec.oneOf.indexOf(value.toLowerCase()) !== -1 ? value.toLowerCase() : '')) : '';
 		input.addEventListener('change', function() { changed(input.value === '' ? undefined : input.value); });
 	} else if (type === 'number') {
 		input = document.createElement('input'); input.type = 'number'; input.step = 'any';

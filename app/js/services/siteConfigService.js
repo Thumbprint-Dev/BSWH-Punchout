@@ -170,6 +170,14 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		// Banners at the top of a category page, keyed by the category's InteropID (lowercased).
 		// A groupHomes entry's own categoryBanners for the same category win over these.
 		categoryBanners: {},
+		// A site footer above the copyright bar: { logo, logoAlt, columns: [{ heading, links }],
+		// bottomLinks }. Built by footer() below. Nothing set: no site footer (the copyright bar
+		// stays either way).
+		footer: { logo: '', logoAlt: '', columns: [], bottomLinks: [] },
+		// The category bar: homeLink (a "Home" item first, by its label), categoriesMenu (all
+		// top-level categories in one dropdown under this label, instead of one item each) and
+		// links ([{ label, href }] after the categories). Built by nav() below.
+		nav: { homeLink: '', categoriesMenu: '', links: [] },
 		// Applied to the hero element by ngStyle; recomputed whenever the file lands.
 		heroStyle: {}
 	};
@@ -179,7 +187,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights', 'footer', 'nav'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -590,6 +598,213 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// Hover/pressed states need a darker sibling. Deriving it means a site only
 	// has to name one colour; accentDark is there for when the brand has a
 	// specific second shade.
+	// ---- Configurable home page (home.sections), footer and nav links ------------------------
+
+	// Plain text, trimmed; anything else is '' (with a warning when something was written).
+	function text(value, where) {
+		if (value === undefined || value === null || value === '') return '';
+		if (angular.isString(value)) return value.trim();
+		$log.warn('SiteConfig: ' + where + ' must be text, ignoring -- ' + angular.toJson(value));
+		return '';
+	}
+
+	// A link: a site page (faq, catalog/x), a full https:// address, mailto: or tel:.
+	function link(value, where) {
+		var v = text(value, where);
+		if (!v) return '';
+		if (!isSafeUrl(v)) {
+			$log.warn('SiteConfig: ' + where + ' is not a usable link, ignoring -- ' + v);
+			return '';
+		}
+		return v;
+	}
+
+	function oneOf(value, options, fallback, where) {
+		if (value === undefined || value === '') return fallback;
+		if (options.indexOf(value) !== -1) return value;
+		$log.warn('SiteConfig: ' + where + ' must be one of ' + options.join(', ') + ', using ' + fallback + ' -- ' + angular.toJson(value));
+		return fallback;
+	}
+
+	function bool(value, fallback, where) {
+		if (typeof value === 'boolean') return value;
+		if (value !== undefined) $log.warn('SiteConfig: ' + where + ' must be true or false without quotes, ignoring -- ' + angular.toJson(value));
+		return fallback;
+	}
+
+	function count(value, fallback, min, max) {
+		var n = typeof value === 'number' ? value : (angular.isString(value) && /^\s*\d+\s*$/.test(value) ? parseInt(value, 10) : NaN);
+		if (!isFinite(n)) return fallback;
+		return Math.max(min, Math.min(max, Math.round(n)));
+	}
+
+	function color(value, where) {
+		var v = text(value, where);
+		if (!v) return '';
+		if (!isColor(v)) {
+			$log.warn('SiteConfig: ' + where + ' is not a colour, ignoring -- ' + v);
+			return '';
+		}
+		return v;
+	}
+
+	// [{ label, href }]: an entry needs both; newTab is optional (full https:// links open in a
+	// new tab by default).
+	function linkList(value, where) {
+		var output = [];
+		if (value === undefined) return output;
+		if (!angular.isArray(value)) {
+			$log.warn('SiteConfig: ' + where + ' must be a list, ignoring');
+			return output;
+		}
+		angular.forEach(value, function(entry, i) {
+			if (!angular.isObject(entry)) return;
+			var label = text(entry.label, where + '[' + i + '].label');
+			var href = link(entry.href, where + '[' + i + '].href');
+			if (!label || !href) return;
+			output.push({ label: label, href: href, external: /^https?:\/\//i.test(href) && entry.newTab !== false });
+		});
+		return output;
+	}
+
+	var SECTION_TYPES = ['hero', 'featuredCarousel', 'promoBanner', 'categoryMosaic', 'signup', 'categoryRow'];
+	var TILE_SIZES = ['normal', 'wide', 'tall'];
+
+	function slugId(value, where) {
+		var v = text(value, where).toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+		return v;
+	}
+
+	function homeSection(value, i) {
+		var where = 'home.sections[' + i + ']';
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: ' + where + ' must be an object, ignoring');
+			return null;
+		}
+		if (SECTION_TYPES.indexOf(value.type) === -1) {
+			$log.warn('SiteConfig: ' + where + '.type must be one of ' + SECTION_TYPES.join(', ') + ', skipping -- ' + angular.toJson(value.type));
+			return null;
+		}
+		var section = {
+			type: value.type,
+			id: slugId(value.id, where + '.id'),
+			heading: text(value.heading, where + '.heading'),
+			background: color(value.background, where + '.background')
+		};
+		switch (value.type) {
+		case 'hero':
+			// The site's hero (or the user's groupHomes hero). buttonPosition places its button
+			// over a finished-artwork banner (hero.showText false).
+			section.buttonPosition = oneOf(value.buttonPosition, ['left', 'center', 'right'], 'right', where + '.buttonPosition');
+			break;
+		case 'featuredCarousel':
+		case 'categoryRow':
+			section.category = text(value.category, where + '.category');
+			section.limit = count(value.limit, 12, 1, 24);
+			section.showNames = bool(value.showNames, true, where + '.showNames');
+			section.buttonText = text(value.buttonText, where + '.buttonText') || 'Order now';
+			if (value.type === 'categoryRow' && !section.category) {
+				$log.warn('SiteConfig: ' + where + '.category is required for a categoryRow, skipping');
+				return null;
+			}
+			break;
+		case 'promoBanner':
+			section.image = link(value.image, where + '.image');
+			section.mobileImage = link(value.mobileImage, where + '.mobileImage');
+			section.text = text(value.text, where + '.text');
+			section.buttonText = text(value.buttonText, where + '.buttonText');
+			section.buttonHref = link(value.buttonHref, where + '.buttonHref');
+			section.textPosition = oneOf(value.textPosition, ['left', 'right'], 'left', where + '.textPosition');
+			if (!section.image && !section.heading && !section.text) return null;
+			break;
+		case 'categoryMosaic':
+			section.tiles = [];
+			angular.forEach(angular.isArray(value.tiles) ? value.tiles : [], function(tile, t) {
+				var w = where + '.tiles[' + t + ']';
+				if (!angular.isObject(tile)) return;
+				var label = text(tile.label, w + '.label');
+				if (!label) return;
+				section.tiles.push({
+					label: label,
+					image: link(tile.image, w + '.image'),
+					href: link(tile.href, w + '.href'),
+					size: oneOf(tile.size, TILE_SIZES, 'normal', w + '.size'),
+					labelPosition: oneOf(tile.labelPosition, ['left', 'right'], 'left', w + '.labelPosition'),
+					overlay: color(tile.overlay, w + '.overlay')
+				});
+			});
+			if (!section.tiles.length) return null;
+			break;
+		case 'signup':
+			// Off until a destination is set: provider "form" posts { <fieldName>: email } to
+			// action (https). Other providers (HubSpot, Mailchimp) can be added here later.
+			section.provider = oneOf(value.provider, ['', 'form'], '', where + '.provider');
+			section.action = link(value.action, where + '.action');
+			section.fieldName = text(value.fieldName, where + '.fieldName') || 'email';
+			section.text = text(value.text, where + '.text');
+			section.placeholder = text(value.placeholder, where + '.placeholder') || 'Email address';
+			section.buttonText = text(value.buttonText, where + '.buttonText') || 'Sign up';
+			section.successText = text(value.successText, where + '.successText') || 'Thanks! You\'re signed up.';
+			section.errorText = text(value.errorText, where + '.errorText') || 'We couldn\'t sign you up. Please try again.';
+			if (section.provider !== 'form' || !/^https:\/\//i.test(section.action)) return null;
+			break;
+		}
+		return section;
+	}
+
+	function homeSections(value) {
+		if (value === undefined) return [];
+		if (!angular.isArray(value)) {
+			$log.warn('SiteConfig: home.sections must be a list, ignoring');
+			return [];
+		}
+		var used = {};
+		var output = [];
+		angular.forEach(value, function(entry, i) {
+			var section = homeSection(entry, i);
+			if (!section) return;
+			// A stable, unique id for the section's element (#home-<id>) and brand-stylesheet hooks.
+			var id = section.id || section.type.toLowerCase();
+			var n = 1, unique = id;
+			while (used[unique]) unique = id + '-' + (++n);
+			used[unique] = true;
+			section.id = unique;
+			output.push(section);
+		});
+		return output;
+	}
+
+	function footer(value) {
+		var out = { logo: '', logoAlt: '', columns: [], bottomLinks: [] };
+		if (value === undefined) return out;
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: footer must be an object, ignoring');
+			return out;
+		}
+		out.logo = link(value.logo, 'footer.logo');
+		out.logoAlt = text(value.logoAlt, 'footer.logoAlt');
+		angular.forEach(angular.isArray(value.columns) ? value.columns : [], function(col, i) {
+			// A column is { heading, links: [...] }, or just the list of links.
+			var links = linkList(angular.isArray(col) ? col : col && col.links, 'footer.columns[' + i + ']');
+			if (links.length) out.columns.push({ heading: angular.isArray(col) ? '' : text(col.heading, 'footer.columns[' + i + '].heading'), links: links });
+		});
+		out.bottomLinks = linkList(value.bottomLinks, 'footer.bottomLinks');
+		return out;
+	}
+
+	function nav(value) {
+		var out = { homeLink: '', categoriesMenu: '', links: [] };
+		if (value === undefined) return out;
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: nav must be an object, ignoring');
+			return out;
+		}
+		out.homeLink = text(value.homeLink, 'nav.homeLink');
+		out.categoriesMenu = text(value.categoriesMenu, 'nav.categoriesMenu');
+		out.links = linkList(value.links, 'nav.links');
+		return out;
+	}
+
 	function darken(hex, amount) {
 		if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex;
 
@@ -794,6 +1009,9 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.groupHomes = groupHomes(data && data.groupHomes);
 		settings.categoryBanners = categoryBanners(data && data.categoryBanners, 'categoryBanners');
 		settings.insights = insights(data && data.insights);
+		settings.home.sections = homeSections(data && data.home && data.home.sections);
+		settings.footer = footer(data && data.footer);
+		settings.nav = nav(data && data.nav);
 
 		settings.heroStyle = settings.hero.image
 			? { 'background-image': "url('" + settings.hero.image + "')" }
