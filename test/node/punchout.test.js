@@ -17,7 +17,9 @@ const angular = {
 	isArray: Array.isArray,
 	isString: (v) => typeof v === 'string',
 	isFunction: (v) => typeof v === 'function',
-	toJson: (v) => JSON.stringify(v),
+	// AngularJS 1.2's toJson drops every key starting with $ (1.3+ only drops $$).
+	toJson: (v) => JSON.stringify(v, (k, val) => (typeof k === 'string' && k.charAt(0) === '$' ? undefined : val)),
+	fromJson: (v) => (typeof v === 'string' ? JSON.parse(v) : v),
 	copy: (v) => JSON.parse(JSON.stringify(v)),
 	extend: Object.assign,
 	forEach: (obj, fn) => {
@@ -30,24 +32,42 @@ const angular = {
 
 // Returns the Punchout service as it would load with the given punchoutSession.<app> cookie
 // (undefined: no punchout session), plus a log of the API calls it makes.
-function loadPunchout(cookie, respond) {
+// Stand-ins for lib/store.js (a global in the app) and window.
+function fakeStore() {
+	const data = {};
+	return { data, get: (k) => data[k], set: (k, v) => { data[k] = v; }, remove: (k) => { delete data[k]; } };
+}
+
+function fakeWindow() {
+	const events = [];
+	return {
+		events,
+		CustomEvent: function(type, init) { this.type = type; this.detail = init && init.detail; },
+		dispatchEvent: (e) => events.push(e)
+	};
+}
+
+function loadPunchout(cookie, respond, apiName) {
 	let factory;
 	const four51 = { app: { factory: (name, deps) => { factory = deps[deps.length - 1]; } } };
-	new Function('four51', 'angular', read('js/services/punchoutService.js'))(four51, angular);
+	const store = fakeStore();
+	new Function('four51', 'angular', 'store', read('js/services/punchoutService.js'))(four51, angular, store);
 	const calls = [];
-	const $451 = { apiName: 'Site', api: (p) => '/api/Site/' + p };
-	const $cookieStore = { get: (name) => (name === 'punchoutSession.Site' ? cookie : undefined) };
+	const app = apiName || 'Site';
+	const $451 = { apiName: app, api: (p) => '/api/' + app + '/' + p };
+	const $cookieStore = { get: (name) => (name === 'punchoutSession.' + app ? cookie : undefined) };
 	const ErrorSvc = { format: (ex) => ({ Message: 'formatted: ' + ex.status }) };
 	const result = (url, method) => ({ $promise: { then: (ok, fail) => {
 		calls.push(method + ' ' + url);
-		const r = respond ? respond(url, method) : { ok: {} };
+		const r = respond ? respond(url, method) : { ok: { $promise: {}, $resolved: true } };
 		if (r.ok) ok(r.ok); else fail(r.fail);
 	} } });
 	const $resource = (url, params, actions) => ({
 		get: () => result(url, 'GET'),
 		submitpunchout: () => result(url.replace(':id', params.id), actions.submitpunchout.method)
 	});
-	return { service: factory($resource, $451, $cookieStore, ErrorSvc), calls };
+	const $window = fakeWindow();
+	return { service: factory($resource, $451, $cookieStore, $window, ErrorSvc), calls, store, $window };
 }
 
 const SESSION = {
@@ -90,6 +110,7 @@ test('the landing key is the session buyer cookie, so each new session lands', (
 test('landing: edit goes to the cart, else the landing category, else the product, else nowhere', () => {
 	const { service } = loadPunchout(undefined);
 	assert.equal(service.landingPath({ PunchOutOperation: 'Edit', PunchoutLandingCategory: 'cat' }), 'cart');
+	assert.equal(service.landingPath({ PunchOutOperation: 'edit' }), 'cart', 'cXML sends lower-case edit');
 	assert.equal(service.landingPath({ PunchOutOperation: 'Create', PunchoutLandingCategory: 'cat', PunchoutLandingProduct: 'p' }), 'catalog/cat');
 	assert.equal(service.landingPath({ PunchOutOperation: 'Create', PunchoutLandingProduct: 'SKU-1' }), 'product/SKU-1');
 	assert.equal(service.landingPath({ PunchOutOperation: 'Create' }), null);
@@ -116,7 +137,7 @@ test('save marks the order, getForm asks for the template return form with the b
 	service.save('ORDER1', () => { saved = true; }, () => assert.fail('save failed'));
 	service.getForm((f) => { form = f; }, () => assert.fail('getForm failed'));
 	assert.equal(saved, true);
-	assert.deepEqual(form, {});
+	assert.deepEqual(form, {}, '$resource\'s $promise/$resolved are stripped');
 	assert.deepEqual(calls, [
 		'PUT /api/Site/order/punchout/ORDER1',
 		'GET /api/Site/punchoutin/returnform/cxml-template?PunchoutBuyerCookie=abc123'
@@ -274,4 +295,38 @@ test('no "[... photo]" placeholder text is left in the templates', () => {
 		'partials/controls/mtProductCard.html', 'partials/kitView.html', 'partials/kitVariantView.html',
 		'partials/reporting/lineItemHistoryGridView.html'];
 	files.forEach((f) => assert.doesNotMatch(read(f), /\[(product|category|lifestyle) photo\]/, f));
+});
+
+test('the return form URL encodes the template name and buyer cookie', () => {
+	const { service, calls } = loadPunchout({ PunchOutPostURL: 'https://x', PunchoutTemplateName: 'Basware cXML', PunchoutBuyerCookie: 'a+b/c=' });
+	service.getForm(() => {}, () => assert.fail('getForm failed'));
+	assert.deepEqual(calls, ['GET /api/Site/punchoutin/returnform/Basware%20cXML?PunchoutBuyerCookie=a%2Bb%2Fc%3D']);
+});
+
+test('landing is recorded per app and per session, and finish clears it', () => {
+	const { service, store } = loadPunchout(SESSION, null, 'fairwinds');
+	assert.equal(service.hasLanded(SESSION), false);
+	service.markLanded(SESSION);
+	assert.equal(service.hasLanded(SESSION), true);
+	assert.deepEqual(Object.keys(store.data), ['punchoutLanded.fairwinds'], 'not the old global punchoutconfig key');
+	assert.equal(service.hasLanded({ PunchoutBuyerCookie: 'next-session' }), false, 'a new session lands again');
+	service.finish();
+	assert.equal(service.hasLanded(SESSION), false);
+});
+
+test('a punchout start is announced to site scripts as an event and on window', () => {
+	const { service, $window } = loadPunchout(SESSION);
+	const user = { Username: 'buyer1', Email: 'b@example.com', FirstName: 'Pat', LastName: 'Lee', Permissions: ['PunchoutUser'] };
+	service.announceStart(user, { PunchOutOperation: 'Create' });
+	assert.equal($window.events.length, 1);
+	assert.equal($window.events[0].type, 'punchout:start');
+	const d = $window.events[0].detail;
+	assert.deepEqual([d.username, d.email, d.firstName, d.lastName, d.operation], ['buyer1', 'b@example.com', 'Pat', 'Lee', 'Create']);
+	assert.equal($window.mtPunchoutStart, d);
+	assert.match(d.startedAt, /^\d{4}-\d\d-\d\dT/);
+});
+
+test('Start New Order is hidden for punchout users, in the cart and the account menu', () => {
+	assert.match(read('partials/cartView.html'), /MultipleShoppingCart'\) && currentOrder && !PunchoutUser" class="mt-header-btn mt-cart-neworder-btn"/);
+	assert.match(read('partials/controls/nav.html'), /MultipleShoppingCart'\) && currentOrder && !PunchoutUser" class="neworder"/);
 });
