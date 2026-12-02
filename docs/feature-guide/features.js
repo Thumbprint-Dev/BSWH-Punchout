@@ -745,9 +745,9 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
-		{ date: '2026-12-02', feature: 'home-sections', commit: '', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
-		{ date: '2026-12-02', feature: 'nav-links', commit: '', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
-		{ date: '2026-12-02', feature: 'site-footer', commit: '', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
+		{ date: '2026-12-02', feature: 'home-sections', commit: 'bb086968', text: '`home.sections`: a site\'s own home page from six section types (hero, featured carousel, promo banner, category mosaic, sign-up, category row). First used by BSWH.' },
+		{ date: '2026-12-02', feature: 'nav-links', commit: 'bb086968', text: '`nav`: a Home link, one products menu and extra links in the category bar.' },
+		{ date: '2026-12-02', feature: 'site-footer', commit: 'bb086968', text: '`footer`: a site footer with a logo, columns of links and a bottom row.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '0d0d75ce', text: 'Punchout: a `punchout:start` event for site scripts (e.g. a punch-in log), landing remembered per site, lower-case `edit` opens the cart, the return form handles unusual buyer cookies, and Start New Order is hidden for punchout users.' },
 		{ date: '2026-12-02', feature: 'punchout', commit: '51da1d25', text: 'Punchout built into the theme for every site: users with the `PunchoutUser` permission get Submit cart instead of checkout. Optional `punchout` wording in site.json.' },
 		{ date: '2026-12-02', feature: 'colour-font', commit: '51da1d25', text: '`theme.stylesheet`: a site\'s own brand stylesheet, loaded after the theme\'s, so a heavily branded client doesn\'t need its own copy of the theme.' },
