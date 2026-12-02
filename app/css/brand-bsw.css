@@ -1136,6 +1136,18 @@ textarea {
     background: rgba(255, 255, 255, 0.15);
     color: var(--bsw-white);
 }
+/* The mini-cart's View Cart sits on the white panel, not the purple bar, so it keeps a Dark
+   Purple outline and text instead of the bar's white (white on white hid it). */
+.mt-header .mt-minicart-panel .mt-header-btn,
+.mt-header .mt-minicart-panel .mt-header-btn:focus {
+    border-color: var(--bsw-dark-purple);
+    background: var(--bsw-white);
+    color: var(--bsw-dark-purple);
+}
+.mt-header .mt-minicart-panel .mt-header-btn:hover {
+    background: rgba(95, 39, 126, 0.08);
+    color: var(--bsw-dark-purple);
+}
 .mt-header .mt-header-btn:focus-visible,
 .mt-header .mt-search-toggle:focus-visible {
     outline: 3px solid var(--bsw-yellow);
