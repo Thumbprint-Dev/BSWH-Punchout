@@ -1,11 +1,24 @@
 <section ng-if="isHome" class="mt-home">
 
-    <div class="mt-hero" ng-class="{'mt-hero-image': site.hero.image}" ng-style="site.heroStyle">
+    <!-- `hero` is site.json hero, or the user's groupHomes hero over it (CategoryCtrl
+         refreshForUser). It's unset until that's decided, so the corporate banner never
+         flashes before a brand user's own. bannerImage() swaps in mobileImage on phones. -->
+    <!-- hero.showText false: a finished banner (its own logo and wording) shown as
+         designed - no theme text or shade over it. The heading stays for screen readers. -->
+    <div class="mt-hero mt-hero-artwork" ng-if="hero && isArtwork(hero)">
+        <a ng-if="hero.showButton && hero.buttonHref" ng-href="{{hero.buttonHref}}" class="mt-hero-artwork-link">
+            <img ng-src="{{bannerImage(hero)}}" class="mt-hero-artwork-img" alt="{{(hero.buttonText || hero.heading) | r | xlat}}" />
+        </a>
+        <img ng-if="!(hero.showButton && hero.buttonHref)" ng-src="{{bannerImage(hero)}}" class="mt-hero-artwork-img" alt="" />
+        <h1 class="mt-hero-artwork-heading" ng-if="hero.heading">{{hero.heading | r | xlat}}</h1>
+    </div>
+
+    <div class="mt-hero" ng-if="hero && !isArtwork(hero)" ng-class="{'mt-hero-image': hero.image}" ng-style="bannerStyle(hero)">
         <div class="mt-container">
-            <p class="mt-eyebrow" ng-if="site.hero.eyebrow">{{site.hero.eyebrow | r | xlat}}</p>
-            <h1 ng-if="site.hero.heading">{{site.hero.heading | r | xlat}}</h1>
-            <p class="mt-hero-sub" ng-if="site.hero.subheading">{{site.hero.subheading | r | xlat}}</p>
-            <a ng-if="site.hero.showButton && site.hero.buttonText" ng-href="{{site.hero.buttonHref}}" class="mt-btn-accent">{{site.hero.buttonText | r | xlat}}</a>
+            <p class="mt-eyebrow" ng-if="hero.eyebrow">{{hero.eyebrow | r | xlat}}</p>
+            <h1 ng-if="hero.heading">{{hero.heading | r | xlat}}</h1>
+            <p class="mt-hero-sub" ng-if="hero.subheading">{{hero.subheading | r | xlat}}</p>
+            <a ng-if="hero.showButton && hero.buttonText" ng-href="{{hero.buttonHref}}" class="mt-btn-accent">{{hero.buttonText | r | xlat}}</a>
             <!-- Dummy feature flag `test` (see "Feature flags" in THEME-DEVELOPMENT-NOTES.md):
                  the first line is the template-side check, the second shows CategoryCtrl's. -->
             <p class="mt-hero-sub" ng-if="feature_flag('test')">{{'Feature flag "test" is on (checked in the template).' | r | xlat}}</p>
@@ -13,15 +26,86 @@
         </div>
     </div>
 
-    <div class="mt-container mt-section" ng-if="shopByCategories.length">
-        <h2 class="mt-eyebrow">{{'Shop by category' | r | xlat}}</h2>
+    <!-- site.json home.subcategoryTiles: a one-category user whose category has subcategories
+         gets a tile per subcategory (images from the Four51 admin), one swipeable line on
+         phones. Without subcategories the products section below shows instead. -->
+    <div class="mt-container mt-section mt-subcat-tiles" ng-if="showSubcategoryTiles()">
+        <h2 class="mt-eyebrow">{{'Shop' | r | xlat}} <span ng-bind-html="subcategoryBrand.Name"></span></h2>
+        <p class="mt-swipe-hint" ng-if="subcategoryTiles.length > 1" aria-hidden="true">{{'Swipe for more' | r | xlat}} &rarr;</p>
+        <div class="mt-swipe-wrap">
+            <div class="row mt-swipe-row">
+                <div class="{{subcategoryTileClass}}" ng-repeat="sub in subcategoryTiles">
+                    <a ng-href="catalog/{{sub.InteropID}}" class="mt-dept-tile">
+                        <img ng-if="sub.Image.URL" ng-src="{{sub.Image.URL}}" class="mt-placeholder-photo mt-real-photo" alt="" />
+                        <div ng-if="!sub.Image.URL" class="mt-placeholder-photo" aria-hidden="true"></div>
+                        <p class="mt-dept-name" ng-class="{'mt-dept-name--hidden': site.home.showSubcategoryNames === false && sub.Image.URL}" ng-bind-html="sub.Name"></p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Only one top-level category for this user (e.g. a franchise user with just their brand):
+         its products, up to site.json home.singleBrandProducts, instead of a lone oversized tile. -->
+    <div class="mt-container mt-section mt-single-brand" ng-if="showSingleBrand()">
+        <div class="mt-single-brand-head">
+            <div class="mt-single-brand-title">
+                <img ng-if="singleBrand.Image.URL" ng-src="{{singleBrand.Image.URL}}" alt="" />
+                <div>
+                    <p class="mt-eyebrow">{{(site.home.singleBrandLabel || 'Your brand') | r | xlat}}</p>
+                    <h2 ng-bind-html="singleBrand.Name"></h2>
+                </div>
+            </div>
+            <a class="mt-single-brand-all" ng-href="catalog/{{singleBrand.InteropID}}">
+                <span ng-if="singleBrandCount > 1">{{('Shop all' | r | xlat) + ' ' + singleBrandCount + ' ' + ('products' | r | xlat)}}</span>
+                <span ng-if="singleBrandCount <= 1">{{'Shop the collection' | r | xlat}}</span>
+                <span aria-hidden="true">&rsaquo;</span>
+            </a>
+        </div>
+        <div class="mt-product-grid-wrap">
+            <div class="row">
+                <div class="col-sm-3 col-xs-6" ng-repeat="product in singleBrandProducts | limitTo:singleBrandLimit()" ng-include="'partials/controls/mtProductCard.html'"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-container mt-section" ng-if="showCategoryTiles()">
+        <h2 class="mt-eyebrow">{{(site.home.categoriesHeading || 'Shop by category') | r | xlat}}</h2>
         <div class="row">
             <div class="{{deptTileClass}}" ng-repeat="dept in shopByCategories">
                 <a ng-href="catalog/{{dept.InteropID}}" class="mt-dept-tile">
                     <img ng-if="dept.Image.URL" ng-src="{{dept.Image.URL}}" class="mt-placeholder-photo mt-real-photo" alt="" />
                     <div ng-if="!dept.Image.URL" class="mt-placeholder-photo" aria-hidden="true"></div>
-                    <p class="mt-dept-name" ng-bind-html="dept.Name"></p>
+                    <p class="mt-dept-name" ng-class="{'mt-dept-name--hidden': site.home.showCategoryNames === false && dept.Image.URL}" ng-bind-html="dept.Name"></p>
                 </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- site.json home.autoRows: a user who sees two or more top-level categories gets a row of
+         products per category (one swipeable line on phones). A category with none gets no row. -->
+    <div class="mt-container mt-section mt-single-brand mt-home-row" ng-repeat="row in homeRows" ng-if="row.loading || row.products.length">
+        <div class="mt-single-brand-head">
+            <div class="mt-single-brand-title">
+                <img ng-if="row.category.Image.URL" ng-src="{{row.category.Image.URL}}" alt="" />
+                <div>
+                    <p class="mt-eyebrow">{{(site.home.singleBrandLabel || 'Your brand') | r | xlat}}</p>
+                    <h2 ng-bind-html="row.category.Name"></h2>
+                </div>
+            </div>
+            <a class="mt-single-brand-all" ng-href="catalog/{{row.category.InteropID}}" ng-if="!row.loading">
+                <span ng-if="row.count > 1">{{('Shop all' | r | xlat) + ' ' + row.count + ' ' + ('products' | r | xlat)}}</span>
+                <span ng-if="row.count <= 1">{{'Shop the collection' | r | xlat}}</span>
+                <span aria-hidden="true">&rsaquo;</span>
+            </a>
+        </div>
+        <p class="mt-swipe-hint" ng-if="!row.loading && row.products.length > 1" aria-hidden="true">{{'Swipe for more' | r | xlat}} &rarr;</p>
+        <div class="mt-product-grid-wrap mt-swipe-wrap">
+            <div class="row mt-swipe-row" ng-if="row.loading">
+                <div class="col-sm-3 col-xs-6" ng-repeat="n in rowSkeletonCards | limitTo:rowProductLimit()"><div class="mt-row-skeleton"></div></div>
+            </div>
+            <div class="row mt-swipe-row" ng-if="!row.loading">
+                <div class="col-sm-3 col-xs-6" ng-repeat="product in row.products | limitTo:rowProductLimit()" ng-include="'partials/controls/mtProductCard.html'"></div>
             </div>
         </div>
     </div>
@@ -29,7 +113,7 @@
     <div class="mt-container mt-section">
         <h2 class="mt-eyebrow">{{'Quick actions' | r | xlat}}</h2>
         <div class="row mt-quick-actions">
-            <div ng-class="allProductsCategory ? 'col-sm-4' : 'col-sm-6'">
+            <div ng-class="'col-sm-' + (12 / (1 + (allProductsCategory ? 1 : 0) + ($root.favoritesAvailable !== false ? 1 : 0)))">
                 <a href="order" class="mt-tile">
                     <div class="mt-tile-icon"><i class="fa fa-clock-o"></i></div>
                     <div class="mt-tile-body">
@@ -38,7 +122,7 @@
                     </div>
                 </a>
             </div>
-            <div ng-class="allProductsCategory ? 'col-sm-4' : 'col-sm-6'">
+            <div ng-if="$root.favoritesAvailable !== false" ng-class="'col-sm-' + (12 / (1 + (allProductsCategory ? 1 : 0) + ($root.favoritesAvailable !== false ? 1 : 0)))">
                 <a href="favoriteproducts" class="mt-tile">
                     <div class="mt-tile-icon"><i class="fa fa-heart-o"></i></div>
                     <div class="mt-tile-body">
@@ -51,7 +135,7 @@
                  AppConst.allProductsCategoryInteropID exists (e.g. named "All Products" in the
                  admin) - links straight to it as a real full-catalog browse. Otherwise there is
                  nothing to link to, since Four51 has no unscoped whole-catalog view. -->
-            <div class="col-sm-4" ng-if="allProductsCategory">
+            <div ng-if="allProductsCategory" ng-class="'col-sm-' + (12 / (1 + (allProductsCategory ? 1 : 0) + ($root.favoritesAvailable !== false ? 1 : 0)))">
                 <a ng-href="catalog/{{allProductsCategory.InteropID}}" class="mt-tile">
                     <div class="mt-tile-icon"><i class="fa fa-book"></i></div>
                     <div class="mt-tile-body">
@@ -90,6 +174,20 @@
             <span ng-if="!categoryPath().length && currentCategory.Name"> / <span aria-current="page" ng-bind-html="currentCategory.Name"></span></span>
         </nav>
         <h1 id="451_lbl_curcat" ng-bind-html="currentCategory.Name || ('Categories' | r | xlat)"></h1>
+        <!-- site.json categoryBanners (or the user's groupHomes categoryBanners) for this exact
+             category: a finished-artwork image, or wording over a tint or a shaded photo. -->
+        <div class="mt-cat-banner" ng-if="categoryBanner" ng-class="{'mt-cat-banner--artwork': isArtwork(categoryBanner)}">
+            <a ng-if="isArtwork(categoryBanner) && categoryBanner.showButton !== false && categoryBanner.buttonHref" ng-href="{{categoryBanner.buttonHref}}" class="mt-cat-banner-link">
+                <img ng-src="{{bannerImage(categoryBanner)}}" class="mt-cat-banner-img" alt="{{(categoryBanner.buttonText || categoryBanner.heading) | r | xlat}}" />
+            </a>
+            <img ng-if="isArtwork(categoryBanner) && !(categoryBanner.showButton !== false && categoryBanner.buttonHref)" ng-src="{{bannerImage(categoryBanner)}}" class="mt-cat-banner-img" alt="{{categoryBanner.heading | r | xlat}}" />
+            <div class="mt-cat-banner-text" ng-if="!isArtwork(categoryBanner)" ng-class="{'mt-cat-banner-text--image': categoryBanner.image}" ng-style="bannerStyle(categoryBanner)">
+                <p class="mt-eyebrow" ng-if="categoryBanner.eyebrow">{{categoryBanner.eyebrow | r | xlat}}</p>
+                <p class="mt-cat-banner-heading" ng-if="categoryBanner.heading">{{categoryBanner.heading | r | xlat}}</p>
+                <p class="mt-cat-banner-sub" ng-if="categoryBanner.subheading">{{categoryBanner.subheading | r | xlat}}</p>
+                <a ng-if="categoryBanner.showButton !== false && categoryBanner.buttonText && categoryBanner.buttonHref" ng-href="{{categoryBanner.buttonHref}}" class="mt-btn-accent">{{categoryBanner.buttonText | r | xlat}}</a>
+            </div>
+        </div>
         <!-- site.json categoryMessages: zero or more bars for this category, plain text only. -->
         <div class="mt-category-message mt-category-message--{{msg.style}}" role="note" ng-repeat="msg in categoryMessages()">
             <i class="fa fa-info-circle mt-category-message-icon" aria-hidden="true"></i>

@@ -258,6 +258,49 @@ body {
     margin-bottom: 0;
 }
 
+/* site.json hero.showText: false - the image is a finished banner, shown as designed: always
+   the whole image, scaled to the full width at its own proportions, never cropped. No shade,
+   no theme text. (A 520px height cap used to trim wide screens, which cut into the artwork.) */
+.mt-hero.mt-hero-artwork {
+    position: relative;
+    padding: 0;
+    background: var(--mt-color-bg);
+}
+
+/* .mt-home pulls itself up 20px (margin-top: -20px), which tucks the top of the hero under the
+   header's category nav. A text hero only lost some padding; a finished banner lost the top
+   20px of its artwork - on a phone, where the banner is ~130px tall, that cut its logo. */
+.mt-home > .mt-hero-artwork {
+    margin-top: 20px;
+}
+
+.mt-hero-artwork-link {
+    display: block;
+}
+
+.mt-hero-artwork-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mt-hero-artwork-link:focus-visible {
+    outline: 2px solid var(--mt-color-accent);
+    outline-offset: -4px;
+}
+
+/* the page heading, kept for screen readers only */
+.mt-hero.mt-hero-artwork .mt-hero-artwork-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
 .mt-btn-accent {
     display: inline-block;
     background: var(--mt-color-accent);
@@ -369,7 +412,8 @@ body {
        correctly (verified with elementFromPoint at the literal corner pixel) but was too subtle
        to read as "rounded" rather than "square" at this tile's actual rendered size - confirmed
        live by testing 24px (still read as square) and 40px (clearly rounded) side by side. */
-    border-radius: 40px;
+    /* site.json home.tileRadius (siteConfigService.js sets --mt-tile-radius) */
+    border-radius: var(--mt-tile-radius, 40px);
     overflow: hidden;
     /* isolation:isolate is required, not decorative: without it, Chrome composites the large
        absolutely-positioned photo onto its own GPU layer and that layer ignores this element's
@@ -396,7 +440,8 @@ body {
        image to a compositing layer that clips inconsistently at the instant of the repaint,
        producing a "correct at rest, wrong mid-transition" flash. Rounding the image's own paint
        here means the corners are right regardless of whether the parent's clip layer is applied. */
-    border-radius: 40px;
+    /* site.json home.tileRadius (siteConfigService.js sets --mt-tile-radius) */
+    border-radius: var(--mt-tile-radius, 40px);
     aspect-ratio: auto;
     transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -433,6 +478,18 @@ body {
     text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
 }
 
+/* site.json home.showCategoryNames: false - the tile image carries the name itself. Hidden
+   from view only; screen readers still read it as the link's name. */
+.mt-dept-name.mt-dept-name--hidden {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
 .mt-product-card {
     position: relative;
     display: flex;
@@ -453,6 +510,12 @@ body {
    scaled to fit within the box rather than filling and cropping it. */
 .mt-product-card .mt-real-photo {
     object-fit: contain;
+}
+
+/* Four51Ctrl adds .mt-no-favorites to <body> when the user has no FavoriteSKUs custom field
+   (favoriteProductsService.js) - there's nowhere to save a favorite, so no hearts. */
+.mt-no-favorites .mt-fav-btn {
+    display: none !important;
 }
 
 .mt-fav-btn {
@@ -538,6 +601,66 @@ body {
 
 .mt-product-card-error {
     color: var(--mt-color-danger);
+}
+
+/* Home page, one top-level category for this user (categoryView.html .mt-single-brand): the
+   category's image as a small thumbnail beside its name, "Shop all" on the right, then the
+   product grid. */
+.mt-single-brand-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 18px;
+}
+
+.mt-single-brand-title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.mt-single-brand-title img {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--mt-color-border);
+}
+
+.mt-single-brand-title .mt-eyebrow {
+    margin: 0;
+}
+
+.mt-single-brand-title h2 {
+    margin: 2px 0 0;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    color: var(--mt-color-text-strong);
+}
+
+.mt-single-brand-all {
+    display: inline-flex;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--mt-color-accent);
+    white-space: nowrap;
+}
+
+.mt-single-brand-all:hover,
+.mt-single-brand-all:focus {
+    color: var(--mt-color-accent-dark);
+}
+
+@media (max-width: 767px) {
+    .mt-single-brand-title h2 {
+        font-size: 22px;
+    }
 }
 
 .mt-carousel-header {
@@ -663,8 +786,8 @@ body {
        and then renders as nothing. Pinning the height gives the aspect ratio
        something to resolve the width against. A raster logo is sized to match
        rather than left at its own smaller height. */
-    height: 70px;
-    max-height: 100px;
+    /* site.json logo.height (siteConfigService.js sets --mt-logo-height) */
+    height: var(--mt-logo-height, 70px);
     width: auto;
     flex: 0 0 auto;
     object-fit: contain;
@@ -675,8 +798,8 @@ body {
    at 40px, which the row absorbs without growing. */
 @media (max-width: 991px) {
     .mt-brand-logo {
-        height: 40px;
-        max-height: 40px;
+        /* site.json logo.mobileHeight */
+        height: var(--mt-logo-height-mobile, 40px);
     }
 }
 
@@ -920,6 +1043,34 @@ body {
     .mt-cat-nav-row {
         padding: 0 16px;
         overflow-x: auto;
+    }
+    /* At phone width the logo, search toggle, Cart and the account button didn't fit: the
+       account name wrapped onto two lines and the row ran ~2px past the screen, so the page
+       scrolled sideways. Tighter gaps, a logo that may give up a little width, and an account
+       name that stays on one line (ellipsis when long). */
+    .mt-header-row {
+        gap: 10px;
+    }
+    .mt-header-actions {
+        gap: 8px;
+        min-width: 0;
+    }
+    /* A long company name shown as text (no logo) wraps instead of running the header past the
+       screen edge and pushing the account menu off it (seen on BSWH). */
+    .mt-brand {
+        flex: 1 1 auto;
+        min-width: 0;
+        white-space: normal;
+    }
+    .mt-brand-logo {
+        max-width: 100%;
+    }
+    .mt-account .mt-header-btn {
+        display: inline-block;
+        max-width: 110px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
     .mt-search-toggle {
         display: inline-flex;
@@ -1838,6 +1989,15 @@ body {
     max-width: 120px;
 }
 
+/* A quantity dropdown (a price schedule with set amounts, e.g. "1000 (4x250)") fits its longest
+   option instead of being cut off at 120px; a typed quantity keeps the 120px box. */
+.mt-pdt .quantity select.form-control {
+    width: auto;
+    min-width: 120px;
+    max-width: 100%;
+    padding-right: 32px;
+}
+
 .mt-pdt .quantity .form-control:focus {
     border-color: var(--mt-color-accent);
     box-shadow: none;
@@ -1967,42 +2127,312 @@ body {
     font-size: 11px;
 }
 
-.mtv-toggle {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 22px;
-}
-
-.mtv-toggle button {
-    min-height: 40px;
-    padding: 6px 12px;
-    border: 1px solid var(--mt-color-border);
-    border-radius: 8px;
-    background: var(--mt-color-white);
-    color: var(--mt-color-accent);
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.mtv-toggle button.on {
-    background: var(--mt-color-accent);
-    border-color: var(--mt-color-accent);
-    color: var(--mt-color-white);
-}
-
 .mtv-count {
     display: inline-block;
+    white-space: nowrap;
     margin-left: 6px;
     padding: 0 7px;
     border-radius: 10px;
     background: var(--mt-color-divider);
+    color: var(--mt-color-accent);
     font-size: 12px;
+    font-weight: 700;
     line-height: 18px;
+    vertical-align: 1px;
 }
 
-.mtv-toggle button.on .mtv-count {
-    background: rgba(255, 255, 255, 0.22);
+/* Step 1: "Create new design" and "Previous designs", each opening the pop-up below. */
+.mtv-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.mtv-choices--one {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Side by side, each tile is ~200px wide on desktop, so the icon sits above the words; a tile on
+   its own row (one choice, or phones) puts the icon on the left. */
+.mtv-choice {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas: "ic go" "text text";
+    align-content: start;
+    align-items: center;
+    row-gap: 12px;
+    column-gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--mt-color-border);
+    border-radius: 10px;
+    background: var(--mt-color-white);
+    color: var(--mt-color-text-strong);
+    text-align: left;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.mtv-choice:hover,
+.mtv-choice:focus-visible {
+    border-color: var(--mt-color-accent);
+    background: color-mix(in srgb, var(--mt-color-accent) 5%, var(--mt-color-white));
+}
+
+.mtv-choice--primary,
+.mtv-choice--primary:hover,
+.mtv-choice--primary:focus-visible {
+    border-color: var(--mt-color-accent);
+    background: var(--mt-color-accent);
+    color: var(--mt-color-white);
+}
+
+.mtv-choice--primary:hover,
+.mtv-choice--primary:focus-visible {
+    background: var(--mt-color-accent-dark);
+}
+
+.mtv-choice-ic {
+    grid-area: ic;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--mt-color-accent) 9%, var(--mt-color-white));
+    color: var(--mt-color-accent);
+    font-size: 18px;
+}
+
+.mtv-choice--primary .mtv-choice-ic {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--mt-color-white);
+}
+
+.mtv-choice-text {
+    grid-area: text;
+    align-self: start;
+}
+
+.mtv-choice-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.mtv-choice-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--mt-color-muted);
+}
+
+.mtv-choice--primary .mtv-choice-sub {
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.mtv-choice-go {
+    grid-area: go;
+    justify-self: end;
+    font-size: 20px;
+    opacity: 0.7;
+}
+
+.mtv-choices--one .mtv-choice {
+    grid-template-columns: 40px minmax(0, 1fr) 12px;
+    grid-template-areas: "ic text go";
+    align-content: center;
+    min-height: 76px;
+}
+
+.mtv-choices--one .mtv-choice-text {
+    align-self: center;
+}
+
+/* The pop-up: the design fields or the saved designs. Above the sticky header (z-index 2000). */
+body.mtv-modal-open {
+    overflow: hidden;
+}
+
+.mtv-scrim {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(20, 18, 15, 0.5);
+}
+
+.mtv-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 760px;
+    max-height: calc(100vh - 48px);
+    border-radius: 14px;
+    background: var(--mt-color-white);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mtv-modal {
+        animation: mtv-rise 0.18s ease-out;
+    }
+
+    @keyframes mtv-rise {
+        from { transform: translateY(12px); opacity: 0; }
+        to { transform: none; opacity: 1; }
+    }
+}
+
+.mtv-modal-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--mt-color-border);
+}
+
+.mtv-modal-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--mt-color-text-strong);
+}
+
+.mtv-modal-sub {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--mt-color-muted);
+}
+
+.mtv-x {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    margin-left: auto;
+    border: 1px solid var(--mt-color-border);
+    border-radius: 8px;
+    background: var(--mt-color-white);
+    color: var(--mt-color-text);
+    font-size: 22px;
+    line-height: 1;
+}
+
+.mtv-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px 24px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.mtv-modal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 12px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--mt-color-border);
+    border-radius: 0 0 14px 14px;
+    background: color-mix(in srgb, var(--mt-color-bg) 50%, var(--mt-color-white));
+}
+
+.mtv-modal-hint {
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--mt-color-muted);
+}
+
+.mtv-modal-alt {
+    margin-right: 6px;
+}
+
+.mtv-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--mt-color-border);
+    border-radius: 8px;
+    background: var(--mt-color-white);
+    color: var(--mt-color-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.mtv-modal-foot .mtv-primary {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 15px;
+}
+
+/* Phones: a sheet from the bottom, its buttons sharing the full width. */
+@media (max-width: 767px) {
+    .mtv-choices {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mtv-choice {
+        grid-template-columns: 40px minmax(0, 1fr) 12px;
+        grid-template-areas: "ic text go";
+        align-content: center;
+        min-height: 76px;
+    }
+
+    .mtv-choice-text {
+        align-self: center;
+    }
+
+    .mtv-scrim {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .mtv-modal {
+        max-width: none;
+        max-height: 92vh;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .mtv-modal-head {
+        padding: 16px 16px 12px;
+    }
+
+    .mtv-modal-body {
+        padding: 16px;
+    }
+
+    .mtv-modal-foot {
+        padding: 12px 16px;
+        border-radius: 0;
+    }
+
+    .mtv-modal-hint {
+        display: none;
+    }
+
+    .mtv-modal-alt {
+        flex-basis: 100%;
+        margin: 0;
+        text-align: center;
+    }
+
+    /* Cancel fits its word; the save button takes the rest, so no label wraps. */
+    .mtv-modal-foot .mtv-btn {
+        flex: 0 0 auto;
+        padding: 0 20px;
+    }
+
+    .mtv-modal-foot .mtv-primary {
+        flex: 1 1 0;
+        padding: 0 12px;
+    }
 }
 
 /* Fields: one 12-column row per <div class="row"> in the product's spec form, each field as wide
@@ -2050,10 +2480,6 @@ body {
     .mtv-s-10 { grid-column: span 10; }
     .mtv-s-11 { grid-column: span 11; }
     .mtv-s-12 { grid-column: span 12; }
-}
-
-@media (max-width: 480px) {
-    .mtv-toggle { grid-template-columns: 1fr; }
 }
 
 .mtv-counter {
@@ -2105,8 +2531,28 @@ body {
 }
 
 /* Prefix/suffix boxes from the spec (e.g. an email field ending "@fairwinds.org"). */
+/* A flex row, so the stock "below 768px, stack the add-on under the box" rule
+   (.view-form-icon.view-form-icon-input-group .input-group-addon { display: block }) can't
+   drop "@fairwinds.org" under the Email box on phones. */
 .mt-pdt .mtv .input-group {
+    display: flex;
+    align-items: stretch;
     width: 100%;
+}
+
+.mt-pdt .mtv .input-group > .form-control {
+    flex: 1 1 auto;
+    float: none;
+    width: auto;
+    min-width: 0;
+}
+
+.mt-pdt .mtv .input-group > .input-group-addon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    width: auto;
+    white-space: nowrap;
 }
 
 .mt-pdt .mtv .input-group-addon {
@@ -2152,13 +2598,6 @@ body {
     border-color: var(--mt-color-danger);
 }
 
-.mtv-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 24px;
-}
-
 .mtv-primary {
     min-height: 50px;
     border: 0;
@@ -2177,12 +2616,6 @@ body {
 .mtv-primary[disabled] {
     opacity: 0.7;
     cursor: wait;
-}
-
-.mtv-secondary {
-    display: flex;
-    justify-content: center;
-    gap: 20px;
 }
 
 .mtv-link {
@@ -2205,6 +2638,10 @@ body {
 .mtv-note--left {
     margin-top: 14px;
     text-align: left;
+}
+
+.mtv-note--below {
+    margin-top: 14px;
 }
 
 .mtv-loading,
@@ -6777,4 +7214,247 @@ input[datepicker-popup] {
     flex: 1;
     justify-content: center;
     text-align: center;
+}
+
+/* Insights page (partials/insightsView.html, site.json "insights") */
+.mt-insights {
+    padding: 28px 0 48px;
+}
+
+/* The dashboard sits in a white card (rounded corners, light border, soft shadow, padding),
+   matching how Thumbprint's other store dashboards are presented. Only the frame can be
+   styled: what is inside it (title, tabs, charts) is the analytics tool's own page. */
+.mt-insights-card {
+    background: var(--mt-color-white);
+    border: 1px solid var(--mt-color-border);
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(33, 31, 25, 0.06);
+    padding: 16px;
+    overflow: hidden;
+}
+
+.mt-insights-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+}
+
+@media (max-width: 767px) {
+    .mt-insights {
+        padding: 16px 0 32px;
+    }
+
+    .mt-insights-card {
+        padding: 8px;
+        border-radius: 12px;
+    }
+}
+
+.mt-insights-empty {
+    padding: 40px 0;
+    color: var(--mt-color-text);
+}
+
+/* Home page category rows (site.json home.autoRows, categoryView.html .mt-home-row): the
+   one-category products layout, one row per category. Rows after the first sit a little closer. */
+.mt-home-row + .mt-home-row {
+    padding-top: 8px;
+}
+
+/* Shown while a row's products load: card-shaped blocks the size of a product card's photo. */
+.mt-row-skeleton {
+    aspect-ratio: 3 / 4;
+    margin-bottom: 20px;
+    border-radius: 14px;
+    background: var(--mt-color-border);
+    opacity: 0.55;
+}
+
+/* Swipeable lines on phones (.mt-swipe-wrap > .row.mt-swipe-row): the home page category rows and
+   subcategory tiles. Desktop keeps the normal grid; under 768px the columns become one
+   horizontal line that snaps a card at a time, with the next card peeking in from the right
+   edge so it reads as swipeable. The wrap runs out through .mt-container's right padding. */
+.mt-swipe-hint {
+    display: none;
+    margin: -8px 0 12px;
+    font-size: 13px;
+    color: var(--mt-color-text-soft);
+}
+
+@media (max-width: 767px) {
+    .mt-swipe-wrap {
+        margin-right: -24px;
+    }
+
+    .mt-swipe-wrap > .mt-swipe-row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 12px;
+        margin: 0;
+        padding: 0 24px 10px 0;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .mt-swipe-wrap > .mt-swipe-row::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* Bootstrap's clearfix pseudo-elements would otherwise be flex items (an empty gap). */
+    .mt-swipe-wrap > .mt-swipe-row:before,
+    .mt-swipe-wrap > .mt-swipe-row:after {
+        display: none;
+    }
+
+    .mt-swipe-wrap > .mt-swipe-row > [class*="col-"] {
+        flex: 0 0 68%;
+        width: auto;
+        max-width: 68%;
+        float: none;
+        padding: 0;
+        scroll-snap-align: start;
+    }
+
+    .mt-subcat-tiles .mt-swipe-wrap > .mt-swipe-row > [class*="col-"] {
+        flex-basis: 62%;
+        max-width: 62%;
+    }
+
+    .mt-subcat-tiles .mt-dept-tile {
+        margin: 0;
+    }
+
+    .mt-swipe-hint {
+        display: block;
+    }
+}
+
+/* site.json categoryBanners: under a category page's title, above its message bars. Wording sits
+   on an accent tint (the categoryMessages tint, one step stronger), or white over a shaded photo
+   when the banner has an image; a finished-artwork banner is just the image, rounded. */
+.mt-cat-banner {
+    margin: 18px 0 4px;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.mt-cat-banner-link {
+    display: block;
+}
+
+.mt-cat-banner-link:focus-visible {
+    outline: 2px solid var(--mt-color-accent);
+    outline-offset: -4px;
+}
+
+.mt-cat-banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.mt-cat-banner-text {
+    position: relative;
+    padding: 28px 32px;
+    border-radius: 16px;
+    background: var(--mt-color-white);
+    background: color-mix(in srgb, var(--mt-color-accent) 9%, var(--mt-color-white));
+    border: 1px solid var(--mt-color-border);
+    border: 1px solid color-mix(in srgb, var(--mt-color-accent) 22%, var(--mt-color-white));
+}
+
+.mt-cat-banner-text--image {
+    border: 0;
+    background-size: cover;
+    background-position: center;
+}
+
+.mt-cat-banner-text--image:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(20, 18, 15, 0.72), rgba(20, 18, 15, 0.25));
+}
+
+.mt-cat-banner-text > * {
+    position: relative;
+}
+
+.mt-cat-banner-text .mt-eyebrow {
+    margin: 0 0 6px;
+}
+
+.mt-cat-banner-heading {
+    margin: 0 0 6px;
+    max-width: 640px;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: var(--mt-color-text-strong);
+}
+
+.mt-cat-banner-sub {
+    margin: 0;
+    max-width: 560px;
+    color: var(--mt-color-text-soft);
+}
+
+.mt-cat-banner-text--image .mt-eyebrow,
+.mt-cat-banner-text--image .mt-cat-banner-heading,
+.mt-cat-banner-text--image .mt-cat-banner-sub {
+    color: #fff;
+}
+
+.mt-cat-banner-text .mt-btn-accent {
+    display: inline-block;
+    margin-top: 14px;
+}
+
+/* Whichever line is last drops its bottom margin, so the padding alone sets the spacing. */
+.mt-cat-banner-text > :last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+    .mt-cat-banner,
+    .mt-cat-banner-text {
+        border-radius: 12px;
+    }
+
+    .mt-cat-banner-text {
+        padding: 20px;
+    }
+
+    .mt-cat-banner-heading {
+        font-size: 20px;
+    }
+}
+
+/* Phones: iOS Safari zooms the page in when a field under 16px gets focus, and since the
+   viewport no longer blocks zooming (WCAG 1.4.4, index.html), that zoom would stick. 16px on
+   every text field keeps it from happening. !important because several fields here set 14px at
+   higher specificity (the quantity box, the design panel, checkout). */
+@media (max-width: 767px) {
+    .form-control,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Punchout (punchoutService.js): the line under the cart's Submit cart button. */
+.mt-punchout-help {
+    margin-top: 10px;
+    color: var(--mt-color-muted);
+}
+
+/* site.json theme.stylesheet: hidden until the site's brand stylesheet loads (at most 3s,
+   siteConfigService.js), so the unbranded theme doesn't flash first. */
+html.mt-site-css-pending body {
+    visibility: hidden;
 }

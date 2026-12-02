@@ -11,17 +11,23 @@ punchout from BSWH's procurement system.
     matching sub folder setting doesn't deploy; Four51 serves the repo root instead.
   - Remove the site's old Code Editor file overrides; they take precedence over this repo's
     files.
-- **Brand:** `app/css/brand-bsw.css`, loaded after `custom.css`. Leave `custom.css`
-  as ModernTheme ships it. After merging ModernTheme updates, run
-  `python3 tools/brand_overrides.py` to refresh the generated block in the brand file.
-- **Site settings:** `app/site.json` holds the name and home banner copy. The logo
-  comes from the BSWH company in Four51.
-- **Punchout:** see "Punchout (BSWH)" in `THEME-DEVELOPMENT-NOTES.md`.
+- **Brand:** everything Baylor-specific is data, not theme code. Every other file is
+  ModernTheme's, unchanged.
+  - `app/site.json`: name, logo, favicon, colours (`theme.accent`), hero, square tiles
+    (`home.tileRadius: 0`), and `theme.stylesheet` pointing at the brand file.
+  - `app/css/brand-bsw.css`: the full brand layer, loaded after `custom.css` through
+    `theme.stylesheet`. After merging ModernTheme updates, run
+    `python3 tools/brand_overrides.py` to refresh its generated block.
+  - `app/css/images/`: the logo, favicon and hero photo.
+- **Punchout:** built into ModernTheme (see "Punchout: any site, no fork" in
+  `THEME-DEVELOPMENT-NOTES.md`); this repo has no punchout code of its own.
   - Four51 needs a punchout template on the buyer company, and the `PunchoutUser` permission
     on the punchout users' group.
   - The procurement system must open the store in its own window or tab, not inside a frame.
 - **Upstream:** ModernTheme is the `upstream` remote. Merge `upstream/master` to pick up theme
-  fixes; both repos use `app/`.
+  fixes; both repos use `app/`. Since the theme files here are identical to ModernTheme's,
+  the site could also run straight from ModernTheme with `site.json`, `brand-bsw.css` and the
+  images as Four51 overrides. That move waits until the punchout checks on the live site pass.
 
 ---
 

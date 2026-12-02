@@ -56,31 +56,37 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 				$scope.user.Culture.CurrencyPrefix = XLATService.getCurrentLanguage(user.CultureUI, user.Culture.Name)[1];
 				$scope.user.Culture.DateFormat = XLATService.getCurrentLanguage(user.CultureUI, user.Culture.Name)[2];
 
-				if (user.Company && user.Company.Name) {
+				// site.json name wins when set, so a site can show a clean tab title while the
+				// Four51 company name carries something it needs (e.g. Neighborly+, whose "+" drives
+				// one-to-many customer logic). SiteConfig applies the same title when the file lands.
+				if (SiteConfig.settings.name) {
+					$document[0].title = SiteConfig.settings.name;
+				}
+				else if (user.Company && user.Company.Name) {
 					$document[0].title = user.Company.Name + ' - ' + $window.location.hostname;
 				}
 
 				if (!$scope.user.TermsAccepted)
 					$location.path('conditions');
 
-				// Punchout. PunchoutUser is resolved on every load: it drives the cart's Submit cart
-				// button and hides checkout and Log Out. The landing redirect runs once per punchout
-				// session. The live BSWH copy stored a plain 'true', so a session closed without
-				// submitting skipped the landing on every later punch-in; keying on the session's
-				// PunchoutBuyerCookie lets each new session land. It waits for terms to be accepted.
-				$scope.PunchoutUser = user.Permissions.contains('PunchoutUser');
-				var session = $scope.PunchoutSession;
-				var landingKey = (session && session.PunchoutBuyerCookie) || 'landed';
-				if ($scope.PunchoutUser && $scope.user.TermsAccepted && store.get('punchoutconfig') !== landingKey) {
-					if (session && session.PunchOutOperation == 'Edit') $location.path('cart');
-					else if (session && session.PunchoutLandingCategory) $location.path('catalog/' + session.PunchoutLandingCategory);
-					else if (session && session.PunchoutLandingProduct) $location.path('product/' + session.PunchoutLandingProduct);
-					store.set('punchoutconfig', landingKey);
+				// Punchout (punchoutService.js). PunchoutUser is resolved on every load from the
+				// PunchoutUser permission: it drives the cart's Submit cart button and hides checkout
+				// and Log Out. Without the permission nothing below runs, so a site without punchout,
+				// and a user without the permission on a mixed site, keep normal checkout.
+				$scope.PunchoutUser = Punchout.isUser(user);
+				if ($scope.PunchoutUser) {
+					// The landing redirect runs once per punchout session (keyed on the session's
+					// PunchoutBuyerCookie), after terms are accepted.
+					var session = $scope.PunchoutSession;
+					var landingKey = Punchout.landingKey(session);
+					if ($scope.user.TermsAccepted && store.get('punchoutconfig') !== landingKey) {
+						var landing = Punchout.landingPath(session);
+						if (landing) $location.path(landing);
+						store.set('punchoutconfig', landingKey);
+					}
+					if (Punchout.isCheckoutPath($location.path()))
+						$location.path('cart');
 				}
-				// Punchout orders are finished in the procurement system, so checkout is off limits
-				// even by typed URL or a bookmark; the cart's Submit cart is the way out.
-				if ($scope.PunchoutUser && /^\/checkout(\/|$)/.test($location.path()))
-					$location.path('cart');
 
 				if (user.CurrentOrderID) {
 					Order.get(user.CurrentOrderID, function (ordr) {
@@ -107,8 +113,14 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 			// plain $scope property, so every template that renders a heart button reads
 			// through $root instead.
 			$scope.$root.favoriteProducts = $scope.$root.favoriteProducts || [];
-			FavoriteProducts.getAll(function (skus) {
+			FavoriteProducts.getAll(function (skus, available) {
 				$scope.$root.favoriteProducts = skus;
+				// No FavoriteSKUs user field on this site: hide the hearts (custom.css,
+				// .mt-no-favorites - a class rather than template conditions, so the
+				// admin-managed PDT's heart is covered too) and the Favorite Products links,
+				// rather than show buttons that can't save anything.
+				$scope.$root.favoritesAvailable = available;
+				$document.find('body').toggleClass('mt-no-favorites', !available);
 			});
 			$scope.$root.addFavorite = function (sku) {
 				FavoriteProducts.add(sku, function (skus) {
@@ -167,6 +179,13 @@ function ($scope, $route, $rootScope, $timeout, $document, $window, $location, $
 		if ($scope.user && order.ID === $scope.user.CurrentOrderID) {
 			$scope.currentOrder = order;
 		}
+	});
+
+	// Punchout: in-app navigation to checkout goes to the cart too (init() covers a typed URL or
+	// bookmark on page load). replace() so Back doesn't bounce into checkout again.
+	$scope.$on('$routeChangeStart', function() {
+		if ($scope.PunchoutUser && Punchout.isCheckoutPath($location.path()))
+			$location.path('cart').replace();
 	});
 
 	// Timeout timer value

@@ -39,15 +39,17 @@
 
             <div class="mt-faq-group">
                 <h2 class="mt-faq-group-title">After the order</h2>
-                <!-- Punchout users (BSWH) finish orders in their purchasing system, so they get these
-                     instead of the checkout answers below, which are hidden for them. -->
-                <details class="mt-faq-item" ng-if="PunchoutUser">
+                <!-- Punchout users finish orders in their purchasing system, so they get these instead
+                     of the checkout answers below, which are hidden for them. site.json
+                     punchout.faq: false hides these two as well. The Submit cart wording follows
+                     punchout.submitLabel. -->
+                <details class="mt-faq-item" ng-if="PunchoutUser && site.punchout.faq !== false">
                     <summary>How do I place my order?</summary>
                     <div class="mt-faq-answer">
-                        <p>Add what you need to your cart, then select Submit cart. Your cart goes back to your purchasing system, where you finish and submit the order.</p>
+                        <p>Add what you need to your cart, then select {{site.punchout.submitLabel || 'Submit cart'}}. Your cart goes back to your purchasing system, where you finish and submit the order.</p>
                     </div>
                 </details>
-                <details class="mt-faq-item" ng-if="PunchoutUser">
+                <details class="mt-faq-item" ng-if="PunchoutUser && site.punchout.faq !== false">
                     <summary>How do I pay for my order?</summary>
                     <div class="mt-faq-answer">
                         <p>Payment and approval happen in your purchasing system after you submit your cart. You won't enter payment details on this site.</p>

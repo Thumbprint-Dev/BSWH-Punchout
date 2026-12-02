@@ -1,0 +1,277 @@
+// Tests for punchout (app/js/services/punchoutService.js), its site.json wording
+// (app/js/services/siteConfigService.js, "punchout") and theme.stylesheet, and the template
+// gating that keeps a site without punchout exactly as it was.
+// Run with `make test` (or `node --test test/node/`) -- Node's built-in runner, no install.
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const APP = path.join(__dirname, '../../app');
+const read = (file) => fs.readFileSync(path.join(APP, file), 'utf8');
+
+const angular = {
+	isObject: (v) => v !== null && typeof v === 'object',
+	isArray: Array.isArray,
+	isString: (v) => typeof v === 'string',
+	isFunction: (v) => typeof v === 'function',
+	toJson: (v) => JSON.stringify(v),
+	copy: (v) => JSON.parse(JSON.stringify(v)),
+	extend: Object.assign,
+	forEach: (obj, fn) => {
+		if (Array.isArray(obj)) obj.forEach((v, i) => fn(v, i));
+		else if (obj && typeof obj === 'object') Object.keys(obj).forEach((k) => fn(obj[k], k));
+	}
+};
+
+// --- Punchout service ------------------------------------------------------------------------
+
+// Returns the Punchout service as it would load with the given punchoutSession.<app> cookie
+// (undefined: no punchout session), plus a log of the API calls it makes.
+function loadPunchout(cookie, respond) {
+	let factory;
+	const four51 = { app: { factory: (name, deps) => { factory = deps[deps.length - 1]; } } };
+	new Function('four51', 'angular', read('js/services/punchoutService.js'))(four51, angular);
+	const calls = [];
+	const $451 = { apiName: 'Site', api: (p) => '/api/Site/' + p };
+	const $cookieStore = { get: (name) => (name === 'punchoutSession.Site' ? cookie : undefined) };
+	const ErrorSvc = { format: (ex) => ({ Message: 'formatted: ' + ex.status }) };
+	const result = (url, method) => ({ $promise: { then: (ok, fail) => {
+		calls.push(method + ' ' + url);
+		const r = respond ? respond(url, method) : { ok: {} };
+		if (r.ok) ok(r.ok); else fail(r.fail);
+	} } });
+	const $resource = (url, params, actions) => ({
+		get: () => result(url, 'GET'),
+		submitpunchout: () => result(url.replace(':id', params.id), actions.submitpunchout.method)
+	});
+	return { service: factory($resource, $451, $cookieStore, ErrorSvc), calls };
+}
+
+const SESSION = {
+	PunchOutPostURL: 'https://buyer.example.com/punchout/return',
+	PunchoutTemplateName: 'cxml-template',
+	PunchoutBuyerCookie: 'abc123',
+	PunchOutOperation: 'Create'
+};
+
+test('only the PunchoutUser permission makes a punchout user', () => {
+	const { service } = loadPunchout(undefined);
+	assert.equal(service.isUser({ Permissions: ['PunchoutUser', 'ViewContactUs'] }), true);
+	assert.equal(service.isUser({ Permissions: ['ViewContactUs'] }), false);
+	assert.equal(service.isUser({ Permissions: [] }), false);
+	assert.equal(service.isUser({}), false);
+	assert.equal(service.isUser(null), false);
+});
+
+test('without the permission or the session cookie, punchout is not in play', () => {
+	const { service } = loadPunchout(undefined);
+	assert.equal(service.punchoutSession, null);
+	assert.equal(service.isActive({ Permissions: ['ViewContactUs'] }), false);
+	assert.equal(service.isActive(null), false);
+});
+
+test('the session cookie alone puts punchout in play; the permission alone does too', () => {
+	assert.equal(loadPunchout(SESSION).service.isActive({ Permissions: [] }), true);
+	assert.equal(loadPunchout(undefined).service.isActive({ Permissions: ['PunchoutUser'] }), true);
+	assert.deepEqual(loadPunchout(SESSION).service.punchoutSession, SESSION);
+});
+
+test('the landing key is the session buyer cookie, so each new session lands', () => {
+	const { service } = loadPunchout(undefined);
+	assert.equal(service.landingKey({ PunchoutBuyerCookie: 'first' }), 'first');
+	assert.notEqual(service.landingKey({ PunchoutBuyerCookie: 'second' }), service.landingKey({ PunchoutBuyerCookie: 'first' }));
+	assert.equal(service.landingKey(null), 'landed');
+	assert.equal(service.landingKey({}), 'landed');
+});
+
+test('landing: edit goes to the cart, else the landing category, else the product, else nowhere', () => {
+	const { service } = loadPunchout(undefined);
+	assert.equal(service.landingPath({ PunchOutOperation: 'Edit', PunchoutLandingCategory: 'cat' }), 'cart');
+	assert.equal(service.landingPath({ PunchOutOperation: 'Create', PunchoutLandingCategory: 'cat', PunchoutLandingProduct: 'p' }), 'catalog/cat');
+	assert.equal(service.landingPath({ PunchOutOperation: 'Create', PunchoutLandingProduct: 'SKU-1' }), 'product/SKU-1');
+	assert.equal(service.landingPath({ PunchOutOperation: 'Create' }), null);
+	assert.equal(service.landingPath(null), null);
+});
+
+test('checkout paths are recognised, and nothing else is', () => {
+	const { service } = loadPunchout(undefined);
+	['/checkout', '/checkout/', '/checkout/12345', 'checkout'].forEach((p) => assert.equal(service.isCheckoutPath(p), true, p));
+	['/cart', '/checkoutx', '/catalog/checkout', '', null, undefined].forEach((p) => assert.equal(service.isCheckoutPath(p), false, String(p)));
+});
+
+test('with no session, the return form fails with the session-ended message and calls nothing', () => {
+	const { service, calls } = loadPunchout(undefined);
+	let error;
+	service.getForm(() => assert.fail('should not succeed'), (e) => { error = e; });
+	assert.equal(error.Message, service.sessionEndedMessage);
+	assert.deepEqual(calls, []);
+});
+
+test('save marks the order, getForm asks for the template return form with the buyer cookie', () => {
+	const { service, calls } = loadPunchout(SESSION);
+	let saved = false, form;
+	service.save('ORDER1', () => { saved = true; }, () => assert.fail('save failed'));
+	service.getForm((f) => { form = f; }, () => assert.fail('getForm failed'));
+	assert.equal(saved, true);
+	assert.deepEqual(form, {});
+	assert.deepEqual(calls, [
+		'PUT /api/Site/order/punchout/ORDER1',
+		'GET /api/Site/punchoutin/returnform/cxml-template?PunchoutBuyerCookie=abc123'
+	]);
+});
+
+test('a failed step reports the formatted error so the cart can re-enable Submit cart', () => {
+	const { service } = loadPunchout(SESSION, () => ({ fail: { status: 500 } }));
+	let saveError, formError;
+	service.save('ORDER1', () => assert.fail('should fail'), (e) => { saveError = e; });
+	service.getForm(() => assert.fail('should fail'), (e) => { formError = e; });
+	assert.equal(saveError.Message, 'formatted: 500');
+	assert.equal(formError.Message, 'formatted: 500');
+});
+
+// --- site.json: punchout wording and theme.stylesheet -----------------------------------------
+
+function fakeDocument() {
+	const appended = [];
+	const classes = new Set();
+	const el = (tag) => {
+		const attrs = {};
+		return {
+			tag, attrs, style: { setProperty() {} },
+			setAttribute(k, v) { attrs[k] = v; }, removeAttribute(k) { delete attrs[k]; },
+			appendChild(child) { appended.push(child); }
+		};
+	};
+	const root = el('html');
+	root.classList = { add: (c) => classes.add(c), remove: (c) => classes.delete(c) };
+	return {
+		appended, classes,
+		doc: [{
+			title: '',
+			documentElement: root,
+			head: el('head'),
+			querySelector: (sel) => (sel === 'link[data-site-stylesheet]' ? appended.find((l) => 'data-site-stylesheet' in l.attrs) || null : null),
+			querySelectorAll: () => [],
+			createElement: el,
+			getElementsByTagName: () => [el('head')]
+		}]
+	};
+}
+
+function loadSite(siteJson) {
+	let factory;
+	const four51 = { app: { factory: (name, deps) => { factory = deps[deps.length - 1]; } } };
+	new Function('four51', 'angular', read('js/services/siteConfigService.js'))(four51, angular);
+	const warnings = [];
+	const $log = { warn: (m) => warnings.push(m) };
+	const $http = { get: () => ({ then: (ok) => { const value = ok({ data: siteJson }); return { then: (fn) => fn(value) }; } }) };
+	const fake = fakeDocument();
+	// The stylesheet's 3-second safety timer isn't under test; don't keep Node waiting on it.
+	const realSetTimeout = global.setTimeout;
+	global.setTimeout = () => 0;
+	try {
+		return { service: factory($http, $log, fake.doc), warnings, fake };
+	} finally {
+		global.setTimeout = realSetTimeout;
+	}
+}
+
+test('punchout wording defaults: blank labels (the theme wording) and the FAQ answers on', () => {
+	assert.deepEqual(loadSite({}).service.settings.punchout, { submitLabel: '', helpText: '', faq: true });
+});
+
+// app/site.json is the blank template here, and a site's own file in a client repo that tracks
+// this theme (BSWH-Punchout), so only check what holds for both.
+test('app/site.json loads without warnings and its punchout wording is read', () => {
+	const file = JSON.parse(read('site.json'));
+	const { service, warnings } = loadSite(file);
+	assert.deepEqual(warnings, []);
+	assert.deepEqual(Object.keys(service.settings.punchout).sort(), ['faq', 'helpText', 'submitLabel']);
+	assert.equal(typeof service.settings.punchout.faq, 'boolean');
+});
+
+test('a site can change the wording and hide the punchout FAQ answers', () => {
+	const { service } = loadSite({ punchout: { submitLabel: 'Return cart to Ariba', helpText: 'Finish in Ariba.', faq: false } });
+	assert.deepEqual(service.settings.punchout, { submitLabel: 'Return cart to Ariba', helpText: 'Finish in Ariba.', faq: false });
+});
+
+test('a quoted "false" for punchout.faq is ignored with a warning, keeping the answers', () => {
+	const { service, warnings } = loadSite({ punchout: { faq: 'false' } });
+	assert.equal(service.settings.punchout.faq, true);
+	assert.equal(warnings.length, 1);
+});
+
+test('punchout has no on/off switch or URL in site.json', () => {
+	const { service } = loadSite({ punchout: { enabled: true, postUrl: 'https://evil.example.com' } });
+	assert.deepEqual(Object.keys(service.settings.punchout).sort(), ['faq', 'helpText', 'submitLabel']);
+});
+
+test('theme.stylesheet loads the brand file once, hiding the page until it arrives', () => {
+	const { fake } = loadSite({ theme: { stylesheet: 'css/brand-bsw.css' } });
+	const links = fake.appended.filter((l) => 'data-site-stylesheet' in l.attrs);
+	assert.equal(links.length, 1);
+	assert.equal(links[0].attrs.href, 'css/brand-bsw.css');
+	assert.equal(links[0].attrs.rel, 'stylesheet');
+	assert.equal(fake.classes.has('mt-site-css-pending'), true);
+	links[0].onload();
+	assert.equal(fake.classes.has('mt-site-css-pending'), false);
+});
+
+test('a stylesheet that fails to load still shows the page', () => {
+	const { fake, warnings } = loadSite({ theme: { stylesheet: 'css/missing.css' } });
+	fake.appended.find((l) => 'data-site-stylesheet' in l.attrs).onerror();
+	assert.equal(fake.classes.has('mt-site-css-pending'), false);
+	assert.equal(warnings.length, 1);
+});
+
+test('no stylesheet, or an unsafe one, loads nothing and never hides the page', () => {
+	const none = loadSite({ theme: { stylesheet: '' } });
+	assert.equal(none.fake.appended.length, 0);
+	assert.equal(none.fake.classes.has('mt-site-css-pending'), false);
+	const bad = loadSite({ theme: { stylesheet: 'javascript:alert(1)' } });
+	assert.equal(bad.fake.appended.length, 0);
+	assert.equal(bad.fake.classes.has('mt-site-css-pending'), false);
+	assert.equal(bad.warnings.length, 1);
+});
+
+// --- Template gating: a non-punchout user sees exactly what they did before -----------------
+
+test('checkout, mini-cart Checkout and Log Out are hidden only for punchout users', () => {
+	const cart = read('partials/cartView.html');
+	assert.match(cart, /mt-cart-checkout-btn" ng-if="!PunchoutUser" ng-click="checkOut\(\)"/);
+	assert.match(cart, /ng-if="PunchoutUser" ng-click="submitPunchoutOrder\(\)"/);
+	const nav = read('partials/controls/nav.html');
+	assert.match(nav, /mt-minicart-checkout-btn" ng-if="!PunchoutUser"/);
+	assert.match(nav, /ng-show="user.Type!='TempCustomer' && !PunchoutUser" class="logout"/);
+	assert.match(read('partials/controls/accountNav.html'), /ng-if="user.Type=='Customer' && !PunchoutUser"/);
+});
+
+test('the punchout return form sits outside the cart form and only exists with a post URL', () => {
+	const cart = read('partials/cartView.html');
+	const cartFormEnd = cart.indexOf('</form>');
+	const returnForm = cart.indexOf('<form id="punchoutForm"');
+	assert.ok(returnForm > cartFormEnd, 'the return form must come after the cart form closes');
+	assert.match(cart, /<form id="punchoutForm"[^>]*ng-if="punchouturl"/);
+});
+
+test('the FAQ swaps checkout answers for punchout ones, and faq false hides those', () => {
+	const faq = read('partials/faqView.html');
+	assert.equal((faq.match(/ng-if="PunchoutUser && site.punchout.faq !== false"/g) || []).length, 2);
+	assert.equal((faq.match(/ng-if="!PunchoutUser"/g) || []).length, 4);
+});
+
+test('the viewport lets people zoom (WCAG 1.4.4) and the service is loaded', () => {
+	const index = read('index.html');
+	assert.doesNotMatch(index, /user-scalable=no|maximum-scale/);
+	assert.match(index, /<script src="js\/services\/punchoutService.js"/);
+});
+
+test('no "[... photo]" placeholder text is left in the templates', () => {
+	const files = ['partials/cartView.html', 'partials/categoryList.html', 'partials/categoryView.html',
+		'partials/controls/mtProductCard.html', 'partials/kitView.html', 'partials/kitVariantView.html',
+		'partials/reporting/lineItemHistoryGridView.html'];
+	files.forEach((f) => assert.doesNotMatch(read(f), /\[(product|category|lifestyle) photo\]/, f));
+});

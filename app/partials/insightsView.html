@@ -1,0 +1,11 @@
+<!-- An Insights page: one site.json "insights" dashboard. Controller: insightsCtrl.js.
+     Route and group gate: routing.js. -->
+<section class="mt-insights">
+    <div class="mt-container">
+        <h1 class="sr-only">{{dashboard.label | r | xlat}}</h1>
+        <div class="mt-insights-card" ng-if="dashboardUrl">
+            <iframe class="mt-insights-frame" ng-src="{{dashboardUrl}}" ng-style="{height: dashboardHeight}" title="{{dashboard.label}}" allowfullscreen></iframe>
+        </div>
+        <p class="mt-insights-empty" ng-if="!dashboardUrl">{{'This dashboard is not available. Its link in site.json must start with https://.' | r | xlat}}</p>
+    </div>
+</section>

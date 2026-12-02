@@ -208,7 +208,7 @@ function ($scope, $rootScope, $routeParams, $location, $451, $timeout, $sce, $wi
 	}
 	$scope.submitPunchoutOrder = function() {
 		if (!$scope.punchouturl) {
-			$scope.errorMessage = 'Your punchout session has ended. Return to your purchasing system and punch out again.';
+			$scope.errorMessage = Punchout.sessionEndedMessage;
 			return;
 		}
 		$scope.submitClicked = true;

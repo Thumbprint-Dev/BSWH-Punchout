@@ -95,7 +95,7 @@
                     <li class="favorites" ng-show="user.Type == 'Customer'">
                         <a id="451qa_fave_link" href="favoriteorders">{{'Favorite Orders' | r | xlat}}</a>
                     </li>
-                    <li class="favorites" ng-show="user.Type == 'Customer'">
+                    <li class="favorites" ng-show="user.Type == 'Customer' && $root.favoritesAvailable !== false">
                         <a href="favoriteproducts">{{'Favorite Products' | r | xlat}}</a>
                     </li>
                     <li ng-show="user.Type == 'Customer' && user.Permissions.contains('AdvancedReporting')">
@@ -129,6 +129,12 @@
                 <div class="mt-cat-dropdown" ng-if="cat.SubCategories.length">
                     <a ng-repeat="sub in cat.SubCategories" ng-href="catalog/{{sub.InteropID}}" ng-class="{active: isInPath(sub.InteropID)}" ng-bind-html="sub.Name"></a>
                 </div>
+            </div>
+            <!-- site.json insights: a link per dashboard this user's groups can see, last in the
+                 category nav. The insights route gate in routing.js enforces the same rule for
+                 anyone typing an address. -->
+            <div class="mt-cat-nav-item" ng-repeat="dash in insightsLinks()">
+                <a id="451qa_insights_link{{dash.id ? '_' + dash.id : ''}}" ng-href="{{dashboardPath(dash)}}" ng-class="{active: isActive(dashboardPath(dash))}">{{dash.label | r | xlat}}</a>
             </div>
         </div>
     </nav>

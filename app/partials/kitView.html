@@ -15,7 +15,7 @@
 				<div class="mt-kit-items">
 					<div class="mt-kit-items-header">
 						<h3>{{'Kit Contents' | r | xlat}}</h3>
-						<span class="mt-kit-items-count">{{Kit.KitItems.length}} {{'items' | r | xlat}}</span>
+						<span class="mt-kit-items-count">{{Kit.KitItems.length}} {{(Kit.KitItems.length == 1 ? 'item' : 'items') | r | xlat}}</span>
 					</div>
 					<ul class="mt-kit-items-list">
 						<li class="mt-kit-item-row" ng-class="{'mt-kit-item-active': item.ID == ActiveKitItem.ID, 'mt-kit-item-noclick': !item.LineItem.IsConfigurable}" ng-repeat="item in Kit.KitItems" ng-click="setItemAsCurrent(item)">

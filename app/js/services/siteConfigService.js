@@ -15,18 +15,61 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		favicon: '',
 		logo: {
 			url: '',
-			alt: ''
+			alt: '',
+			// Header logo height in pixels: height on desktop, mobileHeight on tablet and
+			// phone (under 992px). The width follows the logo's own proportions. Applied as
+			// --mt-logo-height / --mt-logo-height-mobile by applyTheme().
+			height: 70,
+			mobileHeight: 40
 		},
 		hero: {
 			image: '',
+			// A second image for phones (under 768px wide), e.g. a taller crop of a finished
+			// banner whose wording would be unreadable shrunk to phone width. Blank uses image.
+			mobileImage: '',
 			eyebrow: 'Fall 2026 Collection',
 			heading: 'Gear your team for the season ahead.',
 			subheading: 'New apparel, drinkware and print kits, priced for your group.',
 			// false hides the hero's call-to-action button while keeping its
 			// buttonText/buttonHref in the file, ready to switch back on.
 			showButton: true,
+			// false shows hero.image as a finished banner: the whole image, scaled to the full
+			// width and never cropped, with no theme text or dark shade over it. For artwork
+			// that carries its own logo and wording. Ignored without an image.
+			showText: true,
 			buttonText: 'Shop the collection',
 			buttonHref: 'catalog'
+		},
+		home: {
+			// The heading over the home page's category tiles, e.g. "Shop by brand" for a store
+			// whose top-level categories are brands. Blank keeps "Shop by category".
+			categoriesHeading: 'Shop by category',
+			// false hides the category name printed over each tile, for sites whose tile images
+			// carry the name themselves. Screen readers still read it, and a tile without an
+			// image keeps its name.
+			showCategoryNames: true,
+			// Corner radius of the home page category tiles, in pixels. 0 gives straight
+			// corners. Applied as --mt-tile-radius by applyTheme().
+			tileRadius: 40,
+			// When a user can see only one top-level category (e.g. a franchise user who only has
+			// their own brand), the home page shows that category's products instead of a lone
+			// tile: up to this many, with a "Shop all" link. 0 keeps the tile. Capped at 24.
+			singleBrandProducts: 8,
+			// The small label above that category's name in the same section.
+			singleBrandLabel: 'Your brand',
+			// true: a one-category user whose category has subcategories gets a tile per
+			// subcategory ("Shop <brand>") instead of the products above. A category with no
+			// subcategories keeps the products. groupHomes categories can pick and order them.
+			subcategoryTiles: false,
+			// false hides the name printed over each of those subcategory tiles (it stays for
+			// screen readers, and a tile without an image keeps it).
+			showSubcategoryNames: true,
+			// true: a user who sees two or more top-level categories gets a row of products per
+			// category under the tiles (the first MAX_ROWS in categoryCtrl.js). A category with no
+			// products gets no row. On phones each row is one swipeable line.
+			autoRows: false,
+			// Products in each of those rows, 1 to 12.
+			rowProducts: 4
 		},
 		address: {
 			// false hides the Quick Address (Google Places) field on every address form -
@@ -34,6 +77,14 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			// allows the site's domain; without one it shows "Oops! Something went wrong."
 			showQuickAddress: true
 		},
+		// Embedded analytics dashboards (e.g. Zoho Analytics "open view" links), each on its own
+		// page linked at the end of the category nav. site.json "insights" is one dashboard
+		// ({ url, group, label, height }) or a list of them, each with an id (its address,
+		// insights/<id>) and groups. Built by insights() below; a blank url drops the entry
+		// (a placeholder). Only members of an entry's groups see its link or can open its page
+		// (the route gate in routing.js). Each entry: { id, url, groups[] (lowercased), label,
+		// height }. The single-object form keeps id '' and the plain /insights address.
+		insights: [],
 		login: {
 			// Where "Need an account?" goes. Blank uses the native self-service
 			// signup at /admin (partials/userView.html in its TempCustomer branch),
@@ -54,7 +105,20 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			// Stylesheet that delivers fontFamily as a webfont, injected as a
 			// <link>. Without it, fontFamily renders only for visitors who happen
 			// to have the font installed locally.
-			fontUrl: ''
+			fontUrl: '',
+			// A site's own brand stylesheet, loaded after custom.css so its rules win at equal
+			// specificity. For a heavily branded client that needs more than accent and font,
+			// without forking the theme. Relative to the app folder (css/brand-x.css) or a full URL.
+			stylesheet: ''
+		},
+		// Wording for punchout users (punchoutService.js). Punchout itself is never switched on
+		// here: it follows the PunchoutUser permission and the Four51 punchout session cookie.
+		// Blank keeps the theme's wording ("Submit cart" and its help line); faq false hides
+		// the two punchout answers on the FAQ page.
+		punchout: {
+			submitLabel: '',
+			helpText: '',
+			faq: true
 		},
 		shipping: {
 			// The only shipping method names the checkout dropdowns may offer, matched
@@ -99,6 +163,13 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 			// A product listed here uses its amount and ignores every percentage.
 			productSavings: {}
 		},
+		// Per-group home pages: a list of { groups[], hero{}, categories[], categoryBanners{} }.
+		// Built by groupHomes() below. Only for users who see one top-level category - anyone
+		// who sees two or more always gets the main hero (categoryCtrl.js decides that).
+		groupHomes: [],
+		// Banners at the top of a category page, keyed by the category's InteropID (lowercased).
+		// A groupHomes entry's own categoryBanners for the same category win over these.
+		categoryBanners: {},
 		// Applied to the hero element by ngStyle; recomputed whenever the file lands.
 		heroStyle: {}
 	};
@@ -108,7 +179,7 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 	// could carry extra declarations along with it.
 	// Sections with their own parser below (keys are the site's own IDs, or values aren't the
 	// plain strings/booleans/lists the generic merge in apply() understands). The merge skips them.
-	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing'];
+	var CUSTOM_SECTIONS = ['categoryMessages', 'priceNotes', 'comparePricing', 'groupHomes', 'categoryBanners', 'insights'];
 	var COMPARE_PRICING_DEFAULTS = angular.copy(settings.comparePricing);
 
 	var COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
@@ -295,6 +366,227 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		return output;
 	}
 
+	// ---- Insights dashboards --------------------------------------------------------------
+	var DASHBOARD_HEIGHT = { min: 300, max: 3000, def: 800 };
+
+	// An address-safe id: lowercase letters, digits and hyphens.
+	function slug(value) {
+		return angular.isString(value) ? value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : '';
+	}
+
+	function dashboardHeight(value, where) {
+		var n = typeof value === 'number' ? value
+			: (angular.isString(value) && /^\s*\d+(\.\d+)?\s*(px)?\s*$/i.test(value) ? parseFloat(value) : NaN);
+		if (!isFinite(n)) {
+			if (value !== undefined && value !== '') $log.warn('SiteConfig: ' + where + '.height must be a number, using ' + DASHBOARD_HEIGHT.def + ' -- ' + angular.toJson(value));
+			return DASHBOARD_HEIGHT.def;
+		}
+		return Math.min(Math.max(n, DASHBOARD_HEIGHT.min), DASHBOARD_HEIGHT.max);
+	}
+
+	// One dashboard. single: the old one-object form, whose group defaults to Insights and
+	// whose page stays at plain /insights (id ''). Returns null for a placeholder (blank url)
+	// or an entry that can't be shown.
+	function dashboard(value, where, single) {
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			$log.warn('SiteConfig: ' + where + ' must be a { } block, ignoring');
+			return null;
+		}
+		var url = angular.isString(value.url) ? value.url.trim() : '';
+		if (!url) return null;
+		if (!isSafeUrl(url)) {
+			$log.warn('SiteConfig: ' + where + '.url is not a usable link, ignoring this dashboard -- ' + url);
+			return null;
+		}
+		var groups = angular.isArray(value.groups) ? stringList(value.groups) : [];
+		if (value.groups !== undefined && !angular.isArray(value.groups))
+			$log.warn('SiteConfig: ' + where + '.groups must be a list like ["MollyMaid-Insights"], ignoring it');
+		if (angular.isString(value.group) && value.group.trim()) groups.push(value.group.trim());
+		if (!groups.length) {
+			if (!single) {
+				$log.warn('SiteConfig: ' + where + ' needs groups, the Four51 groups that see it - skipping it');
+				return null;
+			}
+			groups = ['Insights'];
+		}
+		var label = angular.isString(value.label) && value.label.trim() ? value.label.trim() : 'Insights';
+		return {
+			id: single ? '' : (slug(value.id) || slug(label)),
+			url: url,
+			groups: groups.map(function(name) { return name.toLowerCase(); }),
+			label: label,
+			height: dashboardHeight(value.height, where)
+		};
+	}
+
+	// site.json "insights": one dashboard object, or a list. Ids are made unique (-2, -3...)
+	// so every dashboard has its own address.
+	function insights(value) {
+		var output = [];
+		if (value === undefined || value === null) return output;
+		if (angular.isArray(value)) {
+			var used = {};
+			angular.forEach(value, function(entry, i) {
+				var item = dashboard(entry, 'insights[' + i + ']', false);
+				if (!item) return;
+				var base = item.id || 'dashboard', id = base, n = 2;
+				while (used[id]) id = base + '-' + n++;
+				used[id] = true;
+				item.id = id;
+				output.push(item);
+			});
+		} else if (angular.isObject(value)) {
+			var single = dashboard(value, 'insights', true);
+			if (single) output.push(single);
+		} else {
+			$log.warn('SiteConfig: insights must be a { } block or a list of them, ignoring');
+		}
+		return output;
+	}
+
+	function userGroupNames(user) {
+		return ((user && user.Groups) || []).map(function(group) { return (group.Name || '').trim().toLowerCase(); });
+	}
+
+	// The dashboards this user's groups can see, in file order (group names ignore case and
+	// surrounding spaces). Returns the stored objects, so the nav's ng-repeat sees the same ones.
+	function dashboardsFor(user) {
+		var names = userGroupNames(user);
+		return settings.insights.filter(function(item) {
+			return item.groups.some(function(name) { return names.indexOf(name) !== -1; });
+		});
+	}
+
+	// The dashboard at insights/<id> for this user, or null when there's none or they can't see
+	// it. No id (plain /insights): their first dashboard.
+	function dashboardFor(user, id) {
+		var list = dashboardsFor(user);
+		if (!id) return list[0] || null;
+		var key = id.toLowerCase();
+		for (var i = 0; i < list.length; i++) if (list[i].id === key) return list[i];
+		return null;
+	}
+
+	// The address of a dashboard's page, relative to <base href>.
+	function dashboardPath(item) {
+		return item.id ? 'insights/' + item.id : 'insights';
+	}
+
+	var BANNER_TEXT = ['eyebrow', 'heading', 'subheading', 'buttonText'];
+	var BANNER_LINKS = ['image', 'mobileImage', 'buttonHref'];
+	var BANNER_SWITCHES = ['showText', 'showButton'];
+
+	// A banner as written in site.json (a group's hero, or a category banner): only the keys it
+	// sets, so a group hero can fall back to the main hero for the rest. Text is trimmed and
+	// blanks dropped, switches take only a real true/false, and links mustn't run script.
+	function bannerFields(value, where) {
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			if (value !== undefined) $log.warn('SiteConfig: ' + where + ' must be an object, ignoring');
+			return null;
+		}
+		var output = {};
+		angular.forEach(BANNER_TEXT.concat(BANNER_LINKS), function(key) {
+			var entry = value[key];
+			if (entry === undefined || entry === '') return;
+			if (!angular.isString(entry) || !entry.trim()) {
+				$log.warn('SiteConfig: ' + where + '.' + key + ' must be text, ignoring -- ' + angular.toJson(entry));
+				return;
+			}
+			if (BANNER_LINKS.indexOf(key) !== -1 && !isSafeUrl(entry)) {
+				$log.warn('SiteConfig: ' + where + '.' + key + ' is not a usable link, ignoring -- ' + entry);
+				return;
+			}
+			output[key] = entry.trim();
+		});
+		angular.forEach(BANNER_SWITCHES, function(key) {
+			if (typeof value[key] === 'boolean') output[key] = value[key];
+			else if (value[key] !== undefined) $log.warn('SiteConfig: ' + where + '.' + key + ' must be true or false without quotes, ignoring -- ' + angular.toJson(value[key]));
+		});
+		return output;
+	}
+
+	// categoryBanners, at the top level or inside a groupHomes entry. A banner needs an image or
+	// some wording; an empty one (an unfilled template slot) is dropped.
+	function categoryBanners(value, where) {
+		var output = {};
+		if (!angular.isObject(value) || angular.isArray(value)) {
+			if (value !== undefined) $log.warn('SiteConfig: ' + where + ' must be an object keyed by category InteropID, ignoring');
+			return output;
+		}
+		angular.forEach(value, function(entry, interopID) {
+			if (interopID.charAt(0) === '_') return;
+			var banner = bannerFields(entry, where + '.' + interopID);
+			if (!banner || !(banner.image || banner.eyebrow || banner.heading || banner.subheading)) return;
+			output[interopID.trim().toLowerCase()] = banner;
+		});
+		return output;
+	}
+
+	function groupHomes(value) {
+		var output = [];
+		if (value === undefined) return output;
+		if (!angular.isArray(value)) {
+			$log.warn('SiteConfig: groupHomes must be a list, ignoring');
+			return output;
+		}
+		angular.forEach(value, function(entry, i) {
+			var where = 'groupHomes[' + i + ']';
+			if (!angular.isObject(entry)) return;
+			// Group names are matched ignoring case and surrounding spaces.
+			var groups = angular.isArray(entry.groups) ? stringList(entry.groups).map(function(name) { return name.toLowerCase(); }) : [];
+			if (!groups.length) {
+				$log.warn('SiteConfig: ' + where + ' needs groups, a list of Four51 group names like ["MollyMaid"] - skipping it');
+				return;
+			}
+			if (entry.categories !== undefined && !angular.isArray(entry.categories))
+				$log.warn('SiteConfig: ' + where + '.categories must be a list of category InteropIDs, ignoring it');
+			output.push({
+				groups: groups,
+				hero: bannerFields(entry.hero, where + '.hero'),
+				// Blank = every subcategory, in the Four51 admin's order.
+				categories: angular.isArray(entry.categories) ? stringList(entry.categories) : [],
+				categoryBanners: categoryBanners(entry.categoryBanners, where + '.categoryBanners')
+			});
+		});
+		return output;
+	}
+
+	// Every groupHomes entry naming one of this user's groups (user.Groups[].Name), in file order.
+	function groupHomesFor(user) {
+		var names = ((user && user.Groups) || []).map(function(group) { return (group.Name || '').trim().toLowerCase(); });
+		return settings.groupHomes.filter(function(entry) {
+			return entry.groups.some(function(name) { return names.indexOf(name) !== -1; });
+		});
+	}
+
+	// The first of those, or null - the entry a one-category user's home page follows.
+	function groupHomeFor(user) {
+		return groupHomesFor(user)[0] || null;
+	}
+
+	// The home banner for a groupHomes entry (null = the main hero): the group's keys over the
+	// main hero's. A group hero with its own image never borrows the main hero's phone image,
+	// which would put the wrong picture on phones.
+	function heroFor(entry) {
+		if (!entry || !entry.hero) return settings.hero;
+		var hero = angular.extend({}, settings.hero, entry.hero);
+		if (entry.hero.image) hero.mobileImage = entry.hero.mobileImage || '';
+		return hero;
+	}
+
+	// This exact category's banner (subcategories don't inherit): the first of the user's group
+	// entries that has one for it, else the site-wide one, else null. Returns the stored object,
+	// so it's the same one on every digest.
+	function categoryBannerFor(user, interopID) {
+		if (!interopID) return null;
+		var key = interopID.toLowerCase();
+		var entries = groupHomesFor(user);
+		for (var i = 0; i < entries.length; i++) {
+			if (entries[i].categoryBanners[key]) return entries[i].categoryBanners[key];
+		}
+		return settings.categoryBanners[key] || null;
+	}
+
 	// Hover/pressed states need a darker sibling. Deriving it means a site only
 	// has to name one colour; accentDark is there for when the brand has a
 	// specific second shade.
@@ -316,6 +608,16 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 
 		applyAccent(root);
 		applyFont(root);
+		applyStylesheet(root);
+		// Capped so a typo like 400 can't turn the tiles into circles.
+		root.style.setProperty('--mt-tile-radius', Math.min(settings.home.tileRadius, 120) + 'px');
+		// Kept between 16 and 140 so a typo can't hide the logo or swallow the header.
+		root.style.setProperty('--mt-logo-height', clampPx(settings.logo.height, 16, 140));
+		root.style.setProperty('--mt-logo-height-mobile', clampPx(settings.logo.mobileHeight, 16, 140));
+	}
+
+	function clampPx(value, min, max) {
+		return Math.max(min, Math.min(max, value)) + 'px';
 	}
 
 	function applyAccent(root) {
@@ -352,6 +654,41 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		}
 
 		root.style.setProperty('--mt-font-body', GENERIC.test(family) ? family : family + ', ' + FALLBACK_FONTS);
+	}
+
+	// Appended to <head>, so it comes after custom.css whether the theme's stylesheets load one
+	// by one (local) or as Four51's single bundled .source.css (deployed). Until it loads, the
+	// page is hidden (mt-site-css-pending in custom.css) so the unbranded theme doesn't flash
+	// first; capped at 3 seconds so a slow or missing file can't leave the page blank.
+	function applyStylesheet(root) {
+		var url = (settings.theme.stylesheet || '').trim();
+		if (!url) return;
+		if (!isSafeUrl(url)) {
+			$log.warn('SiteConfig: theme.stylesheet is not a usable URL, ignoring -- ' + url);
+			return;
+		}
+
+		var doc = $document[0];
+		if (doc.querySelector('link[data-site-stylesheet]')) return;
+
+		var link = doc.createElement('link');
+		var shown = false;
+		function show() {
+			if (shown) return;
+			shown = true;
+			if (root.classList) root.classList.remove('mt-site-css-pending');
+		}
+		if (root.classList) root.classList.add('mt-site-css-pending');
+		link.setAttribute('rel', 'stylesheet');
+		link.setAttribute('data-site-stylesheet', '');
+		link.onload = show;
+		link.onerror = function() {
+			$log.warn('SiteConfig: theme.stylesheet failed to load -- ' + url);
+			show();
+		};
+		setTimeout(show, 3000);
+		link.setAttribute('href', url);
+		(doc.head || doc.getElementsByTagName('head')[0]).appendChild(link);
 	}
 
 	function loadStylesheet(url) {
@@ -436,6 +773,14 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 					if (typeof override === 'boolean') defaults[key] = override;
 					else if (override !== undefined) $log.warn('SiteConfig: ' + section + '.' + key + ' must be true or false, ignoring -- ' + angular.toJson(override));
 				}
+				// A number takes a real number, or a string that is one ("12" or "12px"), so a
+				// value pasted with its unit still works. Negative or non-numeric is ignored.
+				else if (typeof value === 'number') {
+					var num = typeof override === 'number' ? override
+						: (angular.isString(override) && /^\s*\d+(\.\d+)?\s*(px)?\s*$/i.test(override) ? parseFloat(override) : NaN);
+					if (isFinite(num) && num >= 0) defaults[key] = num;
+					else if (override !== undefined && override !== '') $log.warn('SiteConfig: ' + section + '.' + key + ' must be a number of 0 or more, ignoring -- ' + angular.toJson(override));
+				}
 				// Lists are taken whole rather than merged, so a site can shorten one as
 				// well as extend it. Non-string entries are dropped instead of failing
 				// the whole file.
@@ -446,6 +791,9 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 		settings.categoryMessages = categoryMessages(data && data.categoryMessages);
 		settings.priceNotes = priceNotes(data && data.priceNotes);
 		settings.comparePricing = comparePricing(data && data.comparePricing);
+		settings.groupHomes = groupHomes(data && data.groupHomes);
+		settings.categoryBanners = categoryBanners(data && data.categoryBanners, 'categoryBanners');
+		settings.insights = insights(data && data.insights);
 
 		settings.heroStyle = settings.hero.image
 			? { 'background-image': "url('" + settings.hero.image + "')" }
@@ -470,6 +818,12 @@ four51.app.factory('SiteConfig', ['$http', '$log', '$document', function($http, 
 
 	return {
 		settings: settings,
-		loaded: loaded
+		loaded: loaded,
+		groupHomeFor: groupHomeFor,
+		heroFor: heroFor,
+		categoryBannerFor: categoryBannerFor,
+		dashboardsFor: dashboardsFor,
+		dashboardFor: dashboardFor,
+		dashboardPath: dashboardPath
 	};
 }]);

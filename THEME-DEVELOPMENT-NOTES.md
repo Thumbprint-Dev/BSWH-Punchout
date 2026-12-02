@@ -594,6 +594,11 @@ validation error before the customer has touched the page.
 and skip defaulting entirely if true** — there's no sensible single default among a restricted
 list; let the customer pick.
 
+The product page's quantity box is capped at 120px (`.mt-pdt .quantity .form-control`), which
+suits a typed number but cut a restricted dropdown's options off ("1000 (4x25..."). A quantity
+`<select>` sizes to its longest option instead (`.mt-pdt .quantity select.form-control`: `width:
+auto`, `min-width: 120px`).
+
 ### Cart line-item merge identity
 
 Adding the same product to the cart twice should combine into one row with the summed quantity,
@@ -707,16 +712,34 @@ payment methods at all.
 Variable (`VariableText`) products are designed on the product page itself, in
 `<variabledesigner>` (`js/directives/variableDesigner.js`, `partials/controls/variableDesigner.html`,
 styles under `mtv-` in `custom.css`). It replaces the saved-design list and the separate
-`specform.hcf` page, in three steps:
+`specform.hcf` page, in two steps:
 
-1. **Design.** "Create new" shows the design fields; "Choose previous design" lists saved designs
-   with "Use this design" and, for the shopper's own (`IsMpowerVariant`), a trash can with an inline
-   confirm. Saving calls `Variant.save` and opens `/product/:id/:variantID`, as the old page did.
-2. **Review proof.** The proof shows on the left (`productLightbox.js` puts a variable product's
-   `Variant.PreviewUrl` first), with View PDF and Edit design. The card sums up the design. A
+1. **Design.** Two choice tiles: "Create new design" (shown when `canCreateVariant`) and "Previous
+   designs" (shown when the product has saved designs, with a count). Each opens a pop-up
+   (`design.modal` = `'new'`, `'edit'` or `'previous'`) so the page stays short; on phones (767px
+   and below) the pop-up is a sheet from the bottom. The new/edit pop-up holds the design fields,
+   with Cancel and "Save & see proof". The previous pop-up lists saved designs with "Use
+   this design" and, for the shopper's own (`IsMpowerVariant`), a trash can with an inline confirm.
+   Saving calls `Variant.save` and opens `/product/:id/:variantID`, as the old page did. The
+   pop-up closes on Escape, Cancel, the X or a click outside it (not while saving), keeps Tab inside
+   itself, locks page scroll (`body.mtv-modal-open`) and returns focus to the button that opened it.
+   After deleting a design the page reloads and the saved-designs pop-up opens again.
+2. **Review & add to cart.** Proof review and adding to the cart happen on the same screen, so
+   they're one step. The proof shows on the left (`productLightbox.js` puts a variable product's
+   `Variant.PreviewUrl` first), with View PDF and Edit design. The card sums up the design; "Edit
+   design" reopens the fields in the pop-up and "Start a new design" goes back to step 1. A
    line-item dropdown whose name or label mentions "proof" and has a "Yes..." answer becomes one
-   checkbox that sets that answer; Add To Cart stays disabled until it's ticked.
-3. **Add to cart.** The PDT's own quantity and Add To Cart, styled as the card's foot (`mtv-card-foot`).
+   checkbox that sets that answer; Add To Cart stays disabled until it's ticked. The PDT's own
+   quantity and Add To Cart are styled as the card's foot (`mtv-card-foot`).
+
+Side by side, each tile is only ~200px wide on desktop, so the icon sits above the words; a tile on
+its own row (only one choice, or phones) puts the icon on the left. Icons must exist in the site's
+Font Awesome 4 (`fa-clone` doesn't; "Previous designs" uses `fa-history`). Input groups (e.g. Email + "@fairwinds.org") are a flex row inside
+the panel, because a stock rule below 768px (`.view-form-icon.view-form-icon-input-group
+.input-group-addon { display: block }`) otherwise drops the add-on under the box on phones.
+
+`design.editing` is always false now (editing happens in the pop-up); it stays because the PDT
+reads it. The pop-up has no section headings - the fields run in spec-form order.
 
 - **Fields still come from the product's spec form in admin.** The panel fetches `specform.hcf` for
   the product and lifts out its field elements (`customtextfield`, `customselectionfield`,
@@ -725,7 +748,7 @@ styles under `mtv-` in `custom.css`). It replaces the saved-design list and the 
   still apply. Wrappers, conditions (`ng-show` etc.) and anything else in the spec form are not
   carried over - a product whose spec form relies on those needs the old page. If no fields are
   found, the panel links to the old form instead.
-- **Layout follows the spec form.** Fields in the same `<div class="row">` of the product's spec
+- **Layout follows the spec form,** inside the pop-up. Fields in the same `<div class="row">` of the product's spec
   form (as set up in Storefront 2.0) share a row, each as wide as its `col-md-*` class (falling back
   to `col-lg`, then `col-sm`/`col-xs`) on a 12-column grid; below 992px they use their
   `col-sm`/`col-xs` width. So to put Phone and its extension side by side, give them one row in the
@@ -738,6 +761,75 @@ styles under `mtv-` in `custom.css`). It replaces the saved-design list and the 
 - **Where it's off:** `ProductCtrl.useDesigner()` is false for editing an order awaiting approval;
   it's undefined in other controllers that reuse the PDT (cart line-item edit), so those keep the
   old layout and the `specform.hcf` page. Kits are untouched.
+
+## Punchout: any site, no fork
+
+Punchout lets a buyer's purchasing system (Ariba, Coupa and the like) send shoppers into the
+store and take the cart back: they shop as usual, then **Submit cart** posts the cart to their
+system, where they finish, approve and pay. It's built into the theme for every site, ported
+from the BSWH fork (Thumbprint-Dev/BSWH-Punchout, commits 805ee577..a9060157), which ported it
+from Four51's Punchout overrides (Four51/CustomSolutions/Punchout) with the fixes for the bugs
+the old live BSWH and Hertz copies had.
+
+**Four51 setup (nothing in site.json turns it on):**
+
+- A punchout template on the buyer company. It holds the post-back URL, the cXML/OCI format and
+  the optional landing category or product. Four51 puts all of that in the
+  `punchoutSession.<app>` cookie when a session starts, and the theme reads it from there
+  (`PunchOutPostURL`, `PunchoutTemplateName`, `PunchoutBuyerCookie`, `PunchOutOperation`,
+  `PunchoutLandingCategory`, `PunchoutLandingProduct`). No URL ever goes in site.json.
+- The `PunchoutUser` permission on the punchout users' group.
+- **The buyer's system must open the store in its own window or tab.** `index.html`'s
+  anti-clickjack script forces the page out of any frame, and stays as it is. If a buyer
+  insists on a frame, both that script and the site's Custom Response Headers would have to
+  change; we'll only add that if a buyer needs it.
+
+**Gating.** Everything keys on the `PunchoutUser` permission (`$scope.PunchoutUser`, set in
+Four51Ctrl from `Punchout.isUser(user)`) or the session cookie (`Punchout.punchoutSession`).
+With neither, no punchout code path runs, so a site without punchout behaves exactly as before,
+and a user without the permission on a mixed site keeps normal checkout.
+`test/node/punchout.test.js` covers the service's rules and checks the template gates.
+
+**What changes for punchout users:**
+
+- `js/services/punchoutService.js`, the `Punchout` factory: the session cookie; `save` →
+  `PUT order/punchout/:id`; `getForm` → `punchoutin/returnform/<template>?PunchoutBuyerCookie=`;
+  and the testable rules `isUser`, `isActive`, `landingKey`, `landingPath`, `isCheckoutPath`.
+- `Four51Ctrl.js`:
+  - The landing redirect runs once per session, after terms are accepted: Edit → the cart,
+    else the landing category, else the landing product. It's keyed on the session's
+    `PunchoutBuyerCookie` in `store` (`punchoutconfig`). The old live copy stored a plain
+    `true`, so a session closed without submitting skipped the landing on every later punch-in.
+  - `/checkout` goes to the cart, on page load (typed URL, bookmark) and on in-app navigation
+    (`$routeChangeStart`, with `replace()` so Back doesn't bounce).
+  - No idle logout (30 minutes), since the procurement system can't sign back in.
+- `cartCtrl.js` / `cartView.html`:
+  - **Submit cart** replaces Proceed to Checkout, with a help line under it.
+  - The post URL is read from the cookie, not behind `PunchoutUser`: that flag is set in
+    Four51Ctrl's async `User.get`, so it isn't there yet when `/cart` is reloaded, and the old
+    copy's return form posted nowhere.
+  - `submitPunchoutOrder`: save the order, `Punchout.save`, `Punchout.getForm`, then post
+    `#punchoutForm` one tick later. Any failed step re-enables the button and shows the error.
+    The old copy went through `saveChanges()`, which never calls back on a failed save, so the
+    button stuck on "Sending". No session → "Your punchout session has ended. Return to your
+    purchasing system and punch out again."
+  - `#punchoutForm` sits outside the cart form, since forms can't nest. AngularJS 1.2's
+    `ng-repeat` over the `$resource` response skips its `$promise`/`$resolved` keys.
+- `nav.html`, `accountNav.html`: no Log Out, and no mini-cart Checkout.
+- `faqView.html`: "How do I place my order?" and "How do I pay for my order?" replace the
+  checkout answers (submitted email, credit card only, payment security, sales tax), which are
+  wrong for punchout users.
+
+**site.json wording** (`punchout`, all optional): `submitLabel` (blank: "Submit cart", also
+used in the FAQ answer), `helpText` (blank: "This sends your cart back to your purchasing
+system, where you finish the order."), `faq` (`false` hides the two punchout FAQ answers; the
+checkout answers stay hidden for punchout users either way). There's deliberately no on/off
+switch and no URL: punchout follows the Four51 setup.
+
+**Checking a punchout site live** needs a real punch-in from the buyer's system (or Four51's
+punchout test): landing page; Submit cart, and that the cart arrives in their system; editing a
+submitted cart (lands on the cart); an expired session shows the message; no Checkout or Log
+Out; the phone header.
 
 ## Coming Soon products are switched on by category name
 
@@ -841,6 +933,17 @@ Add a row with every new flag; delete the row in the PR that removes the flag's 
 |---|---|---|---|
 | `test` | Dummy example: two extra lines in the home page hero, one checked in the template and one in the controller | `app/partials/categoryView.html`, `app/js/controllers/categoryCtrl.js` | Once a real flag shows usage -- or keep as a smoke test that flags work |
 
+## Favorites need a Four51 user field
+
+The favorite hearts and the Favorite Products page save to a Four51 **user custom field named
+`FavoriteSKUs`** (a comma-separated list of product InteropIDs; `favoriteProductsService.js`).
+It has to be set up per buyer in the Four51 admin: create the user custom field `FavoriteSKUs`
+(text, not required) and assign it to the buyer's users. A site without it has nowhere to save
+a favorite, so the theme hides the hearts (`.mt-no-favorites` on `<body>`, covering the
+admin-managed PDT's heart too), the home page's Favorite Products tile and the account menu's
+Favorite Products link, and logs a console warning naming the field. Add it to every new site's
+setup checklist.
+
 ## Per-site branding: `app/site.json`
 
 There is no CMS behind this theme, and the platform has no field for a home-page
@@ -859,7 +962,8 @@ these switched on must have its own override.
 {
 	"favicon": "",
 	"logo": { "url": "", "alt": "" },
-	"theme": { "accent": "", "accentDark": "", "fontFamily": "", "fontUrl": "" },
+	"theme": { "accent": "", "accentDark": "", "fontFamily": "", "fontUrl": "", "stylesheet": "" },
+	"punchout": { "submitLabel": "", "helpText": "", "faq": true },
 	"shipping": { "allowedDomesticMethods": [] },
 	"hero": {
 		"image": "",
@@ -878,6 +982,39 @@ these switched on must have its own override.
   in the file, so turning it back on is a one-word edit. Only a real JSON
   boolean is accepted -- a quoted `"false"` is ignored with a console warning,
   since as a non-empty string it would otherwise read as on.
+- **Tab title**: `name`, when set, is the browser tab title on every page, including after
+  sign-in (Four51Ctrl and SiteConfig both apply it). Blank falls back to the Four51 company
+  name plus hostname once a user loads. Lets a site keep a company name the platform needs
+  (Neighborly's "Neighborly+") out of the tab.
+- **Category tiles heading**: `home.categoriesHeading` is the heading over the home
+  page's category tiles (default "Shop by category"). A store whose top-level categories
+  are brands sets `"Shop by brand"`. Blank keeps the default.
+- **Category tile names**: `home.showCategoryNames` (default `true`). `false` hides the name
+  printed over each home page tile, for sites whose tile images show the name themselves.
+  The name stays in the link for screen readers, and a category without an image keeps it.
+- **Category tile corners**: `home.tileRadius` (default `40`) is the tiles' corner radius in
+  pixels; `0` gives straight corners. It's written to `--mt-tile-radius` on the root, which
+  both `.mt-dept-tile` and its photo read (both need it - see the clipping note on
+  `.mt-dept-tile`). Capped at 120. The generic merge takes numbers (or "12"/"12px" strings)
+  for any key whose default is a number.
+- **One-category users**: when a user sees exactly one top-level category (Neighborly's
+  franchise users each see only their brand), the home page shows that category's products -
+  up to `home.singleBrandProducts` (default 8, max 24; `0` keeps the old lone tile) - with the
+  category image as a thumbnail, `home.singleBrandLabel` (default "Your brand") and a "Shop
+  all N products" link, instead of a single oversized tile. A category with no products keeps
+  its tile. `CategoryCtrl` copies each home search's results out of `Product.search()`'s shared
+  cache and runs the featured and single-category searches one after the other, because both
+  would otherwise fill (and empty) the same cache array.
+- **Finished-artwork hero**: `hero.showText` (default `true`). `false` with an image shows the
+  image as a designed banner: an `<img>` at full width and its own proportions, never
+  cropped (it grows taller on wider screens), with no theme text or dark shade. For banners that carry
+  their own logo and wording - a background-image hero crops them top and bottom and puts
+  text over the logo. The heading stays as a visually hidden `<h1>`; with `showButton` true
+  the whole image links to `buttonHref`.
+- **Header logo size**: `logo.height` (default `70`) and `logo.mobileHeight` (default `40`, under
+  992px) set the header logo's height in pixels; the width follows its proportions. Written to
+  `--mt-logo-height` / `--mt-logo-height-mobile`, clamped 16-140. The old 100px max-height is
+  gone - the clamp does that job.
 - **Quick Address**: `address.showQuickAddress` (default `true`) shows or hides
   the Google Places "Quick Address" field on every address form -- checkout's
   New Address and the Addresses page. Turn it off for a site whose Google Maps
@@ -990,6 +1127,16 @@ these switched on must have its own override.
   brand faces are commercially licensed and absent from Google Fonts, and the
   fallback is silent -- `document.fonts.check()` returns true for any name, so
   measure rendered text width against a deliberately bogus family instead.
+- **Brand stylesheet**: `theme.stylesheet` loads a site's own CSS file after `custom.css`, so a
+  client whose branding goes past one accent and a font (BSWH: its own palette, square corners,
+  a yellow rule under the header) doesn't need a fork. A path like `css/brand-bsw.css` resolves
+  against `<base href>`, i.e. the deployed app folder; a full URL works too. SiteConfig appends
+  the `<link data-site-stylesheet>` to `<head>`, which puts it after custom.css both locally
+  (separate files) and deployed (Four51's single bundled `.source.css`). Since it only loads
+  once site.json lands, `html.mt-site-css-pending body { visibility: hidden }` keeps the page
+  hidden until its `onload`/`onerror`, or 3 seconds at most. Set `theme.accent` to the brand's
+  accent as well: SiteConfig's inline `--mt-color-accent` on `<html>` beats a `:root` value in
+  the brand file.
 - **Font coverage: headings everywhere, body copy inside the `mt-` roots.**
   `--mt-font-body` is set on the 17 page/component roots (`.mt-home`, `.mt-header`,
   `.mt-plp`, `.mt-checkout`, ...) plus a global `h1-h6`/`.h1-.h6` rule. It is *not*
@@ -1107,6 +1254,261 @@ these switched on must have its own override.
 - Adding a key means adding it in *both* places -- the JSON and the service's
   defaults. A key only in the JSON is ignored.
 
+### Insights tabs: embedded dashboards for chosen user groups
+
+`site.json` `insights` adds a link at the end of the category bar that opens an analytics
+dashboard (first used for Molly Maid's Zoho Analytics "open view" link) in a full-width frame.
+It's one dashboard or several:
+
+- **One dashboard: a { } block**, as on the Molly Maid store: `url`, `group` (default
+  `Insights`), `label`, `height`. Its page is plain `/insights`.
+- **Several: a list [ ] of blocks** (since 2026-12-01, for Neighborly). Each entry has `id` (its
+  page's address, `insights/<id>`; made address-safe, from the label if missing, and made unique
+  with `-2`, `-3`), `label`, `url`, `groups` (a list) and `height`. A list entry needs `groups`
+  (a `group` string is also accepted and added to them) or it's skipped with a console warning.
+  Each user gets a tab for every dashboard their groups allow. Plain `/insights` moves to the
+  user's first dashboard, so old links and bookmarks keep working.
+- `url`: the dashboard's embed link. **Blank = no tab and no page**, which is how an entry waits
+  for its link (Neighborly's Rainbow Restoration entry). Only `https://` links load; anything
+  else shows a "not available" line instead (`insightsCtrl.js` marks the URL as trusted with
+  `$sce`, which a frame `ng-src` requires). A `javascript:` link drops the entry.
+- Groups (Company > Groups) are matched by `Name`, **ignoring capitals and surrounding spaces**,
+  the same as `groupHomes`. Before 2026-12-01 the single `group` had to match exactly.
+- `label`: the link text and the page's screen-reader heading. `height`: frame height in
+  pixels, 300-3000, default 800.
+- Code: `SiteConfig.insights()` parses both forms into `settings.insights`, a list of
+  `{ id, url, groups (lowercased), label, height }` (the single form gets id `''`).
+  `dashboardsFor(user)`, `dashboardFor(user, id)` and `dashboardPath(item)` are what the nav
+  and the route gate use. Tests: `test/node/siteConfigInsights.test.js` (`make test`).
+- The frame sits in a white card (`.mt-insights-card`: 16px corners, light border, soft
+  shadow, 16px padding; 8px/12px on phones), matching the BMS CAT dashboard's presentation.
+  Only the card is ours: the title, tabs and charts inside are Zoho's page and are changed in
+  Zoho, not the theme.
+- **Two checks, one rule.** `nav.html` shows a link per dashboard from
+  `NavCtrl.insightsLinks()`, and the route `/insights/:dashboardID?` has a `resolve`
+  (`insightsAccess` in `routing.js`) that stops anyone typing an address: it waits on
+  `SiteConfig.loaded`, fetches the user fresh, and asks `SiteConfig.dashboardFor()` for that
+  address. A non-member goes to the catalog (no session goes to login). Both use the same
+  SiteConfig functions, so they can't disagree. The resolved dashboard is injected into
+  `InsightsCtrl` as `dashboard`.
+- **Checked live 2026-12-01 on Neighborly** after the deploy and the paste (list form,
+  `mollymaid` live and `rainbow` blank). A user in `MollyMaid` + `Neighborly`, not
+  `MollyMaid-Insights`, got no tab, and `/insights`, `/insights/mollymaid`, `/insights/rainbow`
+  and `/insights/nope` all went back to the catalog. In the live page, `SiteConfig` gave a
+  `MollyMaid-Insights` member (any capitals) one link, `insights/mollymaid`, and a
+  `RainbowRestoration-Insights` member none while its url is blank. The member's page itself
+  is now checked too: a user in `MollyMaid-Insights` (and `MollyMaid`, `Neighborly`,
+  `Rainbow Restoration`) got a "Molly Maid Insights" tab, last in the category bar, opening
+  `insights/mollymaid` with the Zoho frame at 1000px and the tab marked active. Plain
+  `/insights` moved to `insights/mollymaid`, `/insights/rainbow` (blank url) went to the
+  catalog, and nothing scrolled sideways. The Molly Maid store was serving the new code with
+  its one-dashboard `insights` block.
+- **Deploy before pasting a list.** A theme from before 2026-12-01 reads a list as no
+  dashboard at all, so the tab would vanish until the deploy.
+- **The group hides the tab, not the data.** `site.json` is publicly downloadable, and a Zoho
+  "open view" link opens for anyone who has it. If a dashboard is sensitive, use a link that
+  the analytics tool itself protects (login or password).
+- History: Molly Maid first got this as three per-site override files from another developer
+  (`js/routing.js`, `partials/controls/nav.html`, and `partials/insights.html` with the URL
+  hard-coded). Overrides shadow the theme's own copies of those files, so they had to be
+  removed once the theme version was deployed. The theme's page is deliberately named
+  `insightsView.html` so it can never be confused with the old override.
+- Switched over on 2026-11-30, in this order: deploy the theme commit, paste the `insights`
+  block into the site's `site.json`, then delete the three override files. Doing it in that
+  order keeps the tab working throughout: until the overrides go, the old files keep
+  serving it. Verified live afterwards: the overrides were no longer served (the old page
+  returned 404), and the Insights tab and dashboard showed for a group member. Someone
+  outside the group saw no tab and couldn't open `/insights`.
+- **Any site's overrides shadow the theme.** A site that has its own copy of a theme file
+  never gets theme updates to that file. To find one, fetch each theme file from the live site
+  and compare it with master, ignoring line endings. Uploaded overrides often give
+  themselves away with Windows (CRLF) line endings. Three files always differ and are fine:
+  `index.html` and `js/services/whiteLabelService.js` (the platform generates both) and
+  `custom-scripts.html` (the site's own tracking tags).
+
+### Group home pages: a banner, tiles and rows per user group
+
+For stores with sub-brands (Neighborly first): each brand's franchise users get their own home
+page, and owners of several brands get a page of all their brands. Everything is opt-in through
+`site.json`; a site that sets none of it looks as it always has. The logic is in `CategoryCtrl`
+(the "Group home pages and banners" block, `refreshForUser()`), the matching in `SiteConfig`
+(`groupHomeFor`, `heroFor`, `categoryBannerFor`), the markup in `categoryView.html`.
+
+- **Who counts as one brand or several.** The user's visible top-level categories
+  (`shopByCategories`: the tree minus Featured and All Products) - not their group count,
+  since a non-brand group like Insights would otherwise count as a brand. Category
+  assignment in Four51 decides what each user sees, as before.
+- **One brand.** The first `groupHomes` entry naming one of the user's groups (`user.Groups[].Name`,
+  ignoring case and surrounding spaces) gives the hero: its `hero` keys over the main `hero`'s.
+  A group hero that sets its own `image` never borrows the main hero's `mobileImage`. Below the hero:
+  - With `home.subcategoryTiles` true and subcategories under the brand: a "Shop <brand>" tile per
+    subcategory, using the subcategory images from the Four51 admin. The entry's optional
+    `categories` list picks and orders them (searched anywhere under the brand); no list shows
+    every subcategory in the admin's order. `home.showSubcategoryNames` false hides the printed
+    names (screen readers still get them; a tile without an image keeps its name).
+  - Otherwise, or when the `categories` list matches none of them: the existing one-brand
+    products view (`singleBrandProducts`), or the lone tile for a brand with no products.
+  - No "Shop by brand" tile either way.
+- **Several brands** (a multi-brand owner, corporate staff): always the main hero, whatever
+  groups they're in - the admin account used for testing is in `MollyMaid` but sees every
+  brand. "Shop by brand" tiles as before, then with `home.autoRows` true a row of
+  `home.rowProducts` (default 4, 1-12) products per brand for the first 6 brands (`MAX_ROWS`),
+  each with "Shop all N products". A brand with no products gets no row.
+- **No flash of the wrong page.** With any `groupHomes` set, the hero, tiles and products wait
+  for site.json, the user and the category tree, so a brand user never sees the corporate
+  banner or a lone brand tile first. Sites without `groupHomes` wait only for site.json.
+- **Rows load at once.** `Product.list()` (productService.js) fetches one category's first page
+  outside `Product.search()`'s shared cache, so the rows don't empty each other the way two
+  `search()` calls would (see the note on the featured and one-brand searches). Placeholder
+  cards (`.mt-row-skeleton`) show while a row loads.
+- **Phones.** Rows and subcategory tiles become one horizontal line that snaps a card at a time
+  (`.mt-swipe-wrap` / `.mt-swipe-row`, under 768px), with the next card peeking in from the right
+  edge and a "Swipe for more" line. Desktop keeps the grid. `mobileImage` on the hero (main or
+  group) and on category banners swaps in under 768px (`bannerImage()`, a `matchMedia` listener).
+- **Category banners.** `categoryBanners` (site-wide) and a `groupHomes` entry's own
+  `categoryBanners`, keyed by category InteropID, put a banner under a category page's title,
+  above its message bars. The first of the user's matching entries that has one for the
+  category wins over the site-wide one. Only that exact category shows it. `showText` false =
+  the image as finished artwork (linked when `buttonHref` is set); otherwise eyebrow, heading,
+  subheading and button over an accent tint, or in white over a shaded photo.
+- Built and tested 2026-11-30 against a local copy of the page with sample brands, groups and
+  products: multi-brand (corporate hero, rows only for brands with products), one brand with
+  subcategories (group hero, tiles, `categories` order), one brand without them (products), a
+  `categories` list that matches nothing (products), a corporate user with one brand (main hero),
+  sites without the new keys (unchanged), and the category banner precedence. Mockups the team
+  approved are in "Neighborly group home mockups" on the Desktop.
+- **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
+  Logo: `height` 38 and `mobileHeight` 24 from 2026-12-01 (was 55 and 34, about 30% smaller).
+  Previewed live (signed in) by setting `--mt-logo-height` before the paste: at 38 the wordmark
+  is 200 x 38, just under the 42px search field, and the header goes from 123px to 113px tall
+  (289 x 55 before; 44 would be 232 x 44, 115px). On a 390px phone, at 24 it is 123 x 24 and the
+  account button fits; at 34 (152 x 34) that button ran off the right edge. Checked live after the
+  paste: site.json and the CSS variables read 38/24, the desktop logo is 200 x 38 with a 113px
+  header, and in a 390px frame the logo is 123 x 24 with the account button inside the screen
+  and no sideways scroll.
+  `MollyMaid` got its banner on 2026-12-01 (see the Molly Maid move below). `Rainbow Restoration`
+  got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
+  2.7:1, its wording is in the artwork, no phone version yet). Replaced 2026-12-01 by
+  `Rainbow-Banner.png` (2172 x 724, 3:1, wording in the artwork) and its first phone version,
+  `Rainbow-Mobile-Banner.png` (1080 x 1350, 4:5, a photo with no wording), both in
+  `four51_images/neighborly/images/`. Each is a ~2.1 MB PNG; a JPG would load faster.
+  Checked live 2026-12-01 as a Rainbow Restoration user: desktop shows `Rainbow-Banner.png`
+  full width. In a 390px-wide frame (iPhone 14) the phone image is chosen, 390 x 488, from 107px
+  (under the header and breadcrumb) to 595px, so on a real phone, with the browser's bars, only the
+  "Your brand" heading shows below it and no products. Too tall: phone banners should be 1080 x 1080
+  or shorter (the guide's tip now says so; it used to suggest 1080 x 1350).
+  - Testing tip: Chrome wouldn't resize the window below desktop width, and the site hides `body`
+    inside a frame (and a plain iframe reloads the top page). A same-origin iframe with
+    `sandbox="allow-scripts allow-same-origin"` plus `body { display: block }` gives a true
+    390px phone layout, signed in.
+  - Same day the phone image was replaced by `Rainbow-Mobile-Banner.jpg`, 1080 x 1080 (square)
+    and 73 KB, which is 390 x 390 on a 390px phone. The PNG one is no longer in site.json.
+    Checked live after the paste (site.json has the JPG): in the 390px frame the image is
+    390 x 390, from 108px to 498px, leaving the next section's heading and the tops of the
+    product cards on the first screen. The `Neighborly` group
+  is corporate staff and has no entry. Group names are exactly as in Company > Groups:
+  "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
+  after deploying:
+  - A Rainbow Restoration user (one brand, no subcategories) matched that group's entry and got
+    the products view (3 products, "Shop all 3 products"), with no brand tiles and no rows.
+  - The admin account (groups `MollyMaid` and `Neighborly`, sees all 4 brands) got the corporate
+    banner, the 4 "Shop by Brand" tiles and one row, Rainbow Restoration with 3 products. The
+    other brands have no products yet, so they get no row.
+  - At phone width that row was one swipeable line (flex, no wrap, horizontal scroll, the hint
+    showing) with no sideways page scroll.
+  - Rainbow Restoration's banner, checked live 2026-11-30 after the paste: its user (group
+    `Rainbow Restoration` only) got `RainbowRestoration_SocialBanner.jpg` full width at its own
+    2.7:1 shape (1374 x 508), nothing over it, the heading only for screen readers, then the
+    products view. At the narrowest the Chrome window went (570px) it was 570 x 211 with the
+    artwork's wording still readable and no sideways scroll. The admin (MollyMaid + Neighborly
+    groups, 4 brands) still got the corporate banner. The guide's group home section now has
+    this as a live screenshot.
+  - A two-brand franchise owner (groups `MollyMaid` and `Rainbow Restoration`, sees both brands),
+    checked 2026-11-30: the corporate banner, not either group's, even though Rainbow
+    Restoration's entry has its own image. Then 2 "Shop by Brand" tiles and one row, Rainbow
+    Restoration with 3 products. Molly Maid has no products yet, so no row.
+  - **`autoRows` turned off on Neighborly the same day** (the user's call, after seeing that
+    owner's page): anyone who sees two or more brands gets the corporate banner and the brand
+    tiles only, no product rows. The rows checked above were with `autoRows` true. It's
+    site.json only, so turning it back on needs no deploy. Checked live 2026-12-01 with the
+    two-brand owner: the corporate banner, the 2 brand tiles, then Quick actions, with no
+    product rows and no sideways scroll. The first paste hadn't saved (the server still served
+    `autoRows: true` with caching off), so if a site.json change doesn't show, fetch the live
+    file and compare it before suspecting the code.
+  - **Molly Maid moving onto Neighborly (2026-12-01).** What came over from the Molly Maid
+    store's site.json:
+    - `comparePricing`: `enabled` true and the same 19 `productSavings` SKUs, `discountPercent`
+      0, so only those SKUs get a retail price and Rainbow Restoration's products get none. All
+      19 SKUs were found on Neighborly before the change.
+    - `priceNotes`: the program note, now limited with `categories: ["mm-inventory",
+      "mm-ondemand"]` (on its own store it was on every product). Neighborly's InteropIDs use
+      hyphens: `mm-inventory` (19 products) and `mm-ondemand` (5); the old store's were
+      `mm_inventory` and `mm_ondemand`. Both categories hold products but weren't in the menu
+      yet. A category note matches only products directly in that category, so a new Molly
+      Maid category needs adding to the list.
+    - `categoryMessages` for `mm-inventory` (ships in 1-2 business days) and `mm-ondemand`
+      (made to order, 10-12 business days), as `tint`.
+    - The `MollyMaid` group's banner: `molly_maid-hero-4.png` (3380 x 1000), a photo with no
+      wording, so `showText: true` with the old store's eyebrow, heading and subheading, and
+      `showButton` false (its button pointed at the old store's `all-products-mm`). All three
+      text keys are set because a group hero borrows anything it leaves out from the main hero.
+      Previewed on Neighborly by setting it in the page: white text in Kumbh Sans over the
+      shaded photo.
+    - `insights`, added the same day at the user's request: Molly Maid's Zoho dashboard,
+      group `MollyMaid-Insights` (the user's choice; it was `Insights` on the Molly Maid
+      store), height 1000. Later the same day it became a list (the several-dashboards
+      change): `mollymaid` ("Molly Maid Insights", `MollyMaid-Insights`) and `rainbow`
+      ("Rainbow Insights", group `RainbowRestoration-Insights`, a placeholder name) with a blank
+      url, waiting for Rainbow Restoration's link. The route gate (routing.js) and the nav (navCtrl.js
+      `isInGroup`) match the group name exactly, case and spaces included, unlike `groupHomes`.
+      Both groups must exist in Neighborly's Company > Groups (capitals don't matter).
+    - The `MollyMaid` "coming soon" category message was removed the same day. The Molly Maid
+      tile image still says COMING SOON; that's the category image in Four51.
+    - Left behind on purpose: theme colour, font, logo and favicon (Neighborly's own) and
+      `Fedex International` for international orders.
+    - Still to do: once the two categories sit under Molly Maid in
+      the menu, a Molly Maid-only user gets subcategory tiles (`subcategoryTiles` is true), so
+      the categories need images in Four51.
+  - Not yet seen live: subcategory tiles (no Neighborly brand has subcategories yet). Check them
+    once they exist and swap the guide's mockup screenshots for live ones.
+
+### Feature guide: `docs/feature-guide/` (the team's site.json reference)
+
+The internal guide to every site.json feature is an artifact built from `docs/feature-guide/`:
+https://claude.ai/artifact/395Jrbdt5Gz2anVCpLWJck. It has four tabs: Features (searchable,
+with screenshots and copyable snippets), Build a site.json (forms that write a site's whole
+file), Check a file (finds JSON mistakes and ignored settings before pasting) and What's new.
+`docs/` sits outside `app/`, so none of it is deployed with the theme.
+
+- `features.js` is all the content. `index.html` is the page and has no content of its own.
+- **Adding or changing a site.json setting means updating the guide in the same change:** the
+  feature's entry in `features` (text, settings, snippet, `form` paths for the builder,
+  `status` for "what this file turns on"), its keys in `schema` (or the checker calls the
+  setting unknown), a `changelog` line and `updated`. New screenshots go in `img/`, with no
+  customer names or order details in them.
+- **Features set up outside site.json** (area `four51`, "Set up outside site.json", added
+  2026-12-01 from a read of the "New Site Repo Chat" Slack group DM): the `featured-…` and
+  `all-products-…` categories, Coming Soon, stock counts, favorites (`FavoriteSKUs`), the
+  `TPAdmin` group, `sso` usernames and `custom-scripts.html`. Their entries have `form: []`,
+  no `status`, and a `where` label ("Four51 category", "Site file"...) shown in place of the
+  "Set this up" button; the builder and "what this file turns on" skip them. A new
+  admin-side or naming-convention behaviour gets an entry here. Four51 admin steps that
+  aren't theme features (Bill For Zero-Price Orders) go in the `checklist`.
+- The checker mirrors `siteConfigService.js`: a quoted `"false"`, a list written as plain
+  text, a number in quotes, a key the theme doesn't know (with a "did you mean"), duplicate
+  keys (JSON keeps the last one silently), a missing `groups` or `message`, a shipping name
+  not seen before. If the service's parsing rules change, change `checkValue` in `index.html`
+  to match.
+- The builder starts from the theme template, which the page fetches as
+  `site-template.json`. That file is `app/site.json`, published alongside the page.
+- Republish with all of its files, so the template and screenshots stay current: the page
+  `docs/feature-guide/index.html`, plus `features.js`, `site-template.json` (from
+  `app/site.json`) and each `img/` file at the same path.
+- Screenshots of features nobody uses live yet are marked Mockup. Swap them for live ones once
+  a site uses the feature (group banners and subcategory tiles on Neighborly are next).
+- The Claude Doc "ModernTheme site.json training guide" was the first draft of this. The
+  artifact replaces it.
+
 ## Per-site tracking scripts: `app/custom-scripts.html`
 
 The place for a site's Google Analytics, MS Clarity, pixels and other third-party
@@ -1139,6 +1541,101 @@ once at boot and adds it to every page, the login page included.
   `document.write` won't work here.
 - Everything in the file runs on checkout too, so only paste code from vendors you
   trust. For Clarity, consider setting masking to Strict in the project settings.
+
+## A client brand stylesheet on top of ModernTheme (learned on BSWH)
+
+`theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
+file untouched and put the brand in its own file, loaded after `custom.css`:
+
+- **Set the `--mt-color-*` variables first.** They cover most of the palette. `theme.accent` in
+  site.json writes the accent inline on `<html>` and beats a `:root` value in the brand file,
+  so set it to the same colour (BSWH: `#5F277E` / `#4C1F65`) or leave it blank.
+- **The accent can't be a light brand colour.** It's link text on white *and* the fill behind
+  white button text. When the brand's main colour is light (BSWH Yellow is 1.7:1 either way),
+  make the accent a dark brand colour, and restyle `.mt-btn-accent` separately with dark text on
+  the light fill.
+- **Corner radii and a few one-off tints are still literals in `custom.css`.** Hand-writing
+  overrides for ~150 selectors drifts on the next theme update. BSWH's `tools/brand_overrides.py`
+  (in the BSWH-Punchout repo) re-declares exactly those properties, with the same selectors and
+  `@media` context, between marker comments in the brand file. Re-run it after every theme
+  update. Keep the generated block *above* the hand-written components, or it silently
+  overrides them (it once put the cream hero stripes back). The home page tiles' radius is a
+  variable now (`home.tileRadius`), so a square-cornered brand sets `"tileRadius": 0`.
+- **Several page and card titles are set to weight 400** (`.mt-pdp-title`,
+  `.mt-cart-summary-title`, `.mt-checkout-card-title`, ...). A brand with bold headlines has to
+  override each class; a bare `h1` rule loses to them.
+- **Previewing without a live account**: `devserver.mjs` against any site's API renders the
+  sign-in page with a site's own `site.json` and brand file, which is enough to check the
+  stylesheet loads. For signed-in pages, answer `/api/<app>/*` with sample JSON (e.g. Playwright
+  `page.route`).
+- **BSWH polish patterns worth reusing:** photo-less category tiles targeted with
+  `.mt-dept-tile:has(> .mt-placeholder-photo:not(.mt-real-photo))` (shorter white cards; 96px
+  list cards on phones); one hover/focus language (a border plus an inset bottom bar via
+  `box-shadow: inset`, so no layout shift, on `:hover`, `:focus-within` and `:focus-visible`);
+  prices in the text colour rather than the accent, so a brand's colour proportions hold; and
+  under 480px, a wrapping `.mt-header-row` that gives a long text name the full first row.
+
+## Accessibility fixes from the BSWH fork (every site)
+
+- **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without
+  `maximum-scale=1.0, user-scalable=no`, so people can pinch-zoom. To keep iOS Safari from
+  zooming in on its own when a small field gets focus, every text field is 16px under 768px
+  (end of `custom.css`, `!important` because several fields set 14px at higher specificity).
+- **Image placeholders** (`.mt-placeholder-photo` when a product, category or kit has no image)
+  are empty and `aria-hidden="true"`. They used to print "[product photo]", "[category photo]"
+  or "[lifestyle photo]", which showed on the page and was read aloud.
+- **Long company names on phones:** a company name shown as text (no logo) wraps under 767px
+  (`.mt-brand { flex: 1 1 auto; min-width: 0; white-space: normal }`) instead of running the
+  header past the screen edge.
+
+## Product search matches whole words
+
+`js/controllers/productSearchCtrl.js`. The Products API matches a search term
+anywhere inside a word, so "hat" also returned "that", "whatever" and "chatter".
+Jimwell's 387a5886 filters a **plain single word** (letters only) down to whole-word
+matches; 37001f1e then added plurals and product IDs.
+
+- **What counts as a match:** the word in the product's Name, Description or
+  InteropID, with an optional plural ending: "s" (hat → Hats), or "es" after
+  s, x, z, ch or sh (box → Boxes, glass → Glasses). "hat" still doesn't match
+  "hates", "that" or "chatter".
+- **InteropID is checked because the API searches it too.** Without it, "mmd" (letters
+  only, so filtered) dropped every `MMD-…` product whose name says "Molly Maid".
+- **Left to the API, unchanged:** anything with a digit, hyphen, space or other
+  character: product IDs like `HAT-001` or `10045`, phrases like "recycled material",
+  "men's".
+- **All pages are loaded, then filtered.** A plain-word search fetches every result
+  page (40 at a time, up to 50 pages = 2000 raw results), keeps the matches, and
+  `searchView.html` pages through that list itself (its `paginate` filter slices
+  `products`). So the count and the pages reflect true matches only, and changing
+  page makes no new request. Jimwell's first version (his Google Doc) filtered one
+  page at a time, which lost matches on later pages and miscounted.
+- **Cost:** a common word on a big catalog means several requests in a row before
+  anything shows (e.g. 800 raw hits = 20 requests). Fine on our catalogs; if it gets
+  slow, try a larger fetch page size.
+- `Product.search` empties its shared cache on every call (`criteriaCache != criteria`
+  compares a new object, so it's always true). Each response therefore holds only the
+  requested page as objects, padded with numbers; the controller counts only objects.
+- Tests: `test/node/productSearchCtrl.test.js`.
+- **Deploy check, 2026-12-01:** after a deploy that evening Neighborly's generated
+  `…Neighborly.source.js` (served `no-store`, so not a cache) still had 387a5886's filter, without
+  37001f1e's plurals and InteropID, so "mmd" still found nothing. Look for the theme commit in
+  Four51's Git File Deployment history, not just "deployed", and grep the live bundle for
+  `ch|sh` to confirm.
+- **Live on Neighborly 2026-12-01** after redeploying (the bundle has `ch|sh` and `.InteropID||`).
+  Through the search page, signed in as the all-brands admin, against the API's own hits:
+  "mmd" 24 of 24 (was 0), "towel" 1 (Swedish Dishcloth, via "towels" in its description),
+  "hat" 0 of 6 (all "that"-style), "pen" 2 of 3, `MMD-9075-WHT` 1, "sugar cookie" 1,
+  "tumbler" 1. The count line and the cards matched each time. Not exercised: a second page
+  (no search here passes 40 results).
+- **Counts say "1 product" / "1 item".** The search and category product counts, and the
+  kit item counts on the kit page and in the cart, pick the singular when the number is 1:
+  `{{(productCount == 1 ? 'product' : 'products') | r | xlat}}`. Angular 1.2 parses the
+  ternary, and both words still pass through `r` (WhiteLabel replacements) and `xlat`.
+  Checked with the live site's `$interpolate` for 0, 1, 2 and 24 before committing. The home
+  page's "Shop all N products" links already only show above 1. Live after deploying 318be6a7:
+  search "towel" reads "1 product", "pen" "2 products", "mmd" "24 products"; the Rainbow
+  Restoration category page reads "3 products".
 
 ## The address form saves on submit only
 
@@ -1234,94 +1731,23 @@ to push the new object in as well.
   testing the SAME sequence against a different, known-simple product before concluding a fix
   didn't work - it can reveal that a specific item's own server-side data is flaky for unrelated
   reasons, rather than the fix being incomplete.
+- **Try an undeployed change in a signed-in live tab** when the only way in is "log in as" from the
+  Four51 admin (no password, so `devserver.mjs` on localhost can't be signed in to). Serve the
+  changed files from a tiny local server on `127.0.0.1` that sends
+  `Access-Control-Allow-Origin: https://thumbprint.four51ordercloud.com` and
+  `Access-Control-Allow-Private-Network: true` (Chrome lets an https page fetch from localhost).
+  Then, in the live tab: put the new partial in `$templateCache` under its `templateUrl`; run the
+  new directive file with a stand-in `four51.app.directive` that captures the factory, `invoke` it,
+  and copy its `link` onto the registered definition (`injector.get('<name>Directive')[0]`, set both
+  `.link` and `.compile`); add the new CSS in a `<style>`; then `$route.reload()`. Only this tab
+  changes, and a full page load undoes it, so move around with `$location.path()`. Swap
+  `Variant.save`/`delete` (or whatever writes) for no-ops first. The admin "log in as" session
+  expires after a while, which drops the tab back to the sign-in page.
 - **`:has()` is safe to use in this theme's CSS** for scoping a rule to one specific structural
   relationship without touching a shared base rule everywhere else (e.g.
   `.mt-section:has(> .mt-quick-actions)` to tighten the gap after just one particular section,
   leaving `.mt-section`'s default spacing untouched elsewhere). Modern evergreen browsers all
   support it; no fallback needed for this theme's target browsers.
-
-## A client brand layer on top of ModernTheme (learned on Baylor Scott & White Health)
-
-A client fork that should keep taking upstream fixes leaves `custom.css` untouched and puts
-the brand in its own file, loaded after it (`app/css/brand-bsw.css` on BSWH):
-
-- **Set the `--mt-color-*` variables first.** They cover most of the palette. `site.json`'s
-  `theme.accent` writes the accent inline on `<html>` and beats the file, so a fork keeps
-  that field blank and sets every colour in one place.
-- **The accent can't be a light brand colour.** It is link text on white *and* the fill
-  behind white button text. When the brand's main colour is light (BSWH Yellow is 1.7:1
-  either way), make the accent a dark brand colour. Restyle `.mt-btn-accent` separately with
-  dark text on the light fill.
-- **Corner radii and a few one-off tints are still literals in `custom.css`.** Hand-writing
-  overrides for ~150 selectors drifts on the next merge. BSWH's `tools/brand_overrides.py`
-  re-declares exactly those properties with the same selectors and `@media` context, between
-  marker comments in the brand file. Re-run it after every upstream merge. Keep the generated
-  block *above* the hand-written components, or it silently overrides them (it once put the
-  cream hero stripes back).
-- **Long company names overflow the phone header.** `.mt-brand` is `white-space: nowrap` and
-  the logo has no shrink, so a text name like "Baylor Scott & White Health" pushed the
-  account menu 120px+ off a 375px screen. Upstream has the same overflow with any long name.
-  The fix is `.mt-brand { flex: 1 1 auto; min-width: 0; white-space: normal }` under 767px.
-- **Several page and card titles are set to weight 400** (`.mt-pdp-title`,
-  `.mt-cart-summary-title`, `.mt-checkout-card-title`, ...). A brand with bold headlines has
-  to override each class; a bare `h1` rule loses to them.
-- **The viewport meta disables pinch zoom** (`maximum-scale=1.0, user-scalable=no`). That
-  fails WCAG 1.4.4 for an accessibility-bound client. BSWH drops both and sets 16px inputs on
-  phones so iOS still doesn't zoom on focus.
-- **Previewing without a live account**: run the theme through `devserver.mjs` from
-  storefront-files. It fills `<!--baseTagToken-->` for git themes. Answer `/api/<app>/*`
-  with sample JSON via Playwright `page.route`. Every real template and stylesheet renders,
-  which is enough for screenshots, overflow checks and an axe run.
-
-### Client polish patterns (BSWH)
-
-- **Photo-less category tiles**: `.mt-dept-tile:has(> .mt-placeholder-photo:not(.mt-real-photo))`
-  targets them from the tile itself.
-  - Make them shorter (3:2) white cards with the name top-left, an arrow cue, and a path
-    ribbon drawn with the placeholder's `::before`/`::after`.
-  - On phones they become 96px list cards, since six square tiles stacked are a very long
-    scroll.
-  - A browser without `:has()` just keeps the square tile.
-- **One hover/focus language**: a Dark Gray border plus an inset 4px Yellow bottom bar
-  (`box-shadow: inset`, so no layout shift) on product cards, quick-action tiles and category
-  tiles. Use `:focus-within`/`:focus-visible` alongside `:hover`.
-- **Brand icon "fractal"**: a clipped Yellow bar behind the Font Awesome glyph, via `::before`,
-  `z-index: -1` and `isolation: isolate` on the icon box.
-- **Prices in the accent colour** put a tertiary colour on every card. Text-coloured bold
-  prices keep a brand's colour proportions.
-- **Phone header with a long text name**: under 480px, let `.mt-header-row` wrap and give
-  `.mt-brand` the full first row.
-
-## Punchout (BSWH)
-
-Ported from Four51's Punchout overrides (Four51/CustomSolutions/Punchout); the Hertz punchout
-fixes are included. Gated on the `PunchoutUser` permission or the `punchoutSession.<app>`
-cookie:
-
-- `js/services/punchoutService.js`: the `Punchout` factory (session cookie, `save` →
-  `PUT order/punchout/:id`, `getForm` → `punchoutin/returnform/<template>`).
-- `Four51Ctrl.js`:
-  - Sets `PunchoutUser` on every load.
-  - Runs the landing redirect once per session. The key is the session's
-    `PunchoutBuyerCookie`, not a plain `true`, so a session closed without submitting
-    doesn't block landing on the next punch-in.
-  - Bounces `/checkout` to the cart.
-  - Skips the idle logout, since the procurement system can't sign back in.
-- `cartCtrl.js` / `cartView.html`:
-  - "Submit cart" replaces Proceed to Checkout.
-  - The post URL is read from the cookie, not behind `PunchoutUser`. That flag is set
-    asynchronously and is missing on a `/cart` reload.
-  - Any failed step re-enables the button and shows the error.
-  - The return form sits outside the cart form, since forms can't nest. AngularJS 1.2's
-    `ng-repeat` skips the `$promise`/`$resolved` keys of the `$resource` response.
-- `nav.html`, `accountNav.html`: no Log Out, and no mini-cart Checkout.
-- `faqView.html`: punchout users get "How do I place my order?" and "How do I pay?" instead
-  of the checkout answers (credit card only, payment security, sales tax, order submitted),
-  which are wrong for them.
-- `index.html` keeps the anti-clickjack script, which forces the page out of any frame. That
-  matches the live BSWH site. It means the procurement system has to open the store in its
-  own window or tab. If a buyer insists on a frame, the script and the site's Custom Response
-  Headers both have to change.
 
 ## Workflow
 

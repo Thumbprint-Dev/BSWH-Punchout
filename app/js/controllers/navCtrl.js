@@ -1,5 +1,5 @@
-four51.app.controller('NavCtrl', ['$location', '$route', '$scope', '$451', '$timeout', '$window', 'User', 'Order', 'SpendingAccount', 'AppConst', 'ConfirmModal',
-function ($location, $route, $scope, $451, $timeout, $window, User, Order, SpendingAccount, AppConst, ConfirmModal) {
+four51.app.controller('NavCtrl', ['$location', '$route', '$scope', '$451', '$timeout', '$window', 'User', 'Order', 'SpendingAccount', 'AppConst', 'ConfirmModal', 'SiteConfig',
+function ($location, $route, $scope, $451, $timeout, $window, User, Order, SpendingAccount, AppConst, ConfirmModal, SiteConfig) {
     // Four51 InteropIDs are unique platform-wide, so Featured/All Products may carry a uniqueness
     // suffix (e.g. "featured-gp") - match by prefix, not exact equality. Mirrors the same
     // exclusion categoryCtrl.js already applies to the home page's "Shop by category" tiles.
@@ -18,6 +18,12 @@ function ($location, $route, $scope, $451, $timeout, $window, User, Order, Spend
     $scope.isInGroup = function(groupName) {
         return !!($scope.user && $scope.user.Groups && $scope.user.Groups.some(function(g){ return g.Name === groupName; }));
     };
+
+    // site.json insights: the dashboards this user's groups can see, one nav link each.
+    $scope.insightsLinks = function() {
+        return SiteConfig.dashboardsFor($scope.user);
+    };
+    $scope.dashboardPath = SiteConfig.dashboardPath;
 
     $scope.$watch('user', function(user) {
         if (user && user.Type == 'Customer' && user.Permissions.contains('PayByBudgetAccount')) {

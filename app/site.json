@@ -1,13 +1,16 @@
 {
 	"_readme": "Template for a site's own site.json. Every option is listed, and every optional feature is off or blank until you fill it in. To launch a new site, copy this whole file into that site's site.json override and change only what the site needs. Blank values fall back to the theme/platform defaults. Keys starting with _ are notes and are ignored. true/false values go without quotes. See THEME-DEVELOPMENT-NOTES.md, 'Per-site branding: app/site.json'.",
-	"_help_name": "name: the site's name - the browser tab title and the logo's alt text before anyone signs in. Blank uses the company name once a user loads.",
+	"_help_name": "name: the site's name - the browser tab title on every page, signed in or not, and the logo's alt text before anyone signs in. Blank: the tab shows the Four51 company name and the site's address once someone signs in.",
 	"name": "Baylor Scott & White Health",
 	"_help_favicon": "favicon: full URL of the browser tab icon (.png or .ico). Blank keeps the platform's own icon.",
 	"favicon": "css/images/bsw-favicon.ico",
 	"logo": {
 		"_help": "url: full URL of the nav logo, for sites whose company logo isn't set in Four51. alt: its alt text. Blank uses the company logo.",
 		"url": "css/images/bsw-logo.png",
-		"alt": "Baylor Scott & White Health"
+		"alt": "Baylor Scott & White Health",
+		"_help_height": "height: the header logo's height in pixels on desktop, as a number without quotes (default 70). mobileHeight: the same on tablet and phone, under 992px wide (default 40). The width follows the logo's own proportions. Each is kept between 16 and 140.",
+		"height": 44,
+		"mobileHeight": 34
 	},
 	"address": {
 		"_help_showQuickAddress": "showQuickAddress: true or false, without quotes. true shows the Quick Address (Google address lookup) field on checkout's New Address form and the Addresses page. It needs a Google Maps key that allows this site's domain - without one the field only shows an error, so leave it false until that's set up.",
@@ -19,20 +22,64 @@
 	},
 	"theme": {
 		"_help": "accent: the site's main colour, e.g. \"#B12571\" (buttons, links, highlights). accentDark: its hover/darker shade - blank works it out from accent. fontFamily: the body font, e.g. \"Inter, sans-serif\". fontUrl: the stylesheet that loads that font, e.g. a Google Fonts link - without it the font only shows for people who have it installed. Blank keeps the theme's own colour and font.",
-		"accent": "",
-		"accentDark": "",
+		"accent": "#5F277E",
+		"accentDark": "#4C1F65",
 		"fontFamily": "",
-		"fontUrl": ""
+		"fontUrl": "",
+		"_help_stylesheet": "stylesheet: a site's own brand stylesheet, loaded after the theme's custom.css so its rules win, for a client whose branding needs more than accent and font (e.g. \"css/brand-bsw.css\" in the site's own files, or a full https:// URL). The page stays hidden until it loads, for at most 3 seconds, so the unbranded theme doesn't flash first. Blank: none.",
+		"stylesheet": "css/brand-bsw.css"
 	},
 	"hero": {
 		"_help": "The home page banner. image: full URL of the background image (blank: a beige striped placeholder pattern). eyebrow: the small line above the heading. heading, subheading: the banner text - replace the sample wording below; a blank value shows the theme's sample wording. showButton: true or false, without quotes - the call-to-action button. buttonText: its label. buttonHref: where it goes, e.g. catalog/category-interopid.",
 		"image": "css/images/bsw-hero.webp",
+		"_help_mobileImage": "mobileImage: full URL of a second banner image used on phones (under 768px wide), e.g. a taller version of a finished banner whose wording would be too small shrunk to phone width. Blank: phones get image.",
+		"mobileImage": "",
 		"eyebrow": "Baylor Scott & White Health",
 		"heading": "Find what your team needs",
 		"subheading": "Add items to your cart, then send it back to your purchasing system to finish your order.",
 		"showButton": false,
+		"_help_showText": "showText: true or false, without quotes. false shows the image as a finished banner, exactly as designed: no eyebrow, heading, subheading or dark shade over it, scaled to the full width at the image's own proportions and never cropped (so it grows taller on wider screens). Use it when the image already carries its own logo and wording. The heading is still read by screen readers, and with showButton true the whole banner links to buttonHref.",
+		"showText": true,
 		"buttonText": "Shop the collection",
 		"buttonHref": "catalog"
+	},
+	"home": {
+		"_help_categoriesHeading": "categoriesHeading: the heading over the home page's category tiles, e.g. \"Shop by brand\". Blank keeps \"Shop by category\".",
+		"categoriesHeading": "",
+		"_help_showCategoryNames": "showCategoryNames: true or false, without quotes. false hides the category name printed over each home page tile, for when the tile images already show it. Screen readers still read the name, and a category with no image keeps its name.",
+		"showCategoryNames": true,
+		"_help_tileRadius": "tileRadius: how rounded the home page category tiles' corners are, in pixels, as a number without quotes. 0 gives straight corners, 40 is the theme's default, and anything over 120 is treated as 120.",
+		"tileRadius": 0,
+		"_help_singleBrandProducts": "singleBrandProducts: when a user can see only one top-level category (e.g. a franchise user who only has their own brand), the home page shows that category's products instead of one oversized tile - up to this many, as a number without quotes (default 8, two rows on desktop; at most 24), with a 'Shop all' link to the category. 0 keeps the tile. The products show in the category's own order from the Four51 admin. A category with no products keeps its tile. singleBrandLabel: the small label above the category's name (default \"Your brand\").",
+		"singleBrandProducts": 8,
+		"singleBrandLabel": "Your brand",
+		"_help_subcategoryTiles": "subcategoryTiles: true or false, without quotes. true: a user who sees only one top-level category, and that category has subcategories, gets a tile per subcategory (\"Shop <category name>\") instead of its products. The tile images are the subcategories' images in the Four51 admin. A category with no subcategories keeps the products. On phones the tiles are one swipeable line. A groupHomes entry's categories list can pick and order the tiles. showSubcategoryNames: true or false - false hides the name printed over each of those tiles, for images that already show it (a tile without an image keeps its name).",
+		"subcategoryTiles": false,
+		"showSubcategoryNames": true,
+		"_help_autoRows": "autoRows: true or false, without quotes. true: a user who sees two or more top-level categories (e.g. a franchise owner with several brands, or corporate staff) gets a row of products per category under the category tiles - the first 6 categories, in tile order, each with a 'Shop all' link. A category with no products gets no row. On phones each row is one swipeable line. rowProducts: products per row, as a number without quotes (default 4, between 1 and 12).",
+		"autoRows": false,
+		"rowProducts": 4
+	},
+	"insights": {
+		"_help": "An analytics dashboard (e.g. a Zoho Analytics embed link) on its own Insights page, linked at the end of the category bar. url: the dashboard's embed link, starting with https://. Blank = no Insights tab. group: the Four51 user group (Company > Groups, matched by name, capitals don't matter) whose members see the tab; everyone else is sent back to the home page if they type the address. label: the tab's text. height: the dashboard's height in pixels, as a number without quotes (default 800, kept between 300 and 3000). Several dashboards: make insights a list [ ] of these blocks instead, each with its own id (its address, insights/<id>), label, url and groups, a list of the groups that see it, e.g. [\"MollyMaid-Insights\", \"Neighborly\"]. Each gets its own tab; one with a blank url stays hidden, so it can wait for its link. The group only hides the tab: anyone who has the dashboard link itself can open it, so use a link the analytics tool protects if the data is sensitive.",
+		"url": "",
+		"group": "Insights",
+		"label": "Insights",
+		"height": 800
+	},
+	"_help_groupHomes": "groupHomes: a home page per Four51 user group (Company > Groups, matched by name; capitals don't matter), for users who see only ONE top-level category, e.g. a franchise user who only has their own brand. Anyone who sees two or more top-level categories always gets the main hero above, whatever groups they're in. A user in no listed group gets the main hero too. The first entry naming one of the user's groups wins. Each entry: groups: the group names, e.g. [\"MollyMaid\"] (required). hero: that group's home banner - the same keys as hero above (image, mobileImage, showText, heading, showButton, buttonHref...); anything left out comes from the main hero, except mobileImage, which never does when the group sets its own image. For a finished banner set image, mobileImage (optional) and showText false; heading is read by screen readers, and with showButton true and buttonHref the banner links there. categories: optional list of subcategory InteropIDs to show as tiles (with home.subcategoryTiles true), in this order; blank shows every subcategory in the Four51 admin's order, and a list that matches none of the user's subcategories shows the products instead. categoryBanners: banners for this group only, keyed by category InteropID, same as categoryBanners below - they replace a site-wide banner for the same category. Copy _example_groupHomes into groupHomes and fill it in.",
+	"_example_groupHomes": [
+		{
+			"groups": ["Group Name"],
+			"hero": {"image": "https://www.example.com/brand-banner.png", "mobileImage": "https://www.example.com/brand-banner-phone.png", "showText": false, "heading": "Brand name", "showButton": false},
+			"categories": [],
+			"categoryBanners": {"category-interopid": {"image": "https://www.example.com/category-banner.png", "showText": false}}
+		}
+	],
+	"groupHomes": [],
+	"categoryBanners": {
+		"_help": "Banners at the top of a category page, under its title and above any category messages, keyed by the category's InteropID (capitals don't matter). Only that exact category shows it - subcategories need their own. A groupHomes entry's categoryBanners replace these for that group's users. Each banner: image: full URL (optional). mobileImage: a phone version (optional). showText: true or false, without quotes - false shows image as a finished banner with nothing over it (it needs an image); true (the default) shows eyebrow, heading and subheading over a light accent tint, or in white over the image with a dark shade. buttonText + buttonHref: a button (with showText false, buttonHref makes the whole image a link). showButton: false hides the button but keeps its settings. A banner with no image and no wording is skipped. Keys starting with _ are ignored: copy _example_category-interopid, rename it to the real InteropID and fill it in.",
+		"_example_category-interopid": {"eyebrow": "Spring 2027", "heading": "New uniforms are here", "subheading": "Order by March 15 to have them before the busy season.", "buttonText": "See sizing", "buttonHref": "faq"}
 	},
 	"categoryMessages": {
 		"_help": "Message bars under a category page's title, keyed by the category's InteropID (not its display name; capitals don't matter). A category that isn't listed shows nothing, and each subcategory needs its own entry - nothing is inherited from the parent. Each category takes a list of messages, which stack in order. message: plain text, required (a blank message is skipped). linkText + linkUrl: optional link at the end of the message - a site page (faq, contactus, order), a full https:// URL (opens in a new tab), or mailto:. style: pick one of three options - \"tint\" (light wash of the accent colour; the default, also used when left blank), \"solid\" (full accent colour with white text) or \"neutral\" (white box with a thin border). Any other value falls back to tint. Keys starting with _ are ignored: to add messages, copy _example_category-interopid, rename it to the real InteropID and fill it in. Reload the page to see a change.",
@@ -63,6 +110,12 @@
 		"savingsText": "You saved {amount}!",
 		"overrides": [],
 		"productSavings": {}
+	},
+	"punchout": {
+		"_help": "Wording for punchout users only (users in a group with the PunchoutUser permission, who come from their company's purchasing system). This doesn't switch punchout on or off - that's set up in Four51 (a punchout template on the buyer company and the PunchoutUser permission) - and the post-back address comes from the punchout session, not from here. submitLabel: the cart's button that sends the cart back (blank: \"Submit cart\"). helpText: the line under it (blank: \"This sends your cart back to your purchasing system, where you finish the order.\"). faq: true or false, without quotes - false hides the FAQ page's two punchout answers (\"How do I place my order?\" and \"How do I pay for my order?\").",
+		"submitLabel": "",
+		"helpText": "",
+		"faq": true
 	},
 	"shipping": {
 		"_help_allowedDomesticMethods": "allowedDomesticMethods: what a DOMESTIC order may use, e.g. [\"UPS Ground\"]. Matched on the name Four51 returns, trimmed and case-insensitive, and the whole name must match - `Fedex International` does not match `Fedex International Priority`, so list each variant you want. Leave it empty for no restriction. Methods seen: `Bulk Shipping (over 150 lbs)`, `Fedex International`, `UPS Ground`, `UPS 3 Day Select`, `UPS 2nd Day Air`, `UPS Next Day Air Saver`, `UPS Next Day Air`, `UPS Next Day Air Early A.M.`.",

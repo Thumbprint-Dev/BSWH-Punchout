@@ -9,6 +9,34 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         return 'specform.hcf?id=' + routeParams.productInteropID;
     }
 
+    // Gate for the Insights pages (site.json "insights"). ngRoute waits on this before
+    // rendering, and a rejection stops the view loading, so typing an address directly is as
+    // protected as the nav link: no dashboard there, or a user outside its groups, goes back
+    // to the catalog; no session goes to login. Plain /insights with a list of dashboards
+    // moves to the user's first one, insights/<id>, so its nav link shows as active. Groups
+    // are matched by SiteConfig.dashboardFor(), the same rule navCtrl.js uses for the links.
+    // Resolves to the dashboard, which InsightsCtrl receives as `dashboard`.
+    var insightsAccess = ['$q', '$location', '$route', '$resource', '$451', 'SiteConfig', function($q, $location, $route, $resource, $451, SiteConfig) {
+        function deny(path) {
+            $location.path(path);
+            return $q.reject();
+        }
+        var id = ($route.current && $route.current.params.dashboardID) || '';
+        return SiteConfig.loaded.then(function() {
+            return $resource($451.api('user')).get().$promise.then(function(user) {
+                var item = SiteConfig.dashboardFor(user, id);
+                if (!item) return deny('/catalog');
+                if (!id && item.id) {
+                    $location.path('/' + SiteConfig.dashboardPath(item)).replace();
+                    return $q.reject();
+                }
+                return item;
+            }, function() {
+                return deny('/login');
+            });
+        });
+    }];
+
     $routeProvider.
         when('/listOrders', { templateUrl: 'partials/listOrders.html', controller: 'ListOrdersCtrl' }).
         when('/orderdetails/:orderid', {templateUrl: 'partials/orderDetails.html', controller: 'OrderDetailsCtrl'}).
@@ -51,5 +79,6 @@ four51.app.config(['$routeProvider', '$locationProvider', function($routeProvide
         when('/report/:id', { templateUrl: 'partials/Reporting/reportView.html', controller: 'ReportCtrl' }).
         when('/contactus', { templateUrl: 'partials/Messages/contactus.html' }).
         when('/faq', { templateUrl: 'partials/faqView.html' }).
+        when('/insights/:dashboardID?', { templateUrl: 'partials/insightsView.html', controller: 'InsightsCtrl', resolve: { dashboard: insightsAccess } }).
         otherwise({redirectTo: '/catalog'});
 }]);

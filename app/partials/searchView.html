@@ -19,7 +19,7 @@
         </div>
 
         <div ng-show="productCount > 0" class="mt-plp-toolbar">
-            <p class="mt-plp-count">{{productCount}} {{'products' | r | xlat}}</p>
+            <p class="mt-plp-count">{{productCount}} {{(productCount == 1 ? 'product' : 'products') | r | xlat}}</p>
         </div>
 
         <div ng-show="productCount > settings.pageSize" class="mt-pagination">

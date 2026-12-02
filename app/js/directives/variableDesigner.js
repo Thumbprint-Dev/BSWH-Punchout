@@ -1,11 +1,14 @@
 // Inline design panel for variable (VariableText) products on the product page. Replaces the old
 // flow - a list of saved designs, then a separate spec-form page (specform.hcf) to create or edit
-// one - with a card on the product page itself:
-//   1. Design: "Create new" shows the product's design fields; "Choose previous design" lists the
-//      shopper's saved designs, each with "Use this design" and (for their own) a trash can.
-//   2. Review proof: after saving, the proof shows on the left (productLightbox.js) and the card
-//      sums up the design, with a checkbox standing in for the product's review-proof spec.
-//   3. Add to cart: the PDT's own quantity + Add To Cart, styled as the foot of this card.
+// one - with a card on the product page itself, in two steps:
+//   1. Design: two choices, "Create new design" and "Previous designs". Each opens a pop-up
+//      (design.modal): the product's design fields, or the shopper's saved designs, each with "Use
+//      this design" and (for their own) a trash can. Keeping the fields in a pop-up keeps the page
+//      short; on phones the pop-up is a sheet from the bottom.
+//   2. Review & add to cart: after saving, the proof shows on the left (productLightbox.js) and the
+//      card sums up the design, with a checkbox standing in for the product's review-proof spec,
+//      then the PDT's own quantity + Add To Cart, styled as the foot of this card. "Edit design"
+//      reopens the fields in the pop-up.
 //
 // Which fields show, and in what order, still comes from the product's own spec form in the Four51
 // admin: the panel fetches specform.hcf for the product and lifts out its field elements
@@ -22,10 +25,11 @@
 // Saving creates the design (Variant.save) and opens /product/:id/:variantID, the same page the
 // old spec form went to. Used by the ModernTheme PDT only where ProductCtrl.useDesigner() says so;
 // cart and approval edits keep the old spec-form page.
-four51.app.directive('variabledesigner', ['$http', '$templateCache', '$location', '$route', '$timeout', 'Variant',
-function($http, $templateCache, $location, $route, $timeout, Variant) {
-	// Which tab was open, carried across the reload after deleting a design.
-	var remembered = { product: null, mode: null };
+four51.app.directive('variabledesigner', ['$http', '$templateCache', '$location', '$route', '$timeout', '$document', 'Variant',
+function($http, $templateCache, $location, $route, $timeout, $document, Variant) {
+	// Reopens the saved designs after the reload that follows deleting one.
+	var remembered = { product: null, reopen: null };
+	var FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 	var SPEC_REF = /^\s*Variant\.Specs\.([A-Za-z0-9_\-]+)\s*$/;
 
 	function isOther(option) {
@@ -99,7 +103,10 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 		link: function(scope, element) {
 			var design = scope.design = {
 				active: false,
-				mode: 'new',
+				// null, or the pop-up that's open: 'new', 'edit' or 'previous'.
+				modal: null,
+				// Always false now that editing happens in the pop-up. The PDT still reads it to
+				// hide the variant buttons and the order foot while editing inline.
 				editing: false,
 				working: null,
 				fields: [],
@@ -120,7 +127,7 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 			};
 			var templateFields = null;
 			var templateFor = null;
-			var modeChosen = false;
+			var opener = null;
 
 			function product() {
 				return scope.LineItem && scope.LineItem.Product;
@@ -255,13 +262,8 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 				design.active = !!(p && angular.isFunction(scope.useDesigner) && scope.useDesigner());
 				if (!design.active) return;
 
-				if (!modeChosen) {
-					modeChosen = true;
-					if (remembered.product === p.InteropID && remembered.mode) design.mode = remembered.mode;
-					else design.mode = scope.canCreateVariant === false ? 'previous' : 'new';
-					remembered.product = remembered.mode = null;
-				}
-				design.editing = false;
+				var reopen = remembered.product === p.InteropID ? remembered.reopen : null;
+				remembered.product = remembered.reopen = null;
 				design.error = null;
 				design.confirmDelete = null;
 
@@ -275,42 +277,101 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 				design.hasOrderSpecs = Object.keys(orderSpecs).length > 0;
 
 				design.working = scope.LineItem.Variant ? null : newDesign();
-				if (design.mode === 'previous') loadPreviews();
 				loadForm();
+				if (reopen && !scope.LineItem.Variant) design.open(reopen);
 			}
 
-			design.showNew = function() {
-				design.mode = 'new';
-				design.error = null;
-			};
+			// --- The pop-up ---------------------------------------------------------------------
 
-			design.showPrevious = function() {
-				design.mode = 'previous';
-				design.error = null;
-				loadPreviews();
-			};
+			function modalEl() {
+				return element[0].querySelector('.mtv-modal');
+			}
 
-			design.edit = function() {
-				design.working = prepare(angular.copy(scope.LineItem.Variant));
-				design.editing = true;
-				design.submitted = false;
-				design.error = null;
-				render();
-				$timeout(function() {
-					if (element[0].scrollIntoView) element[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+			function lockPage(on) {
+				angular.element($document[0].body).toggleClass('mtv-modal-open', !!on);
+			}
+
+			// Escape closes; Tab and Shift+Tab stay inside the pop-up.
+			function onKey(e) {
+				if (!design.modal) return;
+				if (e.key === 'Escape' || e.keyCode === 27) {
+					scope.$apply(design.close);
+					return;
+				}
+				if (e.key !== 'Tab' && e.keyCode !== 9) return;
+				var box = modalEl();
+				if (!box) return;
+				var items = Array.prototype.filter.call(box.querySelectorAll(FOCUSABLE), function(el) {
+					return el.offsetWidth || el.offsetHeight;
 				});
+				if (!items.length) return;
+				var first = items[0], last = items[items.length - 1];
+				if (e.shiftKey && (document.activeElement === first || document.activeElement === box)) {
+					last.focus();
+					e.preventDefault();
+				} else if (!e.shiftKey && document.activeElement === last) {
+					first.focus();
+					e.preventDefault();
+				}
+			}
+
+			// The first field, or the pop-up itself while the form is still loading.
+			function focusModal() {
+				$timeout(function() {
+					var box = modalEl();
+					if (!box) return;
+					var target = box.querySelector('.mtv-modal-body input:not([type=hidden]), .mtv-modal-body select, .mtv-modal-body textarea, .mtv-modal-body button');
+					(target || box).focus();
+				}, 50);
+			}
+
+			design.open = function(kind, $event) {
+				opener = $event && $event.currentTarget || document.activeElement;
+				design.error = null;
+				design.submitted = false;
+				design.confirmDelete = null;
+				if (kind === 'previous') loadPreviews();
+				if (kind === 'new' && !design.working) design.working = newDesign();
+				design.modal = kind;
+				lockPage(true);
+				focusModal();
 			};
 
-			design.cancelEdit = function() {
-				design.editing = false;
-				design.error = null;
-				design.working = null;
+			design.edit = function($event) {
+				design.working = prepare(angular.copy(scope.LineItem.Variant));
 				render();
+				design.open('edit', $event);
 			};
+
+			design.close = function() {
+				if (!design.modal || design.saving) return;
+				if (design.modal === 'edit') {
+					design.working = null;
+					render();
+				}
+				design.modal = null;
+				design.error = null;
+				design.confirmDelete = null;
+				lockPage(false);
+				var back = opener;
+				opener = null;
+				if (back && back.focus && document.body.contains(back)) $timeout(function() { back.focus(); });
+			};
+			design.cancelEdit = design.close;
+
+			design.closeFromScrim = function($event) {
+				if ($event.target === $event.currentTarget) design.close();
+			};
+
+			$document.on('keydown', onKey);
+			scope.$on('$destroy', function() {
+				$document.off('keydown', onKey);
+				lockPage(false);
+			});
 
 			// Designs an admin set up can't be changed by the shopper, only copied.
 			design.canUpdate = function() {
-				return !!(design.editing && scope.LineItem.Variant && scope.LineItem.Variant.IsMpowerVariant);
+				return !!(design.modal === 'edit' && scope.LineItem.Variant && scope.LineItem.Variant.IsMpowerVariant);
 			};
 
 			design.save = function(asNew) {
@@ -326,8 +387,10 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 					return;
 				}
 				design.saving = true;
-				Variant.save(payload(asNew || (design.editing && !design.canUpdate())), function(data) {
+				Variant.save(payload(asNew || (design.modal === 'edit' && !design.canUpdate())), function(data) {
 					design.saving = false;
+					design.modal = null;
+					lockPage(false);
 					go(productPath(data.InteropID));
 				})['catch'](function(ex) {
 					design.saving = false;
@@ -337,6 +400,8 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 			};
 
 			design.use = function(v) {
+				design.modal = null;
+				lockPage(false);
 				$location.path(productPath(v.InteropID));
 			};
 
@@ -348,10 +413,14 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 					design.deleting = null;
 					design.confirmDelete = null;
 					if (scope.LineItem.Variant && scope.LineItem.Variant.InteropID === v.InteropID) {
+						design.modal = null;
+						lockPage(false);
 						$location.path(productPath());
 					} else {
 						remembered.product = product().InteropID;
-						remembered.mode = design.mode;
+						remembered.reopen = 'previous';
+						design.modal = null;
+						lockPage(false);
 						$route.reload();
 					}
 				}, function(ex) {
@@ -378,13 +447,11 @@ function($http, $templateCache, $location, $route, $timeout, Variant) {
 				return !!(design.active && design.proof && design.proof.spec.Value !== design.proof.yes.Value);
 			};
 
-			// 'done', 'on' or '' for step 1 (design), 2 (review proof) and 3 (add to cart).
+			// 'done', 'on' or '' for step 1 (design) and 2 (review & add to cart).
 			design.step = function(n) {
-				var designing = !scope.LineItem.Variant || design.editing;
+				var designing = !scope.LineItem.Variant;
 				if (n === 1) return designing ? 'on' : 'done';
-				if (designing) return '';
-				if (n === 2) return design.proofPending() ? 'on' : 'done';
-				return design.proofPending() ? '' : 'on';
+				return designing ? '' : 'on';
 			};
 
 			scope.$watch('LineItem.Product', function(p) {

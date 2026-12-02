@@ -1,7 +1,8 @@
 /* Baylor Scott & White Health (BSWH) brand layer for ModernTheme.
 
-   Loaded after custom.css (index.html). custom.css stays identical to ModernTheme so upstream
-   fixes merge cleanly. Everything Baylor-specific lives here:
+   Loaded after custom.css by site.json's theme.stylesheet (ModernTheme's siteConfigService.js),
+   so index.html and every other theme file stay identical to ModernTheme and upstream fixes
+   merge cleanly. Everything Baylor-specific lives here:
      1. Tokens        - the --mt-color-* variables custom.css already runs on, set to the
                         BSWH palette (Brand Guidelines v1.0, 2023, pp. 22-32).
      2. Base          - type, links, focus, form controls.
@@ -139,8 +140,8 @@ textarea:focus-visible,
     outline-offset: 2px;
 }
 
-/* Inputs: a 3:1 border so the field edge is visible (WCAG 1.4.11), and 16px text on phones so
-   iOS doesn't zoom the page on focus (pinch zoom stays available - see index.html viewport). */
+/* Inputs: a 3:1 border so the field edge is visible (WCAG 1.4.11). The 16px phone text that
+   stops iOS zooming on focus is now in ModernTheme's custom.css. */
 .form-control,
 input[type="text"],
 input[type="search"],
@@ -151,15 +152,6 @@ input[type="password"],
 select,
 textarea {
     border-color: var(--bsw-medium-gray);
-}
-
-@media (max-width: 767px) {
-    .form-control,
-    input,
-    select,
-    textarea {
-        font-size: 16px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,7 +170,8 @@ textarea {
 .mt-hero {
     background-image: repeating-linear-gradient(120deg, #ECEDED, #ECEDED 22px, #DDE0E1 22px, #DDE0E1 44px);
 }
-.mt-hero-image:before {
+.mt-hero-image:before,
+.mt-cat-banner-text--image:before {
     background: linear-gradient(90deg, rgba(54,66,72,0.72), rgba(54,66,72,0.25));
 }
 .mt-btn-accent,
@@ -192,7 +185,8 @@ textarea {
 .mt-lightbox-modal-image,
 .mt-pdt .view-form-icon .form-control,
 .mt-pdt .quantity .form-control,
-.mtv-toggle button,
+.mtv-modal,
+.mtv-btn,
 .mt-login .mt-field input,
 .mt-cart .mt-field-row input,
 .mt-cart .mt-field-row select,
@@ -213,9 +207,8 @@ textarea {
 }
 .mt-tile,
 .mt-placeholder-photo,
-.mt-dept-tile,
-.mt-dept-tile .mt-placeholder-photo,
 .mt-product-card,
+.mt-single-brand-title img,
 .mt-cat-dropdown,
 .mt-category-message,
 .mt-price-note,
@@ -228,6 +221,9 @@ textarea {
 .mt-lightbox-thumb,
 .mtv-card,
 .mtv-count,
+.mtv-choice,
+.mtv-choice-ic,
+.mtv-x,
 .mtv-primary,
 .mtv-error,
 .mtv-item,
@@ -269,7 +265,12 @@ textarea {
 .mt-cart-toast-photo,
 .mt-cart-toast-close,
 .mt-minicart-panel,
-.mt-minicart-item-photo {
+.mt-minicart-item-photo,
+.mt-insights-card,
+.mt-insights-frame,
+.mt-row-skeleton,
+.mt-cat-banner,
+.mt-cat-banner-text {
     border-radius: 0;
 }
 .mt-placeholder-photo {
@@ -289,6 +290,12 @@ textarea {
 }
 .mtv-steps li.done .mtv-step-n {
     border-color: #156250;
+}
+.mtv-scrim {
+    background: rgba(54,66,72,0.5);
+}
+.mtv-modal-foot {
+    border-radius: 0 0 4px 4px;
 }
 .mt-pdt .mtv .input-group-addon:first-child,
 .mt-checkout-card .input-group-addon:first-child,
@@ -373,10 +380,19 @@ textarea {
 .mt-header .dropdown-menu {
     box-shadow: 0 1px 2px rgba(54,66,72,0.06), 0 12px 28px rgba(54,66,72,0.14);
 }
+.mt-insights-card {
+    box-shadow: 0 4px 16px rgba(54,66,72,0.06);
+}
 @media (max-width: 767px) {
+    .mtv-modal {
+        border-radius: 4px 4px 0 0;
+    }
     .mt-cart-item-photo,
     .mt-oli-thumb,
-    .mt-oli-stats {
+    .mt-oli-stats,
+    .mt-insights-card,
+    .mt-cat-banner,
+    .mt-cat-banner-text {
         border-radius: 0;
     }
 }
@@ -750,12 +766,6 @@ textarea {
 .mt-cart-badge {
     background: var(--bsw-yellow);
     color: var(--bsw-dark-gray);
-}
-
-/* --- Punchout --- */
-.mt-punchout-help {
-    margin-top: 10px;
-    color: var(--mt-color-muted);
 }
 
 /* ===== BSWH: 4. Client polish ===== */
