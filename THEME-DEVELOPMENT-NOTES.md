@@ -1279,7 +1279,10 @@ page, and owners of several brands get a page of all their brands. Everything is
   Previewed live (signed in) by setting `--mt-logo-height` before the paste: at 38 the wordmark
   is 200 x 38, just under the 42px search field, and the header goes from 123px to 113px tall
   (289 x 55 before; 44 would be 232 x 44, 115px). On a 390px phone, at 24 it is 123 x 24 and the
-  account button fits; at 34 (152 x 34) that button ran off the right edge.
+  account button fits; at 34 (152 x 34) that button ran off the right edge. Checked live after the
+  paste: site.json and the CSS variables read 38/24, the desktop logo is 200 x 38 with a 113px
+  header, and in a 390px frame the logo is 123 x 24 with the account button inside the screen
+  and no sideways scroll.
   `MollyMaid` got its banner on 2026-12-01 (see the Molly Maid move below). `Rainbow Restoration`
   got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
   2.7:1, its wording is in the artwork, no phone version yet). Replaced 2026-12-01 by
@@ -1481,7 +1484,9 @@ matches; 37001f1e then added plurals and product IDs.
   `{{(productCount == 1 ? 'product' : 'products') | r | xlat}}`. Angular 1.2 parses the
   ternary, and both words still pass through `r` (WhiteLabel replacements) and `xlat`.
   Checked with the live site's `$interpolate` for 0, 1, 2 and 24 before committing. The home
-  page's "Shop all N products" links already only show above 1.
+  page's "Shop all N products" links already only show above 1. Live after deploying 318be6a7:
+  search "towel" reads "1 product", "pen" "2 products", "mmd" "24 products"; the Rainbow
+  Restoration category page reads "3 products".
 
 ## The address form saves on submit only
 
