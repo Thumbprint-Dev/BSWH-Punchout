@@ -202,7 +202,9 @@ textarea {
 .mt-search-form .mt-field-row input,
 .mt-error-modal,
 .mt-error-modal-close,
-.mt-verify-modal .mt-verify-option {
+.mt-verify-modal .mt-verify-option,
+.mt-signup-form input,
+.mt-signup-btn {
     border-radius: 4px;
 }
 .mt-tile,
@@ -270,7 +272,8 @@ textarea {
 .mt-insights-frame,
 .mt-row-skeleton,
 .mt-cat-banner,
-.mt-cat-banner-text {
+.mt-cat-banner-text,
+.mt-signup-msg:not(:empty) {
     border-radius: 0;
 }
 .mt-placeholder-photo {
@@ -1019,4 +1022,138 @@ textarea {
     .mt-hero.mt-hero-image {
         --bsw-photo: 200px;
     }
+}
+
+/* ===== BSWH: 5. Home page design (2026-12 mockup: home.sections, nav, footer) =====
+   The theme builds the sections (partials/home/*.html) from site.json; this block only colours
+   them. Sizes and colours are variables here so they can follow the Illustrator file when it
+   arrives. Contrast (WCAG AA) was checked against the mockup and fixed where it fell short:
+   - Nav text is white, bold and 15px on Dark Purple (10:1). The current page gets a Yellow
+     underline, not Yellow text, which is under 4.5:1 on the lighter purple.
+   - Yellow buttons ("shop now", "Order now") keep Dark Gray text (5.9:1); white fails (1.7:1).
+   - The sign-up and footer gradients run Dark Purple to a deep berry, not the mockup's pink:
+     white text on #D5647A is 3.2:1, on #9E2F5E it's 7:1.
+   - Tile labels and banner text sit on a dark shade (theme), not straight on the photo. */
+:root {
+    --bsw-purple-band: linear-gradient(90deg, var(--bsw-dark-purple) 0%, #74408F 100%);
+    --bsw-berry-band: linear-gradient(100deg, var(--bsw-dark-purple) 0%, #9E2F5E 100%);
+    --bsw-peach: #FDE6C6;
+
+    /* Section titles: small Dark Purple text over a Yellow rule. */
+    --mt-hs-title-color: var(--bsw-dark-purple);
+    --mt-hs-rule-color: var(--bsw-yellow);
+    --mt-hs-title-size: 17px;
+    --mt-hs-pad: 56px;
+
+    /* Product rows */
+    --mt-hs-arrow-bg: var(--bsw-dark-purple);
+    --mt-hs-arrow-color: var(--bsw-white);
+    --mt-scard-cta-bg: var(--bsw-yellow);
+    --mt-scard-cta-color: var(--bsw-dark-gray);
+
+    /* Promo banner */
+    --mt-promo-btn-bg: var(--bsw-white);
+    --mt-promo-btn-color: var(--bsw-dark-gray);
+    --mt-promo-bg: var(--bsw-dark-purple);
+
+    /* Mosaic */
+    --mt-mosaic-gap: 28px;
+    --mt-mosaic-row: 250px;
+
+    /* Sign-up and footer */
+    --mt-signup-bg: var(--bsw-berry-band);
+    --mt-signup-title-color: var(--bsw-yellow);
+    --mt-signup-btn-bg: var(--bsw-dark-purple);
+    --mt-site-footer-bg: var(--bsw-berry-band);
+}
+
+/* --- Header and nav: one purple band --- */
+.mt-header {
+    background: var(--bsw-purple-band);
+    border-bottom: 0;
+}
+.mt-header .mt-brand-logo {
+    /* The logo file is dark; on purple it shows white. */
+    filter: brightness(0) invert(1);
+}
+.mt-header .mt-header-btn {
+    border-color: rgba(255, 255, 255, 0.85);
+    background: transparent;
+    color: var(--bsw-white);
+}
+.mt-header .mt-header-btn:hover,
+.mt-header .mt-header-btn:focus {
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--bsw-white);
+}
+.mt-header .mt-header-btn:focus-visible,
+.mt-header .mt-search-toggle:focus-visible {
+    outline: 3px solid var(--bsw-yellow);
+    outline-offset: 2px;
+}
+.mt-header .mt-search-toggle {
+    color: var(--bsw-white);
+}
+/* "orders" is in the nav (site.json nav.links), so the header's own Order History button goes. */
+.mt-header [id="451qa_order_link"] {
+    display: none;
+}
+.mt-cat-nav {
+    background: transparent;
+    border-bottom: 0;
+}
+.mt-cat-nav-item > a {
+    color: var(--bsw-white);
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: lowercase;
+}
+.mt-cat-nav-item > a:hover,
+.mt-cat-nav-item > a:focus {
+    color: var(--bsw-white);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+}
+.mt-cat-nav-item > a.active {
+    color: var(--bsw-white);
+    box-shadow: inset 0 -3px 0 var(--bsw-yellow);
+}
+.mt-cat-nav-item > a:focus-visible {
+    outline: 3px solid var(--bsw-yellow);
+    outline-offset: 2px;
+}
+
+/* --- Sections --- */
+.mt-hs-title {
+    font-weight: 700;
+}
+#home-insulated-mugs {
+    /* The second product row uses Yellow arrows with Dark Gray glyphs, as in the mockup. */
+    --mt-hs-arrow-bg: var(--bsw-yellow);
+    --mt-hs-arrow-color: var(--bsw-dark-gray);
+}
+.mt-scard-name {
+    color: var(--bsw-dark-gray);
+}
+.mt-promo-btn {
+    font-weight: 700;
+}
+#home-shop-by-category .mt-mosaic-section,
+.mt-mosaic-section {
+    background: var(--bsw-peach);
+}
+.mt-signup-btn {
+    border: 1px solid rgba(255, 255, 255, 0.85);
+}
+.mt-hero-overlay-btn {
+    padding: 10px 28px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* --- Footer --- */
+.mt-site-footer .mt-site-footer-brand img {
+    filter: brightness(0) invert(1);
+}
+.mt-site-footer {
+    font-size: 14px;
 }
