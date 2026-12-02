@@ -2514,8 +2514,28 @@ body.mtv-modal-open {
 }
 
 /* Prefix/suffix boxes from the spec (e.g. an email field ending "@fairwinds.org"). */
+/* A flex row, so the stock "below 768px, stack the add-on under the box" rule
+   (.view-form-icon.view-form-icon-input-group .input-group-addon { display: block }) can't
+   drop "@fairwinds.org" under the Email box on phones. */
 .mt-pdt .mtv .input-group {
+    display: flex;
+    align-items: stretch;
     width: 100%;
+}
+
+.mt-pdt .mtv .input-group > .form-control {
+    flex: 1 1 auto;
+    float: none;
+    width: auto;
+    min-width: 0;
+}
+
+.mt-pdt .mtv .input-group > .input-group-addon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    width: auto;
+    white-space: nowrap;
 }
 
 .mt-pdt .mtv .input-group-addon {

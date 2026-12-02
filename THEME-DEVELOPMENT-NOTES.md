@@ -729,7 +729,9 @@ styles under `mtv-` in `custom.css`). It replaces the saved-design list and the 
 
 Side by side, each tile is only ~200px wide on desktop, so the icon sits above the words; a tile on
 its own row (only one choice, or phones) puts the icon on the left. Icons must exist in the site's
-Font Awesome 4 (`fa-clone` doesn't; "Previous designs" uses `fa-history`).
+Font Awesome 4 (`fa-clone` doesn't; "Previous designs" uses `fa-history`). Input groups (e.g. Email + "@fairwinds.org") are a flex row inside
+the panel, because a stock rule below 768px (`.view-form-icon.view-form-icon-input-group
+.input-group-addon { display: block }`) otherwise drops the add-on under the box on phones.
 
 `design.editing` is always false now (editing happens in the pop-up); it stays because the PDT
 reads it. The pop-up has no section headings - the fields run in spec-form order.
