@@ -1138,6 +1138,13 @@ textarea {
 .mt-promo-btn {
     font-weight: 700;
 }
+#home-brand-spotlights {
+    /* Show the Brand Spotlights photo at the design's proportions on desktop instead of a cropped strip (phones keep 260px). */
+    --mt-promo-height: clamp(320px, 52vw, 1004px);
+}
+#home-brand-spotlights .mt-promo-img {
+    object-position: center 30%;
+}
 #home-shop-by-category .mt-mosaic-section,
 .mt-mosaic-section {
     background: var(--bsw-peach);
@@ -1160,12 +1167,4 @@ textarea {
 }
 .mt-site-footer {
     font-size: 14px;
-}
-
-#home-brand-spotlights {
-    /* Show the Brand Spotlights photo at the design's proportions on desktop instead of a cropped strip (phones keep 260px). */
-    --mt-promo-height: clamp(320px, 52vw, 1004px);
-}
-#home-brand-spotlights .mt-promo-img {
-    object-position: center 30%;
 }
