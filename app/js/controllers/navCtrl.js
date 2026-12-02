@@ -112,6 +112,11 @@ function ($location, $route, $scope, $451, $timeout, $window, User, Order, Spend
         }
         return result;
     };
+    // site.json nav.categoriesMenu: the one "products" item is active on any category or
+    // product page.
+    $scope.isCategoryPage = function() {
+        return /^\/(catalog|product|kit)\//.test($location.path());
+    };
     // extension of above isActive in path
     $scope.isInPath = function(path) {
         var cur_path = $location.path().replace('/', '');

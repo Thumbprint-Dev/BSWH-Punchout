@@ -1,0 +1,17 @@
+<!-- home.sections "hero": the site's hero (site.json hero, or the user's groupHomes hero over it).
+     A finished-artwork banner (hero.showText false) shows its button over the image, placed by
+     the section's buttonPosition, instead of the whole image being one link. -->
+<div class="mt-hero mt-hero-artwork mt-hero-button-{{section.buttonPosition}}" ng-if="hero && isArtwork(hero)">
+    <img ng-src="{{bannerImage(hero)}}" class="mt-hero-artwork-img" alt="" />
+    <h1 class="mt-hero-artwork-heading" ng-if="hero.heading">{{hero.heading | r | xlat}}</h1>
+    <a ng-if="hero.showButton && hero.buttonHref && hero.buttonText" ng-href="{{hero.buttonHref}}" class="mt-btn-accent mt-hero-overlay-btn">{{hero.buttonText | r | xlat}}</a>
+</div>
+
+<div class="mt-hero" ng-if="hero && !isArtwork(hero)" ng-class="{'mt-hero-image': hero.image}" ng-style="bannerStyle(hero)">
+    <div class="mt-container">
+        <p class="mt-eyebrow" ng-if="hero.eyebrow">{{hero.eyebrow | r | xlat}}</p>
+        <h1 ng-if="hero.heading">{{hero.heading | r | xlat}}</h1>
+        <p class="mt-hero-sub" ng-if="hero.subheading">{{hero.subheading | r | xlat}}</p>
+        <a ng-if="hero.showButton && hero.buttonText" ng-href="{{hero.buttonHref}}" class="mt-btn-accent">{{hero.buttonText | r | xlat}}</a>
+    </div>
+</div>

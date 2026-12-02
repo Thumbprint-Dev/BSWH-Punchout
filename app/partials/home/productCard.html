@@ -1,0 +1,11 @@
+<!-- One product in a section row: the photo with its call to action (section.buttonText, e.g.
+     "Order now") shown over it on hover and keyboard focus, and the name under it. The whole
+     card is one link to the product page; the call to action is only its visible label. -->
+<a class="mt-scard" ng-href="{{productHref(product)}}">
+    <span class="mt-scard-media">
+        <img ng-if="product.LargeImageUrl || product.SmallImageUrl" ng-src="{{product.LargeImageUrl || product.SmallImageUrl}}" alt="" />
+        <span ng-if="!(product.LargeImageUrl || product.SmallImageUrl)" class="mt-placeholder-photo" aria-hidden="true"></span>
+        <span class="mt-scard-cta" aria-hidden="true">{{section.buttonText | r | xlat}}</span>
+    </span>
+    <span class="mt-scard-name" ng-class="{'sr-only': !section.showNames}">{{product.Name}}</span>
+</a>

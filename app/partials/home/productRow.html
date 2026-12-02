@@ -1,0 +1,14 @@
+<!-- A swipeable product row (featuredCarousel and categoryRow sections). Arrows scroll it by a
+     card (mtScrollRow); on touch screens they're hidden and the row is swiped. -->
+<div class="mt-hs-scroller" mt-scroll-row>
+    <button type="button" class="mt-hs-arrow mt-hs-arrow--prev" data-scroll="prev" aria-label="{{('Previous' | r | xlat) + ': ' + (section.heading || ('Products' | r | xlat))}}">
+        <i class="fa fa-angle-left" aria-hidden="true"></i>
+    </button>
+    <ul class="mt-hs-track" aria-label="{{section.heading || ('Products' | r | xlat)}}">
+        <li class="mt-hs-card mt-hs-card--loading" ng-if="sectionProducts[section.id].loading" ng-repeat="n in rowSkeletonCards"><span class="mt-row-skeleton"></span></li>
+        <li class="mt-hs-card" ng-repeat="product in sectionProducts[section.id].products" ng-include="'partials/home/productCard.html'"></li>
+    </ul>
+    <button type="button" class="mt-hs-arrow mt-hs-arrow--next" data-scroll="next" aria-label="{{('Next' | r | xlat) + ': ' + (section.heading || ('Products' | r | xlat))}}">
+        <i class="fa fa-angle-right" aria-hidden="true"></i>
+    </button>
+</div>

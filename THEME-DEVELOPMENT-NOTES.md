@@ -1587,6 +1587,59 @@ once at boot and adds it to every page, the login page included.
 - Punchout sites put company-specific punch-in work here, listening for the theme's
   `punchout:start` event (see "Punchout").
 
+## A site's own home page: `home.sections`, plus `nav` and `footer`
+
+`site.json` `home.sections` is an ordered list of sections that replaces the standard home page
+(hero, tiles, quick actions, featured) for that site. A site without it keeps the standard home
+page exactly. First used by BSWH (2026-12-02 mockup). Each section type is built once in the
+theme (`partials/home/<type>.html`, styles under "Configurable home page" in `custom.css`);
+company content goes in site.json and company colours in the site's brand stylesheet.
+
+- **Parsing** (`siteConfigService.js`, `homeSections()`): unknown `type`, a categoryRow with no
+  `category`, an empty promo or mosaic are skipped with a console warning. Every section gets a
+  unique `id` (its own, slugged, or its type), rendered as `#home-<id>` for brand-stylesheet
+  hooks. `signup` is dropped until `provider` is `"form"` and `action` is https.
+- **No flash**: `CategoryCtrl` sets `siteReady` when site.json lands, and both the sections
+  (`hasSections()`) and the standard home (`.mt-home-classic`) wait for it.
+- **Types**: `hero` (the site's hero; an artwork hero with `showButton` gets its button over the
+  photo at `buttonPosition`), `featuredCarousel` (the Featured category the standard home
+  already loads, or `category`), `categoryRow` (`Product.list`, so rows load in parallel without
+  the shared search cache), `promoBanner`, `categoryMosaic` (CSS grid, `grid-auto-flow: dense`;
+  wide = span 2 columns, tall = span 2 rows; 2 columns under 768px, 1 under 480px), `signup`.
+- **Product cards** in rows are `partials/home/productCard.html`: one link per product, its
+  call to action (`buttonText`, "Order now") shown over the photo on hover **and** keyboard
+  focus, `aria-hidden` so the link reads as the product name. Not `mtProductCard` (price, add to
+  cart, favorites): the design is photo-led and "Order now" opens the product page, which also
+  handles products with options.
+- **Rows** (`js/directives/scrollRow.js`, `mt-scroll-row`): a horizontal scroll list with
+  scroll-snap; arrow buttons scroll one card and disable at each end, and are hidden on touch
+  screens (`@media (hover: none), (pointer: coarse)`) and when nothing overflows. No autoplay
+  (WCAG 2.2.2). Each row handles its own buttons, so several rows can share a page.
+- **Sign-up**: client-side email check, then a `no-cors` POST of `{ <fieldName>: email }` to
+  `action`. The answer of a cross-site no-cors post can't be read, so "sent" means the request
+  went out; a provider with an API (HubSpot) can report real errors when added. Messages are in a
+  `role="status"` live region.
+- **`nav`** (`nav.html`, `navCtrl.isCategoryPage`): `homeLink` (a first Home item),
+  `categoriesMenu` (every top-level category in one dropdown, opening on hover and
+  `:focus-within`), `links` (after the categories).
+- **`footer`** (`js/directives/siteFooter.js`, `partials/controls/siteFooter.html`): its own
+  directive above `<copyright>`, which is hidden for UnBrandedSite users. Columns are
+  `{ heading, links }` (a plain list of links also works).
+- **Trap: the theme's clearfix.** Lists and `.mt-container` get `::before/::after { content: " ";
+  display: table }`; inside a grid or flex row those are items. The mosaic's first cell came out
+  empty. The new grids and rows switch them off.
+- **Trap: `ng-style` can't set CSS custom properties** (jqLite sets `style[name]`). The tile tint
+  uses `ng-attr-style="--mt-tile-overlay: ..."`; safe because the value is validated as a colour.
+- **Previewing before deploy, with real data**: a local server serves the working theme (plus a
+  client repo's site.json, brand CSS and images) to a same-origin frame written into a signed-in
+  storefront tab: the theme's `index.html` with its tokens filled, the anti-clickjack block
+  removed, js/css/lib pointed at the local server, and an `$http` interceptor sending
+  `partials/`, `site.json` and `custom-scripts.html` there too. The frame shares the tab's
+  session cookie, so it must not be able to sign the tab out: its `Security.clear` is a no-op
+  (the first try signed the real tab out). Size the frame to 1280, 768 or 375 for screenshots;
+  give it the content height only with `body section { min-height: 0 }`, or vh-based
+  min-heights stretch with it.
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme

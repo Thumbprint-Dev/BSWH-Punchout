@@ -124,7 +124,19 @@
 
     <nav class="mt-cat-nav" aria-label="{{'Product categories' | r | xlat}}" ng-if="tree.length">
         <div class="mt-container mt-cat-nav-row">
-            <div class="mt-cat-nav-item" ng-repeat="cat in tree | filter:isNavCategory" ng-class="{'has-children': cat.SubCategories.length}">
+            <!-- site.json nav.homeLink: a Home item first, labelled with its value. -->
+            <div class="mt-cat-nav-item" ng-if="site.nav.homeLink">
+                <a href="catalog" ng-class="{active: isActive('catalog')}">{{site.nav.homeLink | r | xlat}}</a>
+            </div>
+            <!-- site.json nav.categoriesMenu: every top-level category in one dropdown under this
+                 label, instead of an item each. -->
+            <div class="mt-cat-nav-item has-children" ng-if="site.nav.categoriesMenu">
+                <a href="catalog" class="mt-cat-nav-menu" aria-haspopup="true" ng-class="{active: isCategoryPage()}">{{site.nav.categoriesMenu | r | xlat}} <i class="fa fa-angle-down" aria-hidden="true"></i></a>
+                <div class="mt-cat-dropdown">
+                    <a ng-repeat="cat in tree | filter:isNavCategory" ng-href="catalog/{{cat.InteropID}}" ng-class="{active: isCategoryActive(cat)}" ng-bind-html="cat.Name"></a>
+                </div>
+            </div>
+            <div class="mt-cat-nav-item" ng-if="!site.nav.categoriesMenu" ng-repeat="cat in tree | filter:isNavCategory" ng-class="{'has-children': cat.SubCategories.length}">
                 <a ng-href="catalog/{{cat.InteropID}}" ng-class="{active: isCategoryActive(cat)}" ng-bind-html="cat.Name"></a>
                 <div class="mt-cat-dropdown" ng-if="cat.SubCategories.length">
                     <a ng-repeat="sub in cat.SubCategories" ng-href="catalog/{{sub.InteropID}}" ng-class="{active: isInPath(sub.InteropID)}" ng-bind-html="sub.Name"></a>
@@ -135,6 +147,10 @@
                  anyone typing an address. -->
             <div class="mt-cat-nav-item" ng-repeat="dash in insightsLinks()">
                 <a id="451qa_insights_link{{dash.id ? '_' + dash.id : ''}}" ng-href="{{dashboardPath(dash)}}" ng-class="{active: isActive(dashboardPath(dash))}">{{dash.label | r | xlat}}</a>
+            </div>
+            <!-- site.json nav.links: extra links after the categories, e.g. "custom requests". -->
+            <div class="mt-cat-nav-item" ng-repeat="item in site.nav.links">
+                <a ng-href="{{item.href}}" ng-class="{active: isActive(item.href)}" ng-attr-target="{{item.external ? '_blank' : undefined}}" ng-attr-rel="{{item.external ? 'noopener' : undefined}}">{{item.label | r | xlat}}</a>
             </div>
         </div>
     </nav>

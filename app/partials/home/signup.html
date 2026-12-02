@@ -1,0 +1,16 @@
+<!-- home.sections "signup": a heading, an email field and a button. Only shown once a destination
+     is set (provider "form" + an https action); SiteConfig drops it until then. -->
+<div class="mt-hs mt-signup" ng-style="sectionStyle(section)" ng-init="state = signupState(section)">
+    <div class="mt-container">
+        <h2 class="mt-hs-title" ng-if="section.heading"><span>{{section.heading | r | xlat}}</span></h2>
+        <p class="mt-signup-text" ng-if="section.text">{{section.text | r | xlat}}</p>
+        <form class="mt-signup-form" novalidate ng-submit="submitSignup(section)">
+            <label class="sr-only" for="signup-email-{{section.id}}">{{'Email address' | r | xlat}}</label>
+            <input id="signup-email-{{section.id}}" type="email" autocomplete="email" ng-model="state.email" placeholder="{{section.placeholder | r | xlat}}"
+                   aria-describedby="signup-msg-{{section.id}}" aria-invalid="{{state.status == 'invalid'}}" />
+            <button type="submit" class="mt-signup-btn" ng-disabled="state.status == 'sending'">{{section.buttonText | r | xlat}}</button>
+        </form>
+        <p id="signup-msg-{{section.id}}" class="mt-signup-msg" role="status" aria-live="polite"
+           ng-class="{'mt-signup-msg--error': state.status == 'invalid' || state.status == 'error'}">{{state.message | r | xlat}}</p>
+    </div>
+</div>

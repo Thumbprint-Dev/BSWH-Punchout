@@ -59,6 +59,7 @@
         </section>
         <mt-cart-toast class="hidden-print"></mt-cart-toast>
         <section class="hidden-print">
+            <mt-site-footer ng-if="user"></mt-site-footer>
             <copyright ng-if="!user.Permissions.contains('UnBrandedSite')" />
         </section>
     </section>
@@ -226,6 +227,8 @@
     <script src="js/directives/headerHeight.js" data-group="source"></script>
     <script src="js/directives/giftcard.js" data-group="source"></script>
     <script src="js/directives/copyright.js" data-group="source"></script>
+    <script src="js/directives/siteFooter.js" data-group="source"></script>
+    <script src="js/directives/scrollRow.js" data-group="source"></script>
     <script src="js/directives/ordersummary.js" data-group="source"></script>
     <script src="js/directives/orderdetails.js" data-group="source"></script>
     <script src="js/directives/ordershipping.js" data-group="source"></script>

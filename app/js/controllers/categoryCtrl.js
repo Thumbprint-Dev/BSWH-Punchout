@@ -107,7 +107,12 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	}
 
 	function fetchFeatured(next) {
-		if (!$scope.featuredCategory) return next();
+		if (!$scope.featuredCategory) {
+			// No Featured category: an empty list (rather than none) tells a featuredCarousel
+			// section it has finished loading.
+			$scope.featuredProducts = [];
+			return next();
+		}
 		Product.search($scope.featuredCategory.InteropID, null, null, function (products) {
 			$scope.featuredProducts = realProducts(products);
 			next();
@@ -169,6 +174,8 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 
 	SiteConfig.loaded.then(function() {
 		siteLoaded = true;
+		$scope.siteReady = true;
+		loadSectionProducts();
 		refreshForUser();
 	});
 	$scope.$watch('user', function(user) {
@@ -248,6 +255,92 @@ function ($routeParams, $sce, $scope, $rootScope, $window, $451, Category, Produ
 	}
 	// Placeholder cards while a row loads (the template trims them to the row size).
 	$scope.rowSkeletonCards = [0, 1, 2, 3];
+
+	// ---- site.json home.sections: a configurable home page -----------------------------------
+	// A site with sections gets them, in order, in place of the standard home page (hero, tiles,
+	// quick actions, featured). Without sections nothing here runs. The home page waits for
+	// site.json either way (siteReady), so neither version flashes before the other.
+	$scope.hasSections = function() {
+		return !!($scope.siteReady && $scope.site && $scope.site.home && $scope.site.home.sections && $scope.site.home.sections.length);
+	};
+	$scope.sectionTemplate = function(section) {
+		return 'partials/home/' + section.type + '.html';
+	};
+
+	// Products for featuredCarousel (its own category, or the Featured category's products the
+	// standard home already loads) and categoryRow sections, keyed by section id.
+	$scope.sectionProducts = {};
+	function loadSectionProducts() {
+		if (!$scope.isHome || !$scope.hasSections()) return;
+		angular.forEach($scope.site.home.sections, function(section) {
+			if (section.type !== 'categoryRow' && section.type !== 'featuredCarousel') return;
+			var entry = $scope.sectionProducts[section.id] = { loading: true, products: [] };
+			if (!section.category) {
+				// The Featured category's products, which the home page already loads.
+				$scope.$watch('featuredProducts', function(list) {
+					if (!list) return;
+					entry.products = list.slice(0, section.limit);
+					entry.loading = false;
+				});
+				return;
+			}
+			Product.list(section.category, section.limit).then(function(result) {
+				entry.products = realProducts(result.products).slice(0, section.limit);
+				entry.loading = false;
+			}, function() {
+				entry.loading = false;
+			});
+		});
+	}
+	$scope.productHref = function(product) {
+		return (product.Type == 'Kit' ? 'kit' : 'product') + '/' + product.InteropID;
+	};
+	$scope.mosaicTileClass = function(tile) {
+		return 'mt-mosaic-tile--' + tile.size + ' mt-mosaic-tile--label-' + tile.labelPosition;
+	};
+	$scope.sectionStyle = function(section) {
+		return section.background ? { 'background-color': section.background } : {};
+	};
+
+	// Sign-up (provider "form"): posts the address to the section's action. The post is
+	// cross-site and its answer can't be read (no-cors), so a request that goes out counts as
+	// sent; one that can't be sent shows the error. A provider with a real API (HubSpot) can
+	// report its own errors when added.
+	var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+	$scope.signup = {};
+	$scope.signupState = function(section) {
+		return $scope.signup[section.id] || ($scope.signup[section.id] = { email: '', status: '', message: '' });
+	};
+	$scope.submitSignup = function(section) {
+		var state = $scope.signupState(section);
+		var email = (state.email || '').trim();
+		if (!EMAIL.test(email)) {
+			state.status = 'invalid';
+			state.message = 'Enter a valid email address, like name@example.com.';
+			return;
+		}
+		if (!$window.fetch || !$window.FormData) {
+			state.status = 'error';
+			state.message = section.errorText;
+			return;
+		}
+		state.status = 'sending';
+		state.message = '';
+		var body = new $window.FormData();
+		body.append(section.fieldName, email);
+		$window.fetch(section.action, { method: 'POST', mode: 'no-cors', body: body }).then(function() {
+			$scope.$apply(function() {
+				state.status = 'done';
+				state.message = section.successText;
+				state.email = '';
+			});
+		}, function() {
+			$scope.$apply(function() {
+				state.status = 'error';
+				state.message = section.errorText;
+			});
+		});
+	};
 
 	// Banners: a phone (under 768px, the theme's phone breakpoint) gets mobileImage when set.
 	var phoneQuery = $window.matchMedia ? $window.matchMedia('(max-width: 767px)') : null;
