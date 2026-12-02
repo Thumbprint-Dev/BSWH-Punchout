@@ -707,16 +707,32 @@ payment methods at all.
 Variable (`VariableText`) products are designed on the product page itself, in
 `<variabledesigner>` (`js/directives/variableDesigner.js`, `partials/controls/variableDesigner.html`,
 styles under `mtv-` in `custom.css`). It replaces the saved-design list and the separate
-`specform.hcf` page, in three steps:
+`specform.hcf` page, in two steps:
 
-1. **Design.** "Create new" shows the design fields; "Choose previous design" lists saved designs
-   with "Use this design" and, for the shopper's own (`IsMpowerVariant`), a trash can with an inline
-   confirm. Saving calls `Variant.save` and opens `/product/:id/:variantID`, as the old page did.
-2. **Review proof.** The proof shows on the left (`productLightbox.js` puts a variable product's
-   `Variant.PreviewUrl` first), with View PDF and Edit design. The card sums up the design. A
+1. **Design.** Two choice tiles: "Create new design" (shown when `canCreateVariant`) and "Previous
+   designs" (shown when the product has saved designs, with a count). Each opens a pop-up
+   (`design.modal` = `'new'`, `'edit'` or `'previous'`) so the page stays short; on phones (767px
+   and below) the pop-up is a sheet from the bottom. The new/edit pop-up holds the design fields,
+   with Cancel and "Save design & create proof". The previous pop-up lists saved designs with "Use
+   this design" and, for the shopper's own (`IsMpowerVariant`), a trash can with an inline confirm.
+   Saving calls `Variant.save` and opens `/product/:id/:variantID`, as the old page did. The
+   pop-up closes on Escape, Cancel, the X or a click outside it (not while saving), keeps Tab inside
+   itself, locks page scroll (`body.mtv-modal-open`) and returns focus to the button that opened it.
+   After deleting a design the page reloads and the saved-designs pop-up opens again.
+2. **Review & add to cart.** Proof review and adding to the cart happen on the same screen, so
+   they're one step. The proof shows on the left (`productLightbox.js` puts a variable product's
+   `Variant.PreviewUrl` first), with View PDF and Edit design. The card sums up the design; "Edit
+   design" reopens the fields in the pop-up and "Start a new design" goes back to step 1. A
    line-item dropdown whose name or label mentions "proof" and has a "Yes..." answer becomes one
-   checkbox that sets that answer; Add To Cart stays disabled until it's ticked.
-3. **Add to cart.** The PDT's own quantity and Add To Cart, styled as the card's foot (`mtv-card-foot`).
+   checkbox that sets that answer; Add To Cart stays disabled until it's ticked. The PDT's own
+   quantity and Add To Cart are styled as the card's foot (`mtv-card-foot`).
+
+Side by side, each tile is only ~200px wide on desktop, so the icon sits above the words; a tile on
+its own row (only one choice, or phones) puts the icon on the left. Icons must exist in the site's
+Font Awesome 4 (`fa-clone` doesn't; "Previous designs" uses `fa-history`).
+
+`design.editing` is always false now (editing happens in the pop-up); it stays because the PDT
+reads it. The pop-up has no section headings - the fields run in spec-form order.
 
 - **Fields still come from the product's spec form in admin.** The panel fetches `specform.hcf` for
   the product and lifts out its field elements (`customtextfield`, `customselectionfield`,
@@ -725,7 +741,7 @@ styles under `mtv-` in `custom.css`). It replaces the saved-design list and the 
   still apply. Wrappers, conditions (`ng-show` etc.) and anything else in the spec form are not
   carried over - a product whose spec form relies on those needs the old page. If no fields are
   found, the panel links to the old form instead.
-- **Layout follows the spec form.** Fields in the same `<div class="row">` of the product's spec
+- **Layout follows the spec form,** inside the pop-up. Fields in the same `<div class="row">` of the product's spec
   form (as set up in Storefront 2.0) share a row, each as wide as its `col-md-*` class (falling back
   to `col-lg`, then `col-sm`/`col-xs`) on a 12-column grid; below 992px they use their
   `col-sm`/`col-xs` width. So to put Phone and its extension side by side, give them one row in the
@@ -1582,6 +1598,18 @@ to push the new object in as well.
   testing the SAME sequence against a different, known-simple product before concluding a fix
   didn't work - it can reveal that a specific item's own server-side data is flaky for unrelated
   reasons, rather than the fix being incomplete.
+- **Try an undeployed change in a signed-in live tab** when the only way in is "log in as" from the
+  Four51 admin (no password, so `devserver.mjs` on localhost can't be signed in to). Serve the
+  changed files from a tiny local server on `127.0.0.1` that sends
+  `Access-Control-Allow-Origin: https://thumbprint.four51ordercloud.com` and
+  `Access-Control-Allow-Private-Network: true` (Chrome lets an https page fetch from localhost).
+  Then, in the live tab: put the new partial in `$templateCache` under its `templateUrl`; run the
+  new directive file with a stand-in `four51.app.directive` that captures the factory, `invoke` it,
+  and copy its `link` onto the registered definition (`injector.get('<name>Directive')[0]`, set both
+  `.link` and `.compile`); add the new CSS in a `<style>`; then `$route.reload()`. Only this tab
+  changes, and a full page load undoes it, so move around with `$location.path()`. Swap
+  `Variant.save`/`delete` (or whatever writes) for no-ops first. The admin "log in as" session
+  expires after a while, which drops the tab back to the sign-in page.
 - **`:has()` is safe to use in this theme's CSS** for scoping a rule to one specific structural
   relationship without touching a shared base rule everywhere else (e.g.
   `.mt-section:has(> .mt-quick-actions)` to tighten the gap after just one particular section,

@@ -11,7 +11,7 @@
 // In text, `backticks` show as code and **double stars** as bold. Nothing else is parsed.
 
 window.GUIDE = {
-	updated: '2026-12-01',
+	updated: '2026-12-02',
 
 	// Category/product IDs in a map, leaving out _notes.
 	idKeys: function(o) { return o && typeof o === 'object' && !Array.isArray(o) ? Object.keys(o).filter(function(k) { return k.charAt(0) !== '_'; }) : []; },
@@ -609,6 +609,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-02', feature: '', commit: '', text: 'Design panel on variable products (e.g. Fairwinds business cards): two tiles, "Create new design" and "Previous designs", each opening a pop-up (a bottom sheet on phones) so the page stays short. Proof review and Add To Cart are now one step. Built in, nothing to set; field layout still comes from the product\'s spec form.' },
 		{ date: '2026-12-01', feature: 'name-logo', commit: '', text: 'Neighborly\'s logo taken down about 30%: `height` 38 (was 55), `mobileHeight` 24 (was 34).' },
 		{ date: '2026-12-01', feature: '', commit: '', text: 'Counts read "1 product" and "1 item" instead of "1 products" and "1 items" (search, category pages, kits).' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Rainbow Restoration\'s new banner (2172 × 724) and its first phone version (1080 × 1080) on Neighborly.' },
