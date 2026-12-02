@@ -80,11 +80,36 @@ textarea {
     font-family: var(--mt-font-body);
 }
 
-/* The page background behind short pages (login), where bootstrap-451.css's own gray showed
-   below the content. */
+/* Pages sit on white. The theme paints each page's wrapper with --mt-color-bg; BSWH keeps that
+   whisper of Light Gray only for the small panels inside pages (spec boxes, hovers, input
+   add-ons), so they still stand apart from the white around them. */
+body,
+.mt-home,
+.mt-plp,
+.mt-pdt,
+.mt-login,
+.mt-cart,
+.mt-checkout,
+.mt-account-page,
+.mt-addresses,
+.mt-address-edit,
+.mt-search-results,
+.mt-messages,
+.mt-contact,
+.mt-legal,
+.mt-faq,
+.mt-favorites,
+.mt-report-view,
+#content > .container-view {
+    background: var(--bsw-white);
+}
+/* Behind a product photo that doesn't fill its box (category pages, search, favourites): white,
+   not the striped placeholder, which stays for products with no photo. */
+.mt-placeholder-photo.mt-real-photo {
+    background: var(--bsw-white);
+}
 body {
     color: var(--mt-color-text);
-    background: var(--mt-color-bg);
 }
 
 /* Headlines: Sharp Sans Semibold, or Arial Bold (p. 29). Sentence case, never all caps, no
@@ -1135,11 +1160,12 @@ textarea {
 .mt-scard-name {
     color: var(--bsw-dark-gray);
 }
-#home-featured .mt-scard-media {
-    /* Featured products lift off the page with a soft shadow down and to the right, as in the mockup. */
+.mt-home-section .mt-hs-track .mt-scard-media {
+    /* Products in the home rows (featured, Promotional Products) lift off the page with a soft
+       shadow down and to the right, as in the mockup. */
     box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.22);
 }
-#home-featured .mt-hs-track {
+.mt-home-section .mt-hs-track {
     /* Room under the cards so the row's scrolling edge doesn't clip the shadow. */
     padding-bottom: 28px;
 }
