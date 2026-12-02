@@ -1277,7 +1277,10 @@ page, and owners of several brands get a page of all their brands. Everything is
 - **Neighborly, live since 2026-11-30.** Its `site.json` sets `subcategoryTiles` true and has `groupHomes` entries for the `MollyMaid` and `Rainbow Restoration` groups.
   `MollyMaid` got its banner on 2026-12-01 (see the Molly Maid move below). `Rainbow Restoration`
   got its own finished banner on 2026-11-30, `RainbowRestoration_SocialBanner.jpg` (1773 x 656,
-  2.7:1, its wording is in the artwork, no phone version yet). The `Neighborly` group
+  2.7:1, its wording is in the artwork, no phone version yet). Replaced 2026-12-01 by
+  `Rainbow-Banner.png` (2172 x 724, 3:1, wording in the artwork) and its first phone version,
+  `Rainbow-Mobile-Banner.png` (1080 x 1350, 4:5, a photo with no wording), both in
+  `four51_images/neighborly/images/`. Each is a ~2.1 MB PNG; a JPG would load faster. The `Neighborly` group
   is corporate staff and has no entry. Group names are exactly as in Company > Groups:
   "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
   after deploying:
