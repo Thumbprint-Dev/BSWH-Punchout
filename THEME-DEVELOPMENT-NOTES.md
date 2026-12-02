@@ -1291,7 +1291,10 @@ page, and owners of several brands get a page of all their brands. Everything is
     `sandbox="allow-scripts allow-same-origin"` plus `body { display: block }` gives a true
     390px phone layout, signed in.
   - Same day the phone image was replaced by `Rainbow-Mobile-Banner.jpg`, 1080 x 1080 (square)
-    and 73 KB, which is 390 x 390 on a 390px phone. The PNG one is no longer in site.json. The `Neighborly` group
+    and 73 KB, which is 390 x 390 on a 390px phone. The PNG one is no longer in site.json.
+    Checked live after the paste (site.json has the JPG): in the 390px frame the image is
+    390 x 390, from 108px to 498px, leaving the next section's heading and the tops of the
+    product cards on the first screen. The `Neighborly` group
   is corporate staff and has no entry. Group names are exactly as in Company > Groups:
   "Rainbow Restoration" has a space, unlike its category ID `RainbowRestoration`. Checked live
   after deploying:
@@ -1457,6 +1460,11 @@ matches; 37001f1e then added plurals and product IDs.
   compares a new object, so it's always true). Each response therefore holds only the
   requested page as objects, padded with numbers; the controller counts only objects.
 - Tests: `test/node/productSearchCtrl.test.js`.
+- **Deploy check, 2026-12-01:** after a deploy that evening Neighborly's generated
+  `…Neighborly.source.js` (served `no-store`, so not a cache) still had 387a5886's filter, without
+  37001f1e's plurals and InteropID, so "mmd" still found nothing. Look for the theme commit in
+  Four51's Git File Deployment history, not just "deployed", and grep the live bundle for
+  `ch|sh` to confirm.
 
 ## The address form saves on submit only
 
