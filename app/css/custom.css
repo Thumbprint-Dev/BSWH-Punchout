@@ -1986,6 +1986,15 @@ body {
     max-width: 120px;
 }
 
+/* A quantity dropdown (a price schedule with set amounts, e.g. "1000 (4x250)") fits its longest
+   option instead of being cut off at 120px; a typed quantity keeps the 120px box. */
+.mt-pdt .quantity select.form-control {
+    width: auto;
+    min-width: 120px;
+    max-width: 100%;
+    padding-right: 32px;
+}
+
 .mt-pdt .quantity .form-control:focus {
     border-color: var(--mt-color-accent);
     box-shadow: none;

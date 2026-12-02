@@ -594,6 +594,11 @@ validation error before the customer has touched the page.
 and skip defaulting entirely if true** — there's no sensible single default among a restricted
 list; let the customer pick.
 
+The product page's quantity box is capped at 120px (`.mt-pdt .quantity .form-control`), which
+suits a typed number but cut a restricted dropdown's options off ("1000 (4x25..."). A quantity
+`<select>` sizes to its longest option instead (`.mt-pdt .quantity select.form-control`: `width:
+auto`, `min-width: 120px`).
+
 ### Cart line-item merge identity
 
 Adding the same product to the cart twice should combine into one row with the summed quantity,
