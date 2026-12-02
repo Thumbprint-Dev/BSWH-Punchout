@@ -53,14 +53,14 @@ window.GUIDE = {
 				{ key: 'logo.height, logo.mobileHeight', does: 'Logo height in pixels on desktop, and under 992px wide. Kept between 16 and 140', def: '70 and 40' }
 			],
 			tips: ['Use `name` when the Four51 company name carries something the client shouldn\'t see in the tab, like Neighborly\'s "Neighborly+".'],
-			shots: [{ src: 'img/01-header-logo.png', kind: 'live', caption: 'Neighborly\'s header: the logo comes from `logo.url`, at `height` 55.' }],
+			shots: [{ src: 'img/01-header-logo.png', kind: 'live', caption: 'Neighborly\'s header: the logo comes from `logo.url`, here at `height` 55. On 2026-12-01 it was taken down about 30%, to 38 (24 on phones).' }],
 			snippets: [{ label: 'Neighborly', code: `"name": "Neighborly",
 "favicon": "",
 "logo": {
 	"url": "https://thumbprint.com/four51_images/neighborly/images/Neighborly-Primary-Logo.png",
 	"alt": "Neighborly",
-	"height": 55,
-	"mobileHeight": 34
+	"height": 38,
+	"mobileHeight": 24
 },` }]
 		},
 		{
@@ -609,6 +609,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: 'name-logo', commit: '', text: 'Neighborly\'s logo taken down about 30%: `height` 38 (was 55), `mobileHeight` 24 (was 34).' },
 		{ date: '2026-12-01', feature: '', commit: '', text: 'Counts read "1 product" and "1 item" instead of "1 products" and "1 items" (search, category pages, kits).' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Rainbow Restoration\'s new banner (2172 × 724) and its first phone version (1080 × 1080) on Neighborly.' },
 		{ date: '2026-12-01', feature: '', commit: '37001f1e', text: 'Product search matches whole words: "hat" no longer finds "that" or "chatter", but still finds "Hats" and any product whose ID contains HAT. Product IDs and phrases search as before, and the count and pages show only true matches. Built in, nothing to set.' },
