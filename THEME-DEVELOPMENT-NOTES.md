@@ -1577,6 +1577,16 @@ once at boot and adds it to every page, the login page included.
 - Everything in the file runs on checkout too, so only paste code from vendors you
   trust. For Clarity, consider setting masking to Strict in the project settings.
 
+- **Keep literal `<html>`/`<head>`/`<body>` tags out of the file, comments included.** Four51's
+  New Relic agent injects its browser script after any literal head tag in an HTML file it
+  serves. Fairwinds' copy (2026-12-02) had two whole New Relic loaders saved inside the header
+  comment, right after the words "html, head", once each for two New Relic app IDs. The theme
+  strips comments before its whole-page check, so it still worked, but it's 100KB+ of junk and
+  one stray `-->` inside it would have broken the file. The template now says "html, head or body
+  tags" without angle brackets.
+- Punchout sites put company-specific punch-in work here, listening for the theme's
+  `punchout:start` event (see "Punchout").
+
 ## A client brand stylesheet on top of ModernTheme (learned on BSWH)
 
 `theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
