@@ -53,8 +53,15 @@ test('no sections: an empty list, so the standard home page stays', () => {
 	assert.deepEqual(load({ home: {} }).settings.home.sections, []);
 });
 
-test('the template site.json loads without warnings and has no sections, footer or nav links', () => {
-	const { settings, warnings } = load(JSON.parse(read('site.json')));
+// app/site.json is the blank template here and a site's own file in a client repo that tracks
+// the theme (BSWH-Punchout), so only check what holds for both.
+test('app/site.json loads without warnings', () => {
+	const { warnings } = load(JSON.parse(read('site.json')));
+	assert.deepEqual(warnings, []);
+});
+
+test('a blank sections, footer and nav (as in the template) change nothing', () => {
+	const { settings, warnings } = load({ home: { sections: [] }, footer: { logo: '', logoAlt: '', columns: [], bottomLinks: [] }, nav: { homeLink: '', categoriesMenu: '', links: [] } });
 	assert.deepEqual(warnings, []);
 	assert.deepEqual(settings.home.sections, []);
 	assert.deepEqual(settings.footer, { logo: '', logoAlt: '', columns: [], bottomLinks: [] });
