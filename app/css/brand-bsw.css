@@ -1135,6 +1135,14 @@ textarea {
 .mt-scard-name {
     color: var(--bsw-dark-gray);
 }
+#home-featured .mt-scard-media {
+    /* Featured products lift off the page with a soft shadow down and to the right, as in the mockup. */
+    box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.22);
+}
+#home-featured .mt-hs-track {
+    /* Room under the cards so the row's scrolling edge doesn't clip the shadow. */
+    padding-bottom: 28px;
+}
 .mt-promo-btn {
     font-weight: 700;
 }
@@ -1152,6 +1160,21 @@ textarea {
 .mt-mosaic-tile img ~ .mt-mosaic-shade {
     /* BSWH tile photos already carry the design's colour wash: keep only the dark band behind the label. */
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0) 90px);
+}
+/* Shop by category runs into the sign-up band, as in the mockup: the peach stops partway down
+   the last row of tiles and the band's colour continues behind them. Only when the sign-up
+   section comes straight after the tiles. */
+#home-shop-by-category:has(+ #home-signup) {
+    position: relative;
+    z-index: 1;
+}
+#home-shop-by-category:has(+ #home-signup) .mt-mosaic-section {
+    padding-bottom: 0;
+    background: linear-gradient(var(--bsw-peach), var(--bsw-peach)) top / 100% calc(100% - 64px) no-repeat;
+}
+#home-shop-by-category + #home-signup .mt-signup {
+    margin-top: -64px;
+    padding-top: calc(var(--mt-hs-pad, 56px) + 64px);
 }
 .mt-signup-btn {
     border: 1px solid rgba(255, 255, 255, 0.85);
