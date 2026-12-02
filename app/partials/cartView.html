@@ -91,7 +91,7 @@
                                     <button type="button" class="mt-cart-kit-toggle" ng-click="item.kitContentsOpen = !item.kitContentsOpen">
                                         <i class="fa" ng-class="item.kitContentsOpen ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                                         {{(item.kitContentsOpen ? 'Hide kit contents' : 'View kit contents') | r | xlat}}
-                                        <span class="mt-cart-kit-count">({{item.KitChildren.length}} {{'items' | r | xlat}})</span>
+                                        <span class="mt-cart-kit-count">({{item.KitChildren.length}} {{(item.KitChildren.length == 1 ? 'item' : 'items') | r | xlat}})</span>
                                     </button>
                                     <ul class="mt-cart-kit-list" ng-show="item.kitContentsOpen">
                                         <li class="mt-cart-kit-row" ng-repeat="child in item.KitChildren">

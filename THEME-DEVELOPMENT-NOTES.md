@@ -1471,6 +1471,12 @@ matches; 37001f1e then added plurals and product IDs.
   "hat" 0 of 6 (all "that"-style), "pen" 2 of 3, `MMD-9075-WHT` 1, "sugar cookie" 1,
   "tumbler" 1. The count line and the cards matched each time. Not exercised: a second page
   (no search here passes 40 results).
+- **Counts say "1 product" / "1 item".** The search and category product counts, and the
+  kit item counts on the kit page and in the cart, pick the singular when the number is 1:
+  `{{(productCount == 1 ? 'product' : 'products') | r | xlat}}`. Angular 1.2 parses the
+  ternary, and both words still pass through `r` (WhiteLabel replacements) and `xlat`.
+  Checked with the live site's `$interpolate` for 0, 1, 2 and 24 before committing. The home
+  page's "Shop all N products" links already only show above 1.
 
 ## The address form saves on submit only
 

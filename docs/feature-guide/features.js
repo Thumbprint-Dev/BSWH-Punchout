@@ -609,6 +609,7 @@ window.GUIDE = {
 
 	// Newest first. feature: the id of the entry above it belongs to.
 	changelog: [
+		{ date: '2026-12-01', feature: '', commit: '', text: 'Counts read "1 product" and "1 item" instead of "1 products" and "1 items" (search, category pages, kits).' },
 		{ date: '2026-12-01', feature: 'group-homes', commit: '', text: 'Rainbow Restoration\'s new banner (2172 × 724) and its first phone version (1080 × 1080) on Neighborly.' },
 		{ date: '2026-12-01', feature: '', commit: '37001f1e', text: 'Product search matches whole words: "hat" no longer finds "that" or "chatter", but still finds "Hats" and any product whose ID contains HAT. Product IDs and phrases search as before, and the count and pages show only true matches. Built in, nothing to set.' },
 		{ date: '2026-12-01', feature: '', commit: '', text: 'The guide now covers what\'s set up outside site.json: the featured and all-products categories, Coming Soon, stock, favorites, the TPAdmin group, SSO accounts and tracking scripts, plus Four51 steps in the new-site checklist.' },

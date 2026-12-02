@@ -2,7 +2,7 @@
     <div ng-show="currentCategory.Description" ng-bind-html="trusted(currentCategory.Description)" class="mt-category-desc"></div>
 
     <div class="mt-plp-toolbar" ng-show="currentCategory.InteropID">
-        <p class="mt-plp-count" ng-if="productCount">{{productCount}} {{'products' | r | xlat}}</p>
+        <p class="mt-plp-count" ng-if="productCount">{{productCount}} {{(productCount == 1 ? 'product' : 'products') | r | xlat}}</p>
         <div class="mt-sort" ng-show="currentCategory.SortOptions.length > 0">
             <label for="mt-sort-select">{{'Sort by' | r | xlat}}</label>
             <select id="mt-sort-select" ng-options="option.SortValue as (option.Display | xlat) for option in currentCategory.SortOptions" ng-model="sortSelection.value"><option value="">{{'Default Sort' | r | xlat}}</option></select>
