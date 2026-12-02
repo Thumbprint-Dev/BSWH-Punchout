@@ -1542,6 +1542,39 @@ once at boot and adds it to every page, the login page included.
 - Everything in the file runs on checkout too, so only paste code from vendors you
   trust. For Clarity, consider setting masking to Strict in the project settings.
 
+## A client brand stylesheet on top of ModernTheme (learned on BSWH)
+
+`theme.stylesheet` lets a heavily branded site (BSWH: `css/brand-bsw.css`) leave every theme
+file untouched and put the brand in its own file, loaded after `custom.css`:
+
+- **Set the `--mt-color-*` variables first.** They cover most of the palette. `theme.accent` in
+  site.json writes the accent inline on `<html>` and beats a `:root` value in the brand file,
+  so set it to the same colour (BSWH: `#5F277E` / `#4C1F65`) or leave it blank.
+- **The accent can't be a light brand colour.** It's link text on white *and* the fill behind
+  white button text. When the brand's main colour is light (BSWH Yellow is 1.7:1 either way),
+  make the accent a dark brand colour, and restyle `.mt-btn-accent` separately with dark text on
+  the light fill.
+- **Corner radii and a few one-off tints are still literals in `custom.css`.** Hand-writing
+  overrides for ~150 selectors drifts on the next theme update. BSWH's `tools/brand_overrides.py`
+  (in the BSWH-Punchout repo) re-declares exactly those properties, with the same selectors and
+  `@media` context, between marker comments in the brand file. Re-run it after every theme
+  update. Keep the generated block *above* the hand-written components, or it silently
+  overrides them (it once put the cream hero stripes back). The home page tiles' radius is a
+  variable now (`home.tileRadius`), so a square-cornered brand sets `"tileRadius": 0`.
+- **Several page and card titles are set to weight 400** (`.mt-pdp-title`,
+  `.mt-cart-summary-title`, `.mt-checkout-card-title`, ...). A brand with bold headlines has to
+  override each class; a bare `h1` rule loses to them.
+- **Previewing without a live account**: `devserver.mjs` against any site's API renders the
+  sign-in page with a site's own `site.json` and brand file, which is enough to check the
+  stylesheet loads. For signed-in pages, answer `/api/<app>/*` with sample JSON (e.g. Playwright
+  `page.route`).
+- **BSWH polish patterns worth reusing:** photo-less category tiles targeted with
+  `.mt-dept-tile:has(> .mt-placeholder-photo:not(.mt-real-photo))` (shorter white cards; 96px
+  list cards on phones); one hover/focus language (a border plus an inset bottom bar via
+  `box-shadow: inset`, so no layout shift, on `:hover`, `:focus-within` and `:focus-visible`);
+  prices in the text colour rather than the accent, so a brand's colour proportions hold; and
+  under 480px, a wrapping `.mt-header-row` that gives a long text name the full first row.
+
 ## Accessibility fixes from the BSWH fork (every site)
 
 - **Zoom (WCAG 1.4.4):** the viewport meta is `width=device-width, initial-scale=1.0`, without
