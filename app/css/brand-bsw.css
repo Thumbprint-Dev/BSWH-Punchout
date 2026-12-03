@@ -1094,12 +1094,24 @@ textarea {
    - Nav text is white, bold and 15px on Dark Purple (10:1). The current page gets a Yellow
      underline, not Yellow text, which is under 4.5:1 on the lighter purple.
    - Yellow buttons ("shop now", "Order now") keep Dark Gray text (5.9:1); white fails (1.7:1).
-   - The sign-up and footer gradients run Dark Purple to a deep berry, not the mockup's pink:
-     white text on #D5647A is 3.2:1, on #9E2F5E it's 7:1.
+   - The sign-up and footer gradients follow the Illustrator file (2026-12-03): BSW Purple
+     into BSW Red. The file renders them as #8962AA and #D0628C (its CMYK converted to screen);
+     the guidelines' HTML values are #8F659C and #D5647A, and they say not to use colours outside
+     the palette (p. 26), so those are used. They had run Dark Purple to a deep berry for
+     contrast. White text on BSW Purple is 4.7:1 (AA); the footer's links and copyright line
+     sit on it, and the Red is kept to the corners away from text.
+   - The sign-up title is white, not the file's Yellow: the guidelines say not to use BSW Yellow
+     for headlines, and white or Dark Gray for a headline on a colour background (p. 26).
    - Tile labels and banner text sit on a dark shade (theme), not straight on the photo. */
 :root {
     --bsw-purple-band: linear-gradient(90deg, var(--bsw-dark-purple) 0%, #74408F 100%);
     --bsw-berry-band: linear-gradient(100deg, var(--bsw-dark-purple) 0%, #9E2F5E 100%);
+    /* From the Illustrator file, in the palette's own values: the sign-up band stays BSW Purple
+       for its left half and turns BSW Red toward the right; the footer is BSW Purple with Red
+       coming up from the bottom-left. */
+    --bsw-signup-band: linear-gradient(100deg, var(--bsw-purple) 42%, var(--bsw-red) 100%);
+    /* A fixed-size glow, so it stays a corner on a phone instead of a stripe down the side. */
+    --bsw-footer-band: radial-gradient(450px 240px at 0% 100%, var(--bsw-red) 0%, rgba(213, 100, 122, 0) 100%), var(--bsw-purple);
     --bsw-peach: #FDE6C6;
 
     /* Section titles: small Dark Purple text over a Yellow rule. */
@@ -1124,10 +1136,10 @@ textarea {
     --mt-mosaic-row: 250px;
 
     /* Sign-up and footer */
-    --mt-signup-bg: var(--bsw-berry-band);
-    --mt-signup-title-color: var(--bsw-yellow);
+    --mt-signup-bg: var(--bsw-signup-band);
+    --mt-signup-title-color: var(--bsw-white);
     --mt-signup-btn-bg: var(--bsw-dark-purple);
-    --mt-site-footer-bg: var(--bsw-berry-band);
+    --mt-site-footer-bg: var(--bsw-footer-band);
 }
 
 /* --- Header and nav: one purple band --- */
@@ -1334,8 +1346,10 @@ textarea {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 9C55 3 135 2 197 6' fill='none' stroke='%23FFB71B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 12px no-repeat;
 }
 /* On the sign-up band the stroke is white and sits under the end of the heading. */
+/* A Yellow swoosh under the white title, as the other section titles pair theirs with a Yellow
+   rule: the brand's Yellow stays as a graphic, not the headline (guidelines p. 26). */
 .mt-signup .mt-hs-title span {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 9C55 3 135 2 197 6' fill='none' stroke='%23FFFFFF' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M3 9C55 3 135 2 197 6' fill='none' stroke='%23FFB71B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
     background-position: right bottom;
     background-size: 62% 12px;
 }
@@ -1485,6 +1499,11 @@ textarea {
 }
 .mt-site-footer {
     font-size: 14px;
+}
+/* The copyright line (footer.copyrightInside) sits right, under the links, on BSW Purple:
+   white there is 4.7:1. On the Red corner bottom-left it would be about 3.5:1, under AA. */
+.mt-site-footer-copyright p {
+    text-align: right;
 }
 
 /* --- Size Chart button (product descriptions) ---
