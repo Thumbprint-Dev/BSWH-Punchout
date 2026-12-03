@@ -1478,7 +1478,8 @@ textarea {
    Each apparel description links its size chart through a navy picture of a button
    (admi-sizechart-button.png, alt "Size Chart"). The picture is hidden and the link itself
    becomes a Dark Purple button, so every product matches without editing its description; the
-   link to that product's chart is unchanged. Browsers without :has() keep the picture. */
+   link to that product's chart is unchanged. Hover goes lighter: white with Dark Purple text.
+   Browsers without :has() keep the picture. */
 .mt-pdt-description a:has(> img[alt="Size Chart" i]),
 .mt-pdt-description a:has(> img[src*="sizechart-button"]) {
     display: inline-flex;
@@ -1508,10 +1509,18 @@ textarea {
 .mt-pdt-description a:has(> img[alt="Size Chart" i]):focus,
 .mt-pdt-description a:has(> img[src*="sizechart-button"]):hover,
 .mt-pdt-description a:has(> img[src*="sizechart-button"]):focus {
-    background: #4C1F65;
-    border-color: #4C1F65;
-    color: #fff;
+    background: #fff;
+    border-color: var(--bsw-dark-purple);
+    color: var(--bsw-dark-purple);
     text-decoration: none;
+}
+
+/* Links on a solid purple message bar (the product page's custom requests message) go lighter on
+   hover. The a:hover above (Dark Purple) made them unreadable on the purple. The theme does the
+   same from ModernTheme 2026-12-03; this covers it until then. */
+.mt-category-message--solid a:hover,
+.mt-category-message--solid a:focus {
+    color: #E4D7EC;
 }
 .mt-pdt-description a:has(> img[alt="Size Chart" i]):focus-visible,
 .mt-pdt-description a:has(> img[src*="sizechart-button"]):focus-visible {
