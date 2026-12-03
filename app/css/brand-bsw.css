@@ -1473,3 +1473,48 @@ textarea {
 .mt-site-footer {
     font-size: 14px;
 }
+
+/* --- Size Chart button (product descriptions) ---
+   Each apparel description links its size chart through a navy picture of a button
+   (admi-sizechart-button.png, alt "Size Chart"). The picture is hidden and the link itself
+   becomes a Dark Purple button, so every product matches without editing its description; the
+   link to that product's chart is unchanged. Browsers without :has() keep the picture. */
+.mt-pdt-description a:has(> img[alt="Size Chart" i]),
+.mt-pdt-description a:has(> img[src*="sizechart-button"]) {
+    display: inline-flex;
+    align-items: center;
+    margin: 4px 0 8px;
+    padding: 12px 22px;
+    border: 2px solid var(--bsw-dark-purple);
+    border-radius: 0;
+    background: var(--bsw-dark-purple);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+.mt-pdt-description a:has(> img[alt="Size Chart" i])::after,
+.mt-pdt-description a:has(> img[src*="sizechart-button"])::after {
+    content: "Size chart";
+}
+.mt-pdt-description a:has(> img[alt="Size Chart" i]) > img,
+.mt-pdt-description a:has(> img[src*="sizechart-button"]) > img {
+    display: none;
+}
+.mt-pdt-description a:has(> img[alt="Size Chart" i]):hover,
+.mt-pdt-description a:has(> img[alt="Size Chart" i]):focus,
+.mt-pdt-description a:has(> img[src*="sizechart-button"]):hover,
+.mt-pdt-description a:has(> img[src*="sizechart-button"]):focus {
+    background: #4C1F65;
+    border-color: #4C1F65;
+    color: #fff;
+    text-decoration: none;
+}
+.mt-pdt-description a:has(> img[alt="Size Chart" i]):focus-visible,
+.mt-pdt-description a:has(> img[src*="sizechart-button"]):focus-visible {
+    outline: 2px solid var(--bsw-dark-purple);
+    outline-offset: 3px;
+}
