@@ -420,9 +420,22 @@ textarea {
 .mt-verify-badge {
     background: rgba(95,39,126,0.1);
 }
+/* The Remove / Clear Cart button (confirmModal.js): Dark Red with white text (6.4:1). The yellow
+   button's Dark Gray text below was left on the red and hard to read (2026-12-03). */
+.mt-btn-accent.mt-confirm-danger,
+.mt-btn-accent.mt-confirm-danger:visited {
+    background: var(--bsw-dark-red);
+    color: #fff;
+}
 .mt-btn-accent.mt-confirm-danger:hover,
 .mt-btn-accent.mt-confirm-danger:focus {
-    background: #B12943;
+    background: #8E2136;
+    color: #fff;
+}
+/* The dialog puts focus on Cancel when it opens (so Enter never removes by accident); it stays
+   white then, with the gray fill only on a real hover. Keyboard focus keeps the focus ring. */
+.mt-confirm-actions .mt-confirm-cancel:focus:not(:hover) {
+    background: #fff;
 }
 .mt-verify-modal .mt-verify-option.mt-verify-option-selected {
     background: rgba(95,39,126,0.04);
