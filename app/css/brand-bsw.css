@@ -4,17 +4,22 @@
    so index.html and every other theme file stay identical to ModernTheme and upstream fixes
    merge cleanly. Everything Baylor-specific lives here:
      1. Tokens        - the --mt-color-* variables custom.css already runs on, set to the
-                        BSWH palette (Brand Guidelines v1.0, 2023, pp. 22-32).
+                        BSWH palette (Brand Guidelines, June 2017 edition, pp. 22-29 and 40;
+                        brought into line with it 2026-12-04 - the first pass used values from
+                        an older guide).
      2. Base          - type, links, focus, form controls.
      3. Components    - buttons, header, hero, tiles, pills, footer, the path motif.
      GENERATED block  - between Base and Components: square corners and warm one-off tints,
                         re-declared from custom.css by tools/brand_overrides.py. Don't edit it by
                         hand. It sits above Components so the hand-written rules win.
 
-   Contrast (WCAG 2.1 AA): every text pairing below was measured. Dark Gray #364248 on white
-   10.1, on #F5F6F6 9.6, on Yellow 5.9, on Orange 4.7. Dark Purple #5F277E on white 10.1 and
-   white on it 10.1. Muted #5B666B on white 5.9, on Light Gray 5.0. BSW Yellow is never used
-   for text, and Medium Gray #959593 (3.0) only for borders and icons. */
+   Only palette colours are used (p. 26: "Don't use colors not from the BSW color palette").
+   Contrast (WCAG 2.1 AA): every text pairing below was measured. Dark Gray #4D4D4F on white
+   8.4, on Light Gray 7.2, on Yellow 4.8. White on BSW Purple 4.7, and Purple on white 4.7.
+   Black on Orange 9.6 (Dark Gray on Orange is 3.9, so button hovers use Black). BSW Red,
+   Green and Orange are under 4.5:1 as text, so errors and notes are Dark Gray text marked with
+   a Red border or icon. BSW Yellow is never text on white or purple, and Medium Gray #949598
+   (3.0) is only for borders and icons. */
 
 /* Sharp Sans, BSWH's brand font (used with BSWH's permission), hosted on thumbprint.com beside
    the site's images. Medium also serves regular-weight text, as the brand has no Regular cut.
@@ -43,45 +48,44 @@
 
 /* ===== BSWH: 1. Tokens ===== */
 :root {
-    /* BSWH palette (p. 22). */
+    /* BSWH palette (p. 22; Light Gray #ECEDED is the p. 40 value, #D6D7D8 the p. 22 one, kept
+       for lines). The guide has no dark purple, red, green or orange. */
     --bsw-yellow: #FFB71B;
     --bsw-orange: #FF9527;
     --bsw-red: #D5647A;
     --bsw-purple: #8F659C;
     --bsw-blue: #007EB4;
     --bsw-green: #3F9F90;
-    --bsw-dark-red: #B12943;
-    --bsw-dark-purple: #5F277E;
-    --bsw-dark-green: #156250;
-    --bsw-dark-orange: #933F10;
-    --bsw-dark-gray: #364248;
-    --bsw-medium-gray: #959593;
+    --bsw-dark-gray: #4D4D4F;
+    --bsw-medium-gray: #949598;
     --bsw-light-gray: #ECEDED;
+    --bsw-light-gray-line: #D6D7D8;
+    --bsw-black: #000000;
     --bsw-white: #FFFFFF;
 
-    /* ModernTheme tokens -> BSWH. All copy is Dark Gray (p. 23: "all body copy"). The
-       secondary-text step is a tint of Dark Gray, not a new colour, so it stays on palette and
-       still clears 4.5:1 on every surface. */
+    /* ModernTheme tokens -> BSWH. All copy is Dark Gray (p. 29: body copy in Dark Gray),
+       secondary text included: Medium Gray is only 3:1. */
     --mt-color-text: var(--bsw-dark-gray);
     --mt-color-text-strong: var(--bsw-dark-gray);
     --mt-color-text-soft: var(--bsw-dark-gray);
-    --mt-color-muted: #5B666B;
+    --mt-color-muted: var(--bsw-dark-gray);
 
-    /* Accent = links, active states, focus rings and the few filled badges. It sits behind white
-       text and is also text on white, so it needs 4.5:1 both ways - Yellow (1.7:1) can't do
-       that. Dark Purple is the guidelines' web-address colour (p. 29) and passes 10:1 both ways.
-       Yellow is used where the brand wants it: primary buttons and the path motif. */
-    --mt-color-accent: var(--bsw-dark-purple);
-    --mt-color-accent-dark: #4C1F65;
+    /* Accent = links, active states, focus rings, the header and the few filled badges. BSW
+       Purple, as in the Illustrator file's header: white on it and it on white are both 4.7:1.
+       Hover and pressed states go to Dark Gray (8.4:1 either way). site.json theme.accent and
+       accentDark set the same two values (they override these). */
+    --mt-color-accent: var(--bsw-purple);
+    --mt-color-accent-dark: var(--bsw-dark-gray);
 
-    /* Surfaces: white cards on a whisper of BSW Light Gray (p. 24: mostly white space). */
-    --mt-color-bg: #F5F6F6;
+    /* Surfaces: white pages, BSW Light Gray for the small panels inside them. */
+    --mt-color-bg: var(--bsw-light-gray);
     --mt-color-white: var(--bsw-white);
-    --mt-color-border: #D7DADB;
+    --mt-color-border: var(--bsw-light-gray-line);
     --mt-color-divider: var(--bsw-light-gray);
 
-    --mt-color-danger: var(--bsw-dark-red);
-    --mt-color-warning: var(--bsw-dark-orange);
+    /* Errors and warnings: Dark Gray text, marked in BSW Red (see "Errors and warnings"). */
+    --mt-color-danger: var(--bsw-dark-gray);
+    --mt-color-warning: var(--bsw-dark-gray);
 
     /* Sharp Sans is the brand face (p. 28) but is licensed and not hosted here; Arial is the
        guidelines' named alternative (p. 29). If BSWH supplies web font files, add an
@@ -137,33 +141,36 @@ body {
     color: var(--mt-color-text);
 }
 
-/* Headlines: Sharp Sans Semibold, or Arial Bold (p. 29). Sentence case, never all caps, no
-   negative tracking (that was tuned for Inter). */
+/* Headlines: Sharp Sans Semibold (p. 29). Sentence case, never all caps, no negative tracking
+   (that was tuned for Inter). */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 .mt-hero h1 {
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0;
     color: var(--mt-color-text-strong);
 }
 
 /* custom.css sets its page and card titles to a light 400 weight (tuned for Inter at large
-   sizes). BSWH headlines are bold. */
+   sizes). BSWH headlines are Semibold. */
 .mt-pdp-title,
 .mt-plp-title-row h1,
 .mt-login-title,
 .mt-cart-empty-title,
 .mt-cart-summary-title,
 .mt-checkout-card-title,
-.mt-error-modal-title {
-    font-weight: 700;
+.mt-error-modal-title,
+.mt-promo-heading {
+    font-weight: 600;
     letter-spacing: 0;
 }
 
-/* Eyebrows: semibold, all caps, Dark Gray (p. 29). */
-.mt-eyebrow {
+/* Eyebrows: Semibold, all caps, Dark Gray (p. 29). The FAQ's group labels are eyebrows too
+   (the theme colours them with the accent). */
+.mt-eyebrow,
+.mt-faq-group-title {
     color: var(--bsw-dark-gray);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.1em;
 }
 
@@ -176,8 +183,8 @@ a:focus {
     color: var(--mt-color-accent-dark);
 }
 
-/* One visible focus ring for every interactive element, keyboard only. Dark Purple on white is
-   10:1, and it stays visible on a yellow button. */
+/* One visible focus ring for every interactive element, keyboard only. BSW Purple on white is
+   4.7:1 (3:1 is needed); on the purple header the ring is white instead. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -218,11 +225,11 @@ textarea {
 /* ===== BSWH: GENERATED by tools/brand_overrides.py - do not edit by hand ===== */
 /* Same selectors as custom.css, so these win on source order alone. */
 .mt-hero {
-    background-image: repeating-linear-gradient(120deg, #ECEDED, #ECEDED 22px, #DDE0E1 22px, #DDE0E1 44px);
+    background-image: repeating-linear-gradient(120deg, #ECEDED, #ECEDED 22px, #D6D7D8 22px, #D6D7D8 44px);
 }
 .mt-hero-image:before,
 .mt-cat-banner-text--image:before {
-    background: linear-gradient(90deg, rgba(54,66,72,0.72), rgba(54,66,72,0.25));
+    background: linear-gradient(90deg, rgba(77,77,79,0.72), rgba(77,77,79,0.25));
 }
 .mt-btn-accent,
 .mt-search input,
@@ -235,6 +242,8 @@ textarea {
 .mt-lightbox-modal-image,
 .mt-pdt .view-form-icon .form-control,
 .mt-pdt .quantity .form-control,
+.mt-pdt .mt-size-cell-input,
+.mt-size-cell-input,
 .mtv-modal,
 .mtv-btn,
 .mt-login .mt-field input,
@@ -271,6 +280,7 @@ textarea {
 .mt-lightbox-images a.mt-img-loading,
 .mt-lightbox-images a.mt-img-failed,
 .mt-lightbox-thumb,
+.mt-size-min-note,
 .mtv-card,
 .mtv-count,
 .mtv-choice,
@@ -318,34 +328,61 @@ textarea {
 .mt-cart-toast-close,
 .mt-minicart-panel,
 .mt-minicart-item-photo,
+.mt-session-ended-card,
 .mt-insights-card,
 .mt-insights-frame,
+.mt-embed-card,
 .mt-row-skeleton,
 .mt-cat-banner,
-.mt-cat-banner-text,
-.mt-signup-msg:not(:empty) {
+.mt-cat-banner-text {
     border-radius: 0;
 }
 .mt-placeholder-photo {
-    background-image: repeating-linear-gradient(135deg, #ECEDED, #ECEDED 14px, #DDE0E1 14px, #DDE0E1 28px);
+    background-image: repeating-linear-gradient(135deg, #ECEDED, #ECEDED 14px, #D6D7D8 14px, #D6D7D8 28px);
 }
 .mt-placeholder-photo,
 .mt-search-submit,
-.mt-search-close {
-    color: #5B666B;
+.mt-search-close,
+.mtv-pill,
+.mt-cart-remove-link,
+.mt-cart-remove-link:hover,
+.mt-checkout-payment-warning {
+    color: #4D4D4F;
+}
+.mt-size-min-note,
+.mtv-pill,
+.mt-checkout-card .input-group-addon,
+.mt-checkout-shipto-toggle .mt-header-btn.active,
+.mt-checkout-budget-balance,
+.mt-checkout-payment-warning,
+.mt-checkout-split-billing,
+.mt-checkout-approval-approved td,
+.mt-checkout-approval-declined td,
+.mt-kit-item-row.mt-kit-item-active,
+.mt-kit-pill-muted,
+.mt-kit-pill-warn,
+.mt-kit-pill-done,
+.mt-orders-status-pill,
+.mt-orders-status-pill-open,
+.mt-orders-status-pill-approved,
+.mt-orders-status-pill-pending,
+.mt-orders-status-pill-unsubmitted,
+.mt-orders-status-pill-declined,
+.mt-report-table tbody tr:hover td {
+    background: #ECEDED;
 }
 .mtv-card--joined,
 .mt-order-actions.mtv-card-foot {
     border-radius: 0 0 0 0;
 }
 .mtv-steps li.done .mtv-step-n {
-    background: #156250;
+    background: #4D4D4F;
 }
 .mtv-steps li.done .mtv-step-n {
-    border-color: #156250;
+    border-color: #4D4D4F;
 }
 .mtv-scrim {
-    background: rgba(54,66,72,0.5);
+    background: rgba(77,77,79,0.5);
 }
 .mtv-modal-foot {
     border-radius: 0 0 4px 4px;
@@ -362,92 +399,55 @@ textarea {
 .mt-reports-toolbar .input-group-btn > .mt-btn-accent {
     border-radius: 0 4px 4px 0;
 }
-.mtv-pill,
-.mt-checkout-shipto-toggle .mt-header-btn.active,
-.mt-checkout-budget-balance,
-.mt-checkout-approval-approved td,
-.mt-kit-item-row.mt-kit-item-active,
-.mt-kit-pill-muted,
-.mt-kit-pill-warn,
-.mt-kit-pill-done,
-.mt-orders-status-pill,
-.mt-orders-status-pill-open,
-.mt-orders-status-pill-approved,
-.mt-orders-status-pill-pending,
-.mt-orders-status-pill-unsubmitted,
-.mt-orders-status-pill-declined {
-    background: #ECEDED;
-}
-.mtv-pill {
-    color: #156250;
-}
-.mt-cart-remove-link,
-.mt-cart-remove-link:hover,
-.mt-checkout-payment-warning {
-    color: #933F10;
-}
 .mt-cart-empty-icon {
-    background: rgba(95,39,126,0.08);
-}
-.mt-checkout-card .input-group-addon,
-.mt-checkout-payment-warning,
-.mt-checkout-split-billing,
-.mt-checkout-approval-declined td,
-.mt-report-table tbody tr:hover td {
-    background: #F5F6F6;
+    background: rgba(143,101,156,0.08);
 }
 .mt-checkout-payment-warning,
 .mt-checkout-split-billing {
-    border: 1px solid #959593;
+    border: 1px solid #949598;
 }
 .mt-report-table tbody tr:nth-child(even) td {
     background: #FFFFFF;
 }
 .mt-report-tabset .nav-tabs > li.disabled > a {
-    color: #959593;
+    color: #949598;
 }
 .mt-error-modal-backdrop {
-    background: rgba(54,66,72,0.45);
+    background: rgba(77,77,79,0.45);
 }
 .mt-error-modal {
-    box-shadow: 0 1px 2px rgba(54,66,72,0.06), 0 16px 40px rgba(54,66,72,0.18);
+    box-shadow: 0 1px 2px rgba(77,77,79,0.06), 0 16px 40px rgba(77,77,79,0.18);
 }
 .mt-error-modal-icon {
-    background: rgba(177,41,67,0.1);
+    background: rgba(213,100,122,0.1);
 }
 .mt-confirm-icon-neutral,
 .mt-verify-icon,
 .mt-verify-badge {
-    background: rgba(95,39,126,0.1);
-}
-/* The Remove / Clear Cart button (confirmModal.js): Dark Red with white text (6.4:1). The yellow
-   button's Dark Gray text below was left on the red and hard to read (2026-12-03). */
-.mt-btn-accent.mt-confirm-danger,
-.mt-btn-accent.mt-confirm-danger:visited {
-    background: var(--bsw-dark-red);
-    color: #fff;
+    background: rgba(143,101,156,0.1);
 }
 .mt-btn-accent.mt-confirm-danger:hover,
 .mt-btn-accent.mt-confirm-danger:focus {
-    background: #8E2136;
-    color: #fff;
-}
-/* The dialog puts focus on Cancel when it opens (so Enter never removes by accident); it stays
-   white then, with the gray fill only on a real hover. Keyboard focus keeps the focus ring. */
-.mt-confirm-actions .mt-confirm-cancel:focus:not(:hover) {
-    background: #fff;
+    background: #000000;
 }
 .mt-verify-modal .mt-verify-option.mt-verify-option-selected {
-    background: rgba(95,39,126,0.04);
+    background: rgba(143,101,156,0.04);
 }
 .mt-cart-toast {
-    box-shadow: 0 1px 2px rgba(54,66,72,0.06), 0 12px 32px rgba(54,66,72,0.16);
+    box-shadow: 0 1px 2px rgba(77,77,79,0.06), 0 12px 32px rgba(77,77,79,0.16);
 }
 .mt-header .dropdown-menu {
-    box-shadow: 0 1px 2px rgba(54,66,72,0.06), 0 12px 28px rgba(54,66,72,0.14);
+    box-shadow: 0 1px 2px rgba(77,77,79,0.06), 0 12px 28px rgba(77,77,79,0.14);
 }
-.mt-insights-card {
-    box-shadow: 0 4px 16px rgba(54,66,72,0.06);
+.mt-session-ended {
+    background: rgba(77,77,79,0.55);
+}
+.mt-session-ended-card {
+    box-shadow: 0 12px 32px rgba(77,77,79,0.25);
+}
+.mt-insights-card,
+.mt-embed-card {
+    box-shadow: 0 4px 16px rgba(77,77,79,0.06);
 }
 @media (max-width: 767px) {
     .mtv-modal {
@@ -464,7 +464,7 @@ textarea {
 }
 @media (max-width: 991px) {
     .mt-cart-side {
-        box-shadow: 0 -1px 0 var(--mt-color-border), 0 -8px 20px rgba(54,66,72,0.06);
+        box-shadow: 0 -1px 0 var(--mt-color-border), 0 -8px 20px rgba(77,77,79,0.06);
     }
     .mt-orders-row {
         border-radius: 0;
@@ -480,8 +480,9 @@ textarea {
 /* ===== BSWH: 3. Components ===== */
 
 /* --- Buttons --- */
-/* Primary: BSW Yellow with Dark Gray text (5.9:1), Orange on hover (4.7:1). White text on
-   yellow fails (1.7:1), so this is the only accessible way to make the main action yellow. */
+/* Primary: BSW Yellow with Dark Gray text (4.8:1), Orange with Black text on hover (9.6:1;
+   Dark Gray on Orange is 3.9). White text on yellow fails (1.7:1), so this is the only
+   accessible way to make the main action yellow. */
 .mt-btn-accent,
 .mt-btn-accent:visited {
     background: var(--bsw-yellow);
@@ -492,7 +493,26 @@ textarea {
 .mt-btn-accent:hover,
 .mt-btn-accent:focus {
     background: var(--bsw-orange);
-    color: var(--bsw-dark-gray);
+    color: var(--bsw-black);
+}
+
+/* The Remove / Clear Cart button (confirmModal.js): Dark Gray with white text (8.4:1), Black on
+   hover. The palette has no dark red, and white on BSW Red is 3.5:1. Without this the yellow
+   button's Dark Gray text above lands on the theme's danger fill. */
+.mt-btn-accent.mt-confirm-danger,
+.mt-btn-accent.mt-confirm-danger:visited {
+    background: var(--bsw-dark-gray);
+    color: var(--bsw-white);
+}
+.mt-btn-accent.mt-confirm-danger:hover,
+.mt-btn-accent.mt-confirm-danger:focus {
+    background: var(--bsw-black);
+    color: var(--bsw-white);
+}
+/* The dialog puts focus on itself when it opens; Cancel stays white unless it is really
+   hovered. Keyboard focus keeps the focus ring. */
+.mt-confirm-actions .mt-confirm-cancel:focus:not(:hover) {
+    background: var(--bsw-white);
 }
 
 /* Disabled: a plain gray state instead of a half-transparent yellow, so it reads as "not yet"
@@ -611,7 +631,7 @@ textarea {
 
 /* A photo hero (site.json hero.image) gets a Dark Gray scrim instead of the warm one. */
 .mt-hero-image:before {
-    background: linear-gradient(90deg, rgba(54, 66, 72, 0.78), rgba(54, 66, 72, 0.3));
+    background: linear-gradient(90deg, rgba(77, 77, 79, 0.78), rgba(77, 77, 79, 0.3));
 }
 
 @media (max-width: 991px) {
@@ -1091,37 +1111,40 @@ textarea {
    The theme builds the sections (partials/home/*.html) from site.json; this block only colours
    them. Sizes and colours are variables here so they can follow the Illustrator file when it
    arrives. Contrast (WCAG AA) was checked against the mockup and fixed where it fell short:
-   - Nav text is white, bold and 15px on Dark Purple (10:1). The current page gets a Yellow
-     underline, not Yellow text, which is under 4.5:1 on the lighter purple.
-   - Yellow buttons ("shop now", "Order now") keep Dark Gray text (5.9:1); white fails (1.7:1).
+   - The header is BSW Purple, as in the Illustrator file (it renders #8862A9 there, the
+     guidelines' #8F659C converted from CMYK). Until 2026-12-04 it was a Dark Purple gradient
+     (#5F277E), which isn't in the palette. Nav text is white Semibold on it (4.7:1). The
+     current page is white with a Yellow underline: Yellow text on the purple is 2.7:1.
+   - Yellow buttons ("shop now", "Order now") keep Dark Gray text (4.8:1); white fails (1.7:1).
    - The sign-up and footer gradients follow the Illustrator file (2026-12-03): BSW Purple
      into BSW Red. The file renders them as #8962AA and #D0628C (its CMYK converted to screen);
      the guidelines' HTML values are #8F659C and #D5647A, and they say not to use colours outside
-     the palette (p. 26), so those are used. They had run Dark Purple to a deep berry for
-     contrast. White text on BSW Purple is 4.7:1 (AA); the footer's links and copyright line
-     sit on it, and the Red is kept to the corners away from text.
+     the palette (p. 26), so those are used. White text on BSW Purple is 4.7:1 (AA); the
+     footer's links and copyright line sit on it, and the Red is kept to the corners away from
+     text.
    - The sign-up title is white, not the file's Yellow: the guidelines say not to use BSW Yellow
      for headlines, and white or Dark Gray for a headline on a colour background (p. 26).
+   - Shop by category sits on white, not the file's peach: the peach isn't a palette colour, and
+     the guidelines rule out tertiary colours as backgrounds (p. 26). Its BSW Purple heading
+     then sits on white, not on a colour.
    - Tile labels and banner text sit on a dark shade (theme), not straight on the photo. */
 :root {
-    --bsw-purple-band: linear-gradient(90deg, var(--bsw-dark-purple) 0%, #74408F 100%);
-    --bsw-berry-band: linear-gradient(100deg, var(--bsw-dark-purple) 0%, #9E2F5E 100%);
+    --bsw-purple-band: var(--bsw-purple);
     /* From the Illustrator file, in the palette's own values: the sign-up band stays BSW Purple
        for its left half and turns BSW Red toward the right; the footer is BSW Purple with Red
        coming up from the bottom-left. */
     --bsw-signup-band: linear-gradient(100deg, var(--bsw-purple) 42%, var(--bsw-red) 100%);
     /* A fixed-size glow, so it stays a corner on a phone instead of a stripe down the side. */
     --bsw-footer-band: radial-gradient(450px 240px at 0% 100%, var(--bsw-red) 0%, rgba(213, 100, 122, 0) 100%), var(--bsw-purple);
-    --bsw-peach: #FDE6C6;
 
-    /* Section titles: small Dark Purple text over a Yellow rule. */
+    /* Section titles: BSW Purple text over a Yellow rule. */
     --mt-hs-title-color: var(--bsw-purple);
     --mt-hs-rule-color: var(--bsw-yellow);
     --mt-hs-title-size: 24px;
     --mt-hs-pad: 56px;
 
     /* Product rows */
-    --mt-hs-arrow-bg: var(--bsw-dark-purple);
+    --mt-hs-arrow-bg: var(--bsw-purple);
     --mt-hs-arrow-color: var(--bsw-white);
     --mt-scard-cta-bg: var(--bsw-yellow);
     --mt-scard-cta-color: var(--bsw-dark-gray);
@@ -1129,7 +1152,7 @@ textarea {
     /* Promo banner */
     --mt-promo-btn-bg: var(--bsw-white);
     --mt-promo-btn-color: var(--bsw-dark-gray);
-    --mt-promo-bg: var(--bsw-dark-purple);
+    --mt-promo-bg: var(--bsw-purple);
 
     /* Mosaic */
     --mt-mosaic-gap: 28px;
@@ -1138,7 +1161,7 @@ textarea {
     /* Sign-up and footer */
     --mt-signup-bg: var(--bsw-signup-band);
     --mt-signup-title-color: var(--bsw-white);
-    --mt-signup-btn-bg: var(--bsw-dark-purple);
+    --mt-signup-btn-bg: var(--bsw-purple);
     --mt-site-footer-bg: var(--bsw-footer-band);
 }
 
@@ -1156,26 +1179,30 @@ textarea {
     background: transparent;
     color: var(--bsw-white);
 }
+/* Hover fills the button white with Purple text (4.7:1); a light wash of white over the purple
+   would leave white text under 4.5:1. */
 .mt-header .mt-header-btn:hover,
 .mt-header .mt-header-btn:focus {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--bsw-white);
+    background: var(--bsw-white);
+    color: var(--bsw-purple);
 }
-/* The mini-cart's View Cart sits on the white panel, not the purple bar, so it keeps a Dark
-   Purple outline and text instead of the bar's white (white on white hid it). */
+/* The mini-cart's View Cart sits on the white panel, not the purple bar, so it keeps a Purple
+   outline and text instead of the bar's white (white on white hid it), filling Purple on
+   hover. */
 .mt-header .mt-minicart-panel .mt-header-btn,
 .mt-header .mt-minicart-panel .mt-header-btn:focus {
-    border-color: var(--bsw-dark-purple);
+    border-color: var(--bsw-purple);
     background: var(--bsw-white);
-    color: var(--bsw-dark-purple);
+    color: var(--bsw-purple);
 }
 .mt-header .mt-minicart-panel .mt-header-btn:hover {
-    background: rgba(95, 39, 126, 0.08);
-    color: var(--bsw-dark-purple);
+    background: var(--bsw-purple);
+    color: var(--bsw-white);
 }
+/* Focus rings on the purple bar are white (4.7:1); Yellow there is 2.7:1. */
 .mt-header .mt-header-btn:focus-visible,
 .mt-header .mt-search-toggle:focus-visible {
-    outline: 3px solid var(--bsw-yellow);
+    outline: 3px solid var(--bsw-white);
     outline-offset: 2px;
 }
 .mt-header .mt-search-toggle {
@@ -1204,12 +1231,17 @@ textarea {
     text-decoration: underline;
     text-underline-offset: 6px;
 }
-/* The page you're on: Yellow text, as in the mockup. */
+/* The page you're on: white with a Yellow underline. The mockup's Yellow text is 2.7:1 on BSW
+   Purple. */
 .mt-cat-nav-item > a.active,
 .mt-cat-nav-item > a.active:hover,
 .mt-cat-nav-item > a.active:focus {
-    color: var(--bsw-yellow);
+    color: var(--bsw-white);
     box-shadow: none;
+    text-decoration: underline;
+    text-decoration-color: var(--bsw-yellow);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
 }
 
 /* Desktop: one purple bar, as in the mockup - the logo, the nav links, then search, cart and
@@ -1234,8 +1266,8 @@ textarea {
 }
 .mt-header .open > .mt-cart-btn,
 .mt-header .mt-account.open > .dropdown-toggle {
-    /* An open menu's icon stays white on a light wash of the bar. */
-    background: rgba(255, 255, 255, 0.18);
+    /* An open menu's icon stays white on a Dark Gray wash of the bar. */
+    background: rgba(77, 77, 79, 0.35);
 }
 .mt-header .mt-cart-btn::before {
     content: "\f07a";
@@ -1307,7 +1339,7 @@ textarea {
         gap: 8px;
         align-items: center;
         background: var(--bsw-white);
-        box-shadow: 0 8px 24px rgba(33, 31, 25, 0.18);
+        box-shadow: 0 8px 24px rgba(77, 77, 79, 0.18);
         z-index: 999;
     }
     .mt-header .mt-search.mt-search-open {
@@ -1331,12 +1363,12 @@ textarea {
     }
 }
 .mt-cat-nav-item > a:focus-visible {
-    outline: 3px solid var(--bsw-yellow);
+    outline: 3px solid var(--bsw-white);
     outline-offset: 2px;
 }
 
 /* --- Sections --- */
-/* Section titles: Purple Sharp Sans Semibold over a hand-drawn Yellow stroke, as in the mockup. */
+/* Section titles: BSW Purple Sharp Sans Semibold over a hand-drawn Yellow stroke, as in the mockup. */
 .mt-hs-title {
     font-weight: 600;
 }
@@ -1364,7 +1396,7 @@ textarea {
 .mt-home-section .mt-hs-track .mt-scard-media {
     /* Products in the home rows (featured, Promotional Products) lift off the page with a soft
        shadow down and to the right, as in the mockup. */
-    box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.22);
+    box-shadow: 6px 6px 12px rgba(77, 77, 79, 0.22);
 }
 .mt-home-section .mt-hs-track {
     /* Room under the cards so the row's scrolling edge doesn't clip the shadow. */
@@ -1380,15 +1412,16 @@ textarea {
 #home-brand-spotlights .mt-promo-img {
     object-position: center 30%;
 }
+/* White, not the file's peach (not a palette colour; guidelines p. 26). */
 #home-shop-by-category .mt-mosaic-section,
 .mt-mosaic-section {
-    background: var(--bsw-peach);
+    background: var(--bsw-white);
 }
 .mt-mosaic-tile img ~ .mt-mosaic-shade {
     /* BSWH tile photos already carry the design's colour wash: keep only the dark band behind the label. */
     background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35) 0, rgba(0, 0, 0, 0) 90px);
 }
-/* Shop by category runs into the sign-up band, as in the mockup: the peach stops partway down
+/* Shop by category runs into the sign-up band, as in the mockup: the white stops partway down
    the last row of tiles and the band's colour continues behind them. Only when the sign-up
    section comes straight after the tiles. */
 #home-shop-by-category:has(+ #home-signup) {
@@ -1397,7 +1430,7 @@ textarea {
 }
 #home-shop-by-category:has(+ #home-signup) .mt-mosaic-section {
     padding-bottom: 0;
-    background: linear-gradient(var(--bsw-peach), var(--bsw-peach)) top / 100% calc(100% - 64px) no-repeat;
+    background: linear-gradient(var(--bsw-white), var(--bsw-white)) top / 100% calc(100% - 64px) no-repeat;
 }
 #home-shop-by-category + #home-signup .mt-signup {
     margin-top: -64px;
@@ -1412,9 +1445,9 @@ textarea {
     font-weight: 600;
 }
 
-/* Sign-up: a tall rounded email field with a thin Peach edge, and a Purple button with a white
-   outline and a shadow, set apart from the field. The placeholder is darker than the mockup's
-   pale gray so it can be read. */
+/* Sign-up: a tall rounded email field with a thin Light Gray edge, and a BSW Purple button
+   with a white outline and a shadow, set apart from the field. The placeholder is Dark Gray,
+   not the mockup's pale gray, so it can be read. */
 .mt-signup .mt-hs-title {
     font-size: 25px;
 }
@@ -1425,13 +1458,13 @@ textarea {
 .mt-signup-form input {
     height: 60px;
     padding: 0 22px;
-    border: 1px solid var(--bsw-peach);
+    border: 1px solid var(--bsw-light-gray-line);
     border-radius: 12px;
     font-size: 19px;
     font-weight: 500;
 }
 .mt-signup-form input::placeholder {
-    color: #6D6E71;
+    color: var(--bsw-dark-gray);
 }
 .mt-signup-btn {
     min-width: 200px;
@@ -1439,14 +1472,15 @@ textarea {
     align-self: center;
     border: 1px solid rgba(255, 255, 255, 0.85);
     border-radius: 6px;
-    background: linear-gradient(100deg, var(--bsw-dark-purple) 0%, var(--bsw-purple) 100%);
+    background: var(--bsw-purple);
     font-size: 19px;
     font-weight: 500;
-    box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.28);
+    box-shadow: 6px 6px 12px rgba(77, 77, 79, 0.28);
 }
 
 /* Hero: the finished photo with only its "shop now" button over it, as in the mockup - no path
-   frame on this one. */
+   frame on this one. The button is solid Yellow (the file fades it into a pale yellow that isn't
+   in the palette) and goes Orange with Black text on hover, like every yellow button. */
 .mt-hero.mt-hero-artwork {
     border-bottom: 0;
 }
@@ -1462,14 +1496,16 @@ textarea {
     padding: 12px 42px;
     border: 0;
     border-radius: 0;
-    background: linear-gradient(100deg, var(--bsw-yellow) 0%, var(--bsw-yellow) 40%, #FFE6A3 100%);
+    background: var(--bsw-yellow);
     color: var(--bsw-dark-gray);
     font-size: 17px;
     font-weight: 600;
-    box-shadow: 6px 6px 12px rgba(33, 31, 25, 0.25);
+    box-shadow: 6px 6px 12px rgba(77, 77, 79, 0.25);
 }
-.mt-hero-overlay-btn:hover {
-    background: var(--bsw-yellow);
+.mt-hero-overlay-btn:hover,
+.mt-hero-overlay-btn:focus {
+    background: var(--bsw-orange);
+    color: var(--bsw-black);
 }
 
 @media (max-width: 767px) {
@@ -1509,8 +1545,8 @@ textarea {
 /* --- Size Chart button (product descriptions) ---
    Each apparel description links its size chart through a navy picture of a button
    (admi-sizechart-button.png, alt "Size Chart"). The picture is hidden and the link itself
-   becomes a Dark Purple button, so every product matches without editing its description; the
-   link to that product's chart is unchanged. Hover goes lighter: white with Dark Purple text.
+   becomes a BSW Purple button, so every product matches without editing its description; the
+   link to that product's chart is unchanged. Hover goes lighter: white with Purple text.
    Browsers without :has() keep the picture. */
 .mt-pdt-description a:has(> img[alt="Size Chart" i]),
 .mt-pdt-description a:has(> img[src*="sizechart-button"]) {
@@ -1518,9 +1554,9 @@ textarea {
     align-items: center;
     margin: 4px 0 8px;
     padding: 12px 22px;
-    border: 2px solid var(--bsw-dark-purple);
+    border: 2px solid var(--bsw-purple);
     border-radius: 0;
-    background: var(--bsw-dark-purple);
+    background: var(--bsw-purple);
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -1542,20 +1578,56 @@ textarea {
 .mt-pdt-description a:has(> img[src*="sizechart-button"]):hover,
 .mt-pdt-description a:has(> img[src*="sizechart-button"]):focus {
     background: #fff;
-    border-color: var(--bsw-dark-purple);
-    color: var(--bsw-dark-purple);
+    border-color: var(--bsw-purple);
+    color: var(--bsw-purple);
     text-decoration: none;
 }
 
-/* Links on a solid purple message bar (the product page's custom requests message) go lighter on
-   hover. The a:hover above (Dark Purple) made them unreadable on the purple. The theme does the
-   same from ModernTheme 2026-12-03; this covers it until then. */
+/* Links on a solid purple message bar (the product page's custom requests message) stay white
+   on hover, with a thicker underline. The site-wide a:hover (Dark Gray) would be unreadable on
+   the purple, and the theme's lighter tint is under 4.5:1 on BSW Purple. */
+.mt-category-message--solid a,
 .mt-category-message--solid a:hover,
 .mt-category-message--solid a:focus {
-    color: #E4D7EC;
+    color: var(--bsw-white);
+}
+.mt-category-message--solid a:hover,
+.mt-category-message--solid a:focus {
+    text-decoration-thickness: 3px;
 }
 .mt-pdt-description a:has(> img[alt="Size Chart" i]):focus-visible,
 .mt-pdt-description a:has(> img[src*="sizechart-button"]):focus-visible {
-    outline: 2px solid var(--bsw-dark-purple);
+    outline: 2px solid var(--bsw-purple);
     outline-offset: 3px;
+}
+
+/* --- Errors and warnings ---
+   The palette has no dark red or orange, and BSW Red is 3.5:1 as text, so the theme's danger and
+   warning text is Dark Gray (tokens above) and BSW Red marks the problem instead: the border of
+   a field in error, the edge of an error panel, the error and warning icons, and the required
+   asterisk. Red against white is 3.5:1, over the 3:1 these marks need. */
+.mt-size-cell--error .mt-size-cell-input,
+.mtv-submitted .ng-invalid.form-control,
+.mt-signup-form input[aria-invalid="true"] {
+    border-color: var(--bsw-red);
+}
+.mtv-item--confirm {
+    border-color: var(--bsw-red);
+}
+.mtv-error {
+    border-left: 3px solid var(--bsw-red);
+}
+.mt-orders-alert-error {
+    padding-left: 10px;
+    border-left: 3px solid var(--bsw-red);
+}
+.mt-error-modal-icon,
+.mt-size-min-note .fa,
+.mt-pdt .mtv .view-form-icon label.required:after,
+.mt-checkout-card .view-form-icon label.required:after,
+.mtv-req {
+    color: var(--bsw-red);
+}
+.mt-error-modal-list li:before {
+    background: var(--bsw-red);
 }

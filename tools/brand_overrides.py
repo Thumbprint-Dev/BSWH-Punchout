@@ -24,24 +24,26 @@ END = '/* ===== BSWH: END GENERATED ===== */'
 # Warm ModernTheme literals -> BSWH palette (tints of BSW Light Gray / Dark Gray where a
 # lighter step of the same neutral is needed). Keys are upper-case hex or normalised rgba.
 COLORS = {
-    # cream surfaces and placeholder stripes -> light gray family
-    '#FAF8F4': '#F5F6F6', '#FCFBF8': '#FFFFFF', '#F5F3EE': '#F5F6F6', '#EFEDE6': '#ECEDED',
-    '#F0EDE4': '#ECEDED', '#E8E4DA': '#D7DADB', '#ECE7DA': '#ECEDED', '#E7E1D3': '#ECEDED',
-    '#E1DACB': '#DDE0E1', '#DED5C0': '#DDE0E1', '#FBEFE9': '#F5F6F6', '#E0B49A': '#959593',
+    # cream surfaces and placeholder stripes -> BSW Light Gray (#ECEDED, p. 40) and its line
+    # step #D6D7D8 (p. 22). Updated to the June 2017 guidelines' values on 2026-12-04.
+    '#FAF8F4': '#ECEDED', '#FCFBF8': '#FFFFFF', '#F5F3EE': '#ECEDED', '#EFEDE6': '#ECEDED',
+    '#F0EDE4': '#ECEDED', '#E8E4DA': '#D6D7D8', '#ECE7DA': '#ECEDED', '#E7E1D3': '#ECEDED',
+    '#E1DACB': '#D6D7D8', '#DED5C0': '#D6D7D8', '#FBEFE9': '#ECEDED', '#E0B49A': '#949598',
     # teal / green tints (accent and success washes) -> light gray
     '#EAF3F1': '#ECEDED', '#E3F1EE': '#ECEDED', '#EAF4F2': '#ECEDED', '#E6F4EC': '#ECEDED',
-    # semantic text colours -> BSW tertiary text colours (AA on white and light gray)
-    '#1E7B45': '#156250', '#A85D00': '#933F10', '#A0522D': '#933F10', '#8A4B26': '#933F10',
-    '#7A3D1F': '#933F10', '#8F1E18': '#B12943', '#B3261E': '#B12943',
+    # semantic text colours -> BSW Dark Gray. The palette has no dark red, green or orange, and
+    # BSW Red, Green and Orange are under 4.5:1 as text; errors are marked in BSW Red by hand.
+    '#1E7B45': '#4D4D4F', '#A85D00': '#4D4D4F', '#A0522D': '#4D4D4F', '#8A4B26': '#4D4D4F',
+    '#7A3D1F': '#4D4D4F', '#8F1E18': '#000000', '#B3261E': '#4D4D4F',
     # warning / danger washes -> light gray
     '#FCEFD8': '#ECEDED', '#FBE7E5': '#ECEDED',
-    # warm muted greys
-    '#8A8378': '#5B666B', '#8A8578': '#5B666B', '#B7B2A3': '#959593', '#726D5F': '#5B666B',
-    '#4A463C': '#364248', '#262420': '#364248', '#211F19': '#364248',
-    '#0F6B63': '#5F277E', '#0C544E': '#4C1F65',
-    # rgba tints: teal -> dark purple, warm-black shadows -> dark gray, warm scrims -> dark gray
-    'rgba(15,107,99,': 'rgba(95,39,126,', 'rgba(33,31,25,': 'rgba(54,66,72,',
-    'rgba(20,18,15,': 'rgba(54,66,72,', 'rgba(179,38,30,': 'rgba(177,41,67,',
+    # warm muted greys -> Dark Gray for text (Medium Gray is 3:1), Medium Gray for lines
+    '#8A8378': '#4D4D4F', '#8A8578': '#4D4D4F', '#B7B2A3': '#949598', '#726D5F': '#4D4D4F',
+    '#4A463C': '#4D4D4F', '#262420': '#4D4D4F', '#211F19': '#4D4D4F',
+    '#0F6B63': '#8F659C', '#0C544E': '#4D4D4F',
+    # rgba tints: teal -> BSW Purple, warm-black shadows and scrims -> Dark Gray, danger -> Red
+    'rgba(15,107,99,': 'rgba(143,101,156,', 'rgba(33,31,25,': 'rgba(77,77,79,',
+    'rgba(20,18,15,': 'rgba(77,77,79,', 'rgba(179,38,30,': 'rgba(213,100,122,',
 }
 
 # Corners: BSWH is square. Controls keep a small 4px so they still read as clickable; true
