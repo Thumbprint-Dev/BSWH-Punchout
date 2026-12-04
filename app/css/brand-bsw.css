@@ -1416,6 +1416,23 @@ textarea {
     /* Room under the cards so the row's scrolling edge doesn't clip the shadow. */
     padding-bottom: 28px;
 }
+/* Featured products only: each photo sits on a soft corner wash in a brand color, as in the
+   mockup - Orange from the bottom right, Yellow from the top right, Green from the top left, in
+   turn. The product photos have white backgrounds, so they're multiplied onto the wash: the
+   white takes the color and the product stays as shot. The other product row, category pages and
+   product pages keep plain photos. */
+#home-featured .mt-hs-card:nth-child(3n+1) .mt-scard-media {
+    background: linear-gradient(to bottom right, var(--bsw-white) 45%, var(--bsw-orange) 100%);
+}
+#home-featured .mt-hs-card:nth-child(3n+2) .mt-scard-media {
+    background: linear-gradient(to top right, var(--bsw-white) 45%, var(--bsw-yellow) 100%);
+}
+#home-featured .mt-hs-card:nth-child(3n) .mt-scard-media {
+    background: linear-gradient(to top left, var(--bsw-white) 45%, var(--bsw-green) 100%);
+}
+#home-featured .mt-scard-media img {
+    mix-blend-mode: multiply;
+}
 .mt-promo-btn {
     font-weight: 700;
 }
