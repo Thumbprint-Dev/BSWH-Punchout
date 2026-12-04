@@ -1208,9 +1208,14 @@ textarea {
 .mt-header .mt-search-toggle {
     color: var(--bsw-white);
 }
-/* "orders" is in the nav (site.json nav.links), so the header's own Order History button goes. */
+/* Orders live in the account (person icon) menu, as Order History: the header's own Order
+   History button goes, and the menu's Order History item - phones only in the theme, where that
+   button is hidden - shows at every width. */
 .mt-header [id="451qa_order_link"] {
     display: none;
+}
+.mt-header .mt-account .dropdown-menu > li.visible-xs:has(> a[href="order"]) {
+    display: list-item !important;
 }
 .mt-cat-nav {
     background: transparent;
@@ -1268,6 +1273,15 @@ textarea {
 .mt-header .mt-account.open > .dropdown-toggle {
     /* An open menu's icon stays white on a Dark Gray wash of the bar. */
     background: rgba(77, 77, 79, 0.35);
+}
+/* Hovering or focusing the cart or account icon gives it the same wash, not the text buttons'
+   white fill, which left a blank white block (the icons are white). */
+.mt-header .mt-header-btn.mt-cart-btn:hover,
+.mt-header .mt-header-btn.mt-cart-btn:focus,
+.mt-header .mt-account > .mt-header-btn.dropdown-toggle:hover,
+.mt-header .mt-account > .mt-header-btn.dropdown-toggle:focus {
+    background: rgba(77, 77, 79, 0.35);
+    color: var(--bsw-white);
 }
 .mt-header .mt-cart-btn::before {
     content: "\f07a";
